@@ -1,0 +1,255 @@
+/*
+ * _tokens.css — Tokens de Diseño · Museo de los Museos
+ * =====================================================
+ * Cada variable CSS mapea DIRECTAMENTE a un token de Material 3.
+ * Al traducir a Jetpack Compose, reemplaza la variable por su equivalente.
+ *
+ * REGLA: Nunca uses un color o tamaño fuera de este archivo en los mockups.
+ *        Si necesitas un nuevo token, agrégalo aquí primero.
+ */
+
+:root {
+
+  /* ── Paleta de Color (Material 3 ColorScheme) ──────────────────────────
+   *
+   *  CSS Variable             →  Compose Equivalente
+   * ─────────────────────────────────────────────────────────────────── */
+
+  --md-primary:              #4A6FA5;   /* MaterialTheme.colorScheme.primary          */
+  --md-on-primary:           #FFFFFF;   /* MaterialTheme.colorScheme.onPrimary         */
+  --md-primary-container:    #D6E4FF;   /* MaterialTheme.colorScheme.primaryContainer  */
+  --md-on-primary-container: #001D36;   /* MaterialTheme.colorScheme.onPrimaryContainer*/
+
+  --md-secondary:            #7B5EA7;   /* MaterialTheme.colorScheme.secondary         */
+  --md-on-secondary:         #FFFFFF;   /* MaterialTheme.colorScheme.onSecondary        */
+  --md-secondary-container:  #ECDCFF;   /* MaterialTheme.colorScheme.secondaryContainer */
+
+  --md-error:                #BA1A1A;   /* MaterialTheme.colorScheme.error             */
+  --md-on-error:             #FFFFFF;   /* MaterialTheme.colorScheme.onError           */
+  --md-error-container:      #FFDAD6;   /* MaterialTheme.colorScheme.errorContainer    */
+
+  --md-background:           #FAFCFF;   /* MaterialTheme.colorScheme.background        */
+  --md-on-background:        #1A1C1E;   /* MaterialTheme.colorScheme.onBackground      */
+
+  --md-surface:              #FAFCFF;   /* MaterialTheme.colorScheme.surface           */
+  --md-on-surface:           #1A1C1E;   /* MaterialTheme.colorScheme.onSurface         */
+  --md-surface-variant:      #E0E2EC;   /* MaterialTheme.colorScheme.surfaceVariant    */
+  --md-on-surface-variant:   #44474E;   /* MaterialTheme.colorScheme.onSurfaceVariant  */
+
+  --md-outline:              #74777F;   /* MaterialTheme.colorScheme.outline           */
+  --md-outline-variant:      #C4C6D0;   /* MaterialTheme.colorScheme.outlineVariant    */
+
+  --md-inverse-surface:      #2F3033;   /* MaterialTheme.colorScheme.inverseSurface    */
+  --md-inverse-on-surface:   #F1F0F4;   /* MaterialTheme.colorScheme.inverseOnSurface  */
+
+  /* Estado deshabilitado (alpha 0.38 sobre --md-on-surface)              */
+  --md-disabled-content:     rgba(26, 28, 30, 0.38);
+  --md-disabled-container:   rgba(26, 28, 30, 0.12);
+
+  /* Estado de éxito (no está en M3 base, lo definimos como extensión)    */
+  --md-success:              #1B6E2E;   /* usar con Color(0xFF1B6E2E) en Compose       */
+  --md-success-container:    #B7F1C3;
+
+  /* ── Tema Oscuro Exclusivo del Home (Home 100% oscuro) ──────────────────
+   *
+   *  Solo la pantalla de Inicio usa este esquema (darkColorScheme local en
+   *  Compose). El resto de la app permanece en la paleta M3 clara de arriba.
+   *
+   *  CSS Variable                 →  Compose Equivalente
+   * ───────────────────────────────────────────────────────────────────── */
+  --home-bg:                    #0B0E14;  /* darkColorScheme.background           */
+  --home-surface:               #11151F;  /* darkColorScheme.surface              */
+  --home-surface-variant:       #1B2230;  /* darkColorScheme.surfaceVariant       */
+  --home-on-surface:            #F8FAFC;  /* darkColorScheme.onSurface            */
+  --home-on-surface-variant:    #94A3B8;  /* darkColorScheme.onSurfaceVariant     */
+  --home-outline:               #2A3342;  /* darkColorScheme.outlineVariant       */
+  --home-primary:               #60A5FA;  /* darkColorScheme.primary              */
+  --home-on-primary:            #0B1220;  /* darkColorScheme.onPrimary            */
+  --home-secondary:             #38BDF8;  /* darkColorScheme.secondary (acento)   */
+  --home-error:                 #EF4444;  /* darkColorScheme.error (badge)        */
+  --home-shadow:                0 6px 20px rgba(0,0,0,0.35); /* elevation alto     */
+  --home-shadow-sm:             0 4px 14px rgba(0,0,0,0.25); /* elevation bajo     */
+
+  /* Contenedores translúcidos (chips, badges, estados activos)            */
+  --home-primary-container:     rgba(96, 165, 250, 0.18); /* selected nav icon  */
+  --home-secondary-container:   rgba(56, 189, 248, 0.15); /* badge de estado    */
+  --home-error-container:       rgba(239, 68, 68, 0.15);  /* banner offline     */
+  --home-error-outline:         rgba(239, 68, 68, 0.25);  /* borde banner offline */
+
+  /* Superficie de vidrio (top/bottom bar sobre el contenido oscuro)       */
+  --home-glass-strong:          rgba(11, 14, 20, 0.85);
+  --home-glass-soft:            rgba(11, 14, 20, 0.70);
+  --home-hairline:              rgba(255, 255, 255, 0.08);
+
+  /* Overlay cinemático de los paneles con imagen de obra                  */
+  --panel-bg-fallback:          var(--home-surface-variant); /* si falla la imagen */
+  --panel-gradient-top:         rgba(0, 0, 0, 0.10);
+  --panel-gradient-mid:         rgba(0, 0, 0, 0.35);
+  --panel-gradient-bottom:      rgba(0, 0, 0, 0.88);
+  --panel-border:               rgba(255, 255, 255, 0.12);
+  --panel-tag-bg:               rgba(255, 255, 255, 0.22);
+  --panel-on-image:             #FFFFFF;  /* texto sobre imagen (fijo, no M3)     */
+  --panel-on-image-muted:       rgba(255, 255, 255, 0.85); /* descripción en panel */
+  --panel-text-shadow:          0 2px 4px rgba(0,0,0,0.5); /* sombra de título     */
+
+  /* ── Tipografía (Material 3 Type Scale) ────────────────────────────────
+   *
+   *  CSS Class / Property     →  Compose Equivalente
+   * ─────────────────────────────────────────────────────────────────── */
+
+  --type-display-large:      57px;      /* MaterialTheme.typography.displayLarge       */
+  --type-display-medium:     45px;      /* MaterialTheme.typography.displayMedium      */
+  --type-display-small:      36px;      /* MaterialTheme.typography.displaySmall       */
+
+  --type-headline-large:     32px;      /* MaterialTheme.typography.headlineLarge      */
+  --type-headline-medium:    28px;      /* MaterialTheme.typography.headlineMedium     */
+  --type-headline-small:     24px;      /* MaterialTheme.typography.headlineSmall      */
+
+  --type-title-large:        22px;      /* MaterialTheme.typography.titleLarge         */
+  --type-title-medium:       16px;      /* MaterialTheme.typography.titleMedium        */
+  --type-title-small:        14px;      /* MaterialTheme.typography.titleSmall         */
+
+  --type-body-large:         16px;      /* MaterialTheme.typography.bodyLarge          */
+  --type-body-medium:        14px;      /* MaterialTheme.typography.bodyMedium         */
+  --type-body-small:         12px;      /* MaterialTheme.typography.bodySmall          */
+
+  --type-label-large:        14px;      /* MaterialTheme.typography.labelLarge         */
+  --type-label-medium:       12px;      /* MaterialTheme.typography.labelMedium        */
+  --type-label-small:        11px;      /* MaterialTheme.typography.labelSmall         */
+
+  /* ── Espaciado (Grid de 4dp) ────────────────────────────────────────────
+   *
+   *  CSS Variable   px    →   Compose Equivalente
+   * ─────────────────────────────────────────────────────────────────── */
+
+  --sp-2:    2px;    /*  2.dp  */
+  --sp-4:    4px;    /*  4.dp  */
+  --sp-8:    8px;    /*  8.dp  */
+  --sp-12:   12px;   /* 12.dp  */
+  --sp-16:   16px;   /* 16.dp  */
+  --sp-20:   20px;   /* 20.dp  */
+  --sp-24:   24px;   /* 24.dp  */
+  --sp-32:   32px;   /* 32.dp  */
+  --sp-48:   48px;   /* 48.dp  */
+  --sp-64:   64px;   /* 64.dp  */
+
+  /* ── Elevación / Sombras ────────────────────────────────────────────────
+   *  Corresponde a tonalElevation en Surface de Compose                   */
+
+  --elevation-0:  none;
+  --elevation-1:  0 1px 2px rgba(0,0,0,0.12);    /* tonalElevation = 1.dp  */
+  --elevation-2:  0 1px 4px rgba(0,0,0,0.16);    /* tonalElevation = 3.dp  */
+  --elevation-3:  0 2px 8px rgba(0,0,0,0.18);    /* tonalElevation = 6.dp  */
+
+  /* ── Radios de borde ────────────────────────────────────────────────────
+   *  CSS Variable         →   Compose Equivalente                          */
+
+  --radius-xs:   4px;    /* RoundedCornerShape(4.dp)   — Chip pequeño      */
+  --radius-sm:   8px;    /* RoundedCornerShape(8.dp)   — Botón small       */
+  --radius-md:   12px;   /* RoundedCornerShape(12.dp)  — Card estándar     */
+  --radius-lg:   16px;   /* RoundedCornerShape(16.dp)  — Card grande       */
+  --radius-xl:   28px;   /* RoundedCornerShape(28.dp)  — FAB               */
+  --radius-full: 9999px; /* CircleShape                — Avatar, chip full */
+
+  /* ── Área táctil mínima (accesibilidad) ────────────────────────────────
+   *  Todo elemento interactivo debe tener al menos 48×48px / 48×48dp      */
+  --touch-target: 48px;
+
+}
+
+/* ── Clases utilitarias de layout ──────────────────────────────────────────
+ * Úsalas en los mockups para comunicar la estructura de Compose.
+ * El comentario al lado indica el equivalente exacto.
+ * ────────────────────────────────────────────────────────────────────── */
+
+/* Column() */
+.col          { display: flex; flex-direction: column; }
+/* Column(verticalArrangement = Arrangement.spacedBy(8.dp)) */
+.col-gap-8    { display: flex; flex-direction: column; gap: var(--sp-8); }
+.col-gap-12   { display: flex; flex-direction: column; gap: var(--sp-12); }
+.col-gap-16   { display: flex; flex-direction: column; gap: var(--sp-16); }
+
+/* Row() */
+.row          { display: flex; flex-direction: row; }
+/* Row(horizontalArrangement = Arrangement.SpaceBetween) */
+.row-between  { display: flex; flex-direction: row; justify-content: space-between; align-items: center; }
+/* Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) */
+.row-gap-8    { display: flex; flex-direction: row; gap: var(--sp-8); align-items: center; }
+.row-gap-16   { display: flex; flex-direction: row; gap: var(--sp-16); align-items: center; }
+
+/* Box() — apilamiento */
+.box          { position: relative; }
+
+/* Modifier.fillMaxWidth() */
+.fill-width   { width: 100%; }
+/* Modifier.fillMaxSize() */
+.fill-size    { width: 100%; height: 100%; }
+
+/* Modifier.padding(16.dp) */
+.pad-16       { padding: var(--sp-16); }
+.pad-12       { padding: var(--sp-12); }
+.pad-8        { padding: var(--sp-8); }
+
+/* LazyColumn / scrollable Column */
+.scroll-col   { display: flex; flex-direction: column; gap: var(--sp-12); overflow-y: auto; }
+
+/* LazyVerticalGrid(columns = Fixed(2)) */
+.grid-2col    { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-12); }
+
+/* Card (Surface con elevación y border-radius) */
+.card         { background: var(--md-surface); border-radius: var(--radius-md); box-shadow: var(--elevation-2); padding: var(--sp-12); }
+.card-lg      { background: var(--md-surface); border-radius: var(--radius-lg); box-shadow: var(--elevation-2); padding: var(--sp-16); }
+
+/* Surface de fondo */
+.surface      { background: var(--md-surface); }
+.surface-var  { background: var(--md-surface-variant); }
+
+/* Chip habilitado / deshabilitado */
+.chip         { display: inline-flex; align-items: center; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-full); border: 1px solid var(--md-outline); font-size: var(--type-label-large); color: var(--md-on-surface-variant); gap: var(--sp-4); }
+.chip-selected{ background: var(--md-secondary-container); color: var(--md-on-surface); border-color: transparent; }
+
+/* Botón primario (FilledButton) */
+.btn-primary  { background: var(--md-primary); color: var(--md-on-primary); border: none; border-radius: var(--radius-xl); padding: var(--sp-12) var(--sp-24); font-size: var(--type-label-large); font-weight: 600; min-height: var(--touch-target); cursor: pointer; }
+/* Botón outline (OutlinedButton) */
+.btn-outline  { background: transparent; color: var(--md-primary); border: 1px solid var(--md-outline); border-radius: var(--radius-xl); padding: var(--sp-12) var(--sp-24); font-size: var(--type-label-large); font-weight: 600; min-height: var(--touch-target); cursor: pointer; }
+/* Botón de texto (TextButton) */
+.btn-text     { background: transparent; color: var(--md-primary); border: none; padding: var(--sp-8) var(--sp-12); font-size: var(--type-label-large); font-weight: 600; min-height: var(--touch-target); cursor: pointer; }
+
+/* Estado deshabilitado — aplica a .card, .btn-primary, .chip, etc. */
+.disabled     { opacity: 0.38; pointer-events: none; }
+
+/* Badge / estado de solicitud */
+.badge-pending   { background: #FFF3CD; color: #856404; border-radius: var(--radius-xs); padding: 2px 8px; font-size: var(--type-label-small); font-weight: 600; }
+.badge-progress  { background: #CCE5FF; color: #004085; border-radius: var(--radius-xs); padding: 2px 8px; font-size: var(--type-label-small); font-weight: 600; }
+.badge-done      { background: #D4EDDA; color: #155724; border-radius: var(--radius-xs); padding: 2px 8px; font-size: var(--type-label-small); font-weight: 600; }
+
+/* Skeleton / placeholder de carga */
+.skeleton     { background: linear-gradient(90deg, var(--md-surface-variant) 25%, var(--md-outline-variant) 50%, var(--md-surface-variant) 75%); background-size: 200% 100%; border-radius: var(--radius-sm); }
+
+/* Logotipo institucional (isotipo) ─────────────────────────────────────────
+ *  Una ÚNICA definición sirve a todas las vistas: la URL es relativa a este
+ *  archivo (_tokens.css), por lo que resuelve a `mockups/splash/Logo.png`
+ *  sin importar en qué subcarpeta esté el HTML que lo incluye.
+ *  Uso: <div class="brand-logo brand-logo-sm"></div>
+ *
+ *  Compose: Image(painterResource(R.drawable.logo), contentDescription = "Museo de los Museos")
+ * ─────────────────────────────────────────────────────────────────────────── */
+.brand-logo {
+  background-image: url('splash/Logo.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+.brand-logo-sm { width: 32px; height: 32px; border-radius: var(--radius-sm); } /* Header estándar */
+.brand-logo-md { width: 40px; height: 40px; border-radius: var(--radius-md); } /* Header destacado */
+.brand-logo-lg { width: 90px; height: 90px; border-radius: var(--radius-xl); } /* Splash */
+
+/* Tipografía — clases semánticas */
+.text-title-large   { font-size: var(--type-title-large);  font-weight: 500; color: var(--md-on-surface); }
+.text-title-medium  { font-size: var(--type-title-medium); font-weight: 500; color: var(--md-on-surface); }
+.text-body-large    { font-size: var(--type-body-large);   font-weight: 400; color: var(--md-on-surface); }
+.text-body-medium   { font-size: var(--type-body-medium);  font-weight: 400; color: var(--md-on-surface); }
+.text-body-small    { font-size: var(--type-body-small);   font-weight: 400; color: var(--md-on-surface-variant); }
+.text-label-large   { font-size: var(--type-label-large);  font-weight: 500; color: var(--md-on-surface-variant); }

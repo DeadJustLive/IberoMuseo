@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<!--
+  catalog_filter_modal.html — Modal de Filtrado Móvil a Pantalla Completa
+  =======================================================================
+  REQUISITOS CUBIERTOS:
+  - Modal ergonómico móvil a pantalla completa.
+  - Header con título y botón de cierre.
+  - Contenido scrolleable con múltiples criterios:
+      * Categoría (Cursos, Publicaciones, Merch, Materiales)
+      * Tipo de ítem (Virtual vs Físico)
+      * Rango de precio
+      * Solo favoritos
+  - SECCIÓN INFERIOR FIJA (Footer anclado):
+      * Botón "Eliminar filtros" (OutlinedButton / TextButton)
+      * Botón "Aplicar filtros" (Filled Button)
+
+  Compose: FilterFullScreenDialog(isOpen = true, onDismiss = ..., onApply = ..., onClearAll = ...)
+  Referencia: CMP-PAT-01 en docs/reglas_ui.md
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Modal de Filtros — Mockup</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #1a1a1a;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      padding: 32px;
+      justify-content: center;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    .phone-label { color: #aaa; font-size: 12px; font-family: monospace; text-align: center; margin-bottom: 8px; }
+    .phone {
+      width: 390px; height: 844px;
+      background: var(--md-background);
+      border: 2px solid #444; border-radius: 44px;
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      flex-shrink: 0;
+    }
+
+    /* Modal Backdrop / Wrapper */
+    /* Compose: Dialog(properties = DialogProperties(usePlatformDefaultWidth = false)) { Scaffold(...) } */
+    .modal-scaffold {
+      display: flex; flex-direction: column; height: 100%; width: 100%;
+      background: var(--md-surface);
+    }
+
+    /* TopBar Modal */
+    /* Compose: TopAppBar(title = { Text("Filtros") }, navigationIcon = { IconButton(onClick = onDismiss) { Icon(Close) } }) */
+    .modal-topbar {
+      height: 64px; border-bottom: 1px solid var(--md-outline-variant);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; flex-shrink: 0;
+    }
+    .modal-title { font-size: 20px; font-weight: 600; color: var(--md-on-surface); }
+    .close-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 20px; color: var(--md-on-surface-variant);
+    }
+
+    /* Scrollable Filter Options */
+    /* Compose: Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) */
+    .modal-content {
+      flex: 1; overflow-y: auto; padding: 20px 16px;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+
+    .filter-section {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .filter-section-title {
+      font-size: 15px; font-weight: 700; color: var(--md-on-surface);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Chips container */
+    /* Compose: FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) */
+    .chips-group {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+
+    .chip-item {
+      padding: 8px 16px; border-radius: 20px;
+      border: 1px solid var(--md-outline);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .chip-item.selected {
+      background: var(--md-primary-container);
+      border-color: var(--md-primary);
+      color: var(--md-on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Switch Row (Favoritos) */
+    /* Compose: Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = SpaceBetween, verticalAlignment = CenterVertically) */
+    .switch-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-top: 1px solid var(--md-outline-variant);
+      border-bottom: 1px solid var(--md-outline-variant);
+    }
+    .switch-toggle {
+      width: 48px; height: 28px; background: var(--md-primary);
+      border-radius: 14px; position: relative; cursor: pointer;
+    }
+    .switch-thumb {
+      width: 22px; height: 22px; background: white;
+      border-radius: 50%; position: absolute; right: 3px; top: 3px;
+    }
+
+    /* Price Range slider mockup */
+    /* Compose: RangeSlider(...) */
+    .slider-mock {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .slider-track {
+      height: 6px; background: var(--md-surface-variant);
+      border-radius: 3px; position: relative; margin: 10px 0;
+    }
+    .slider-fill {
+      position: absolute; left: 10%; right: 20%; top: 0; bottom: 0;
+      background: var(--md-primary); border-radius: 3px;
+    }
+    .slider-handle {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--md-primary); position: absolute; top: -7px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .price-labels {
+      display: flex; justify-content: space-between;
+      font-size: 13px; font-weight: 600; color: var(--md-primary);
+    }
+
+    /* FIXED BOTTOM BAR / FOOTER */
+    /* Compose: Surface(tonalElevation = 3.dp) { Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedButton(...); Button(...) } } */
+    .modal-footer {
+      flex-shrink: 0;
+      background: var(--md-surface);
+      border-top: 1px solid var(--md-outline-variant);
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+      padding: 16px;
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-clear {
+      flex: 1; height: 50px;
+      border: 1.5px solid var(--md-outline);
+      background: transparent;
+      color: var(--md-primary);
+      border-radius: 25px;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-apply {
+      flex: 1.2; height: 50px;
+      border: none;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      border-radius: 25px;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div>
+    <div class="phone-label">Modal de Filtrado Ergonómico (Pantalla Completa)</div>
+    <div class="phone">
+
+      <!-- Modal Full Screen Scaffold -->
+      <div class="modal-scaffold">
+
+        <!-- Top Bar with Close button -->
+        <!-- Compose: TopAppBar(title = { Text("Filtrar productos") }, navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, "Cerrar") } }) -->
+        <div class="modal-topbar">
+          <div class="modal-title">Filtros</div>
+          <div class="close-btn" title="Cerrar">✕</div>
+        </div>
+
+        <!-- Scrollable Options Section -->
+        <!-- Compose: Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) -->
+        <div class="modal-content">
+
+          <!-- Section 1: Tipo de Ítem -->
+          <div class="filter-section">
+            <div class="filter-section-title">Modalidad de Ítem</div>
+            <div class="chips-group">
+              <div class="chip-item selected">✓ Todos</div>
+              <div class="chip-item">💻 Solo Cursos (Virtual / 0 kg)</div>
+              <div class="chip-item">📦 Solo Físicos (Requiere envío)</div>
+            </div>
+          </div>
+
+          <!-- Section 2: Categorías -->
+          <div class="filter-section">
+            <div class="filter-section-title">Categoría</div>
+            <div class="chips-group">
+              <div class="chip-item selected">✓ Todas</div>
+              <div class="chip-item">📚 Cursos y Programas</div>
+              <div class="chip-item">📖 Publicaciones</div>
+              <div class="chip-item">🛍️ Merchandising</div>
+              <div class="chip-item">🧪 Conservación</div>
+            </div>
+          </div>
+
+          <!-- Section 3: Switch Favoritos -->
+          <div class="switch-row">
+            <div>
+              <div style="font-size: 14px; font-weight: 600; color: var(--md-on-surface);">Solo Favoritos</div>
+              <div style="font-size: 12px; color: var(--md-on-surface-variant);">Mostrar solo ítems con corazón ❤️</div>
+            </div>
+            <!-- Compose: Switch(checked = isFavoriteOnly, onCheckedChange = ...) -->
+            <div class="switch-toggle">
+              <div class="switch-thumb"></div>
+            </div>
+          </div>
+
+          <!-- Section 4: Rango de Precio -->
+          <div class="filter-section">
+            <div class="filter-section-title">
+              <span>Rango de Precio</span>
+            </div>
+            <div class="slider-mock">
+              <div class="slider-track">
+                <div class="slider-fill"></div>
+                <div class="slider-handle" style="left: 10%;"></div>
+                <div class="slider-handle" style="left: 80%;"></div>
+              </div>
+              <div class="price-labels">
+                <span>$5.000</span>
+                <span>$60.000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 5: Disponibilidad de Despacho -->
+          <div class="filter-section">
+            <div class="filter-section-title">Cobertura de Envío</div>
+            <div class="chips-group">
+              <div class="chip-item selected">Cualquiera</div>
+              <div class="chip-item">🇨🇱 Nacional (Chile)</div>
+              <div class="chip-item">🌎 Internacional</div>
+            </div>
+          </div>
+
+        </div><!-- /modal-content -->
+
+        <!-- FIXED FOOTER (ANCLADO AL FONDO - NUNCA HACE SCROLL) -->
+        <!-- Compose: Surface(tonalElevation = 3.dp) { Row(...) { OutlinedButton(...); Button(...) } } -->
+        <div class="modal-footer">
+          <!-- Compose: OutlinedButton(onClick = onClearAll, modifier = Modifier.weight(1f)) { Text("Eliminar filtros") } -->
+          <button class="btn-clear">Eliminar filtros</button>
+
+          <!-- Compose: Button(onClick = onApply, modifier = Modifier.weight(1.2f)) { Text("Aplicar filtros (18)") } -->
+          <button class="btn-apply">Aplicar filtros</button>
+        </div>
+
+      </div><!-- /modal-scaffold -->
+
+    </div><!-- /phone -->
+  </div>
+
+</body>
+</html>

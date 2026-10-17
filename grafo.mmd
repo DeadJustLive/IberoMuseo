@@ -1,0 +1,26 @@
+graph LR
+    docs_backlog_requisitos["docs.backlog_requisitos (doc)"]
+    docs_convenciones["docs.convenciones (doc)"]
+    docs_estado_proyecto["docs.estado_proyecto (doc)"]
+    docs_plan_sprints["docs.plan_sprints (doc)"]
+    docs_reglas_backend["docs.reglas_backend (doc)"]
+    docs_reglas_ui["docs.reglas_ui (doc)"]
+    docs_sistema_anotaciones["docs.sistema_anotaciones (doc)"]
+    tools_pca_annotator["tools.pca_annotator (service)"]
+    tools_readme["tools.readme (doc)"]
+    docs_backlog_requisitos --> docs_estado_proyecto
+    docs_backlog_requisitos --> docs_convenciones
+    docs_backlog_requisitos --> docs_reglas_backend
+    docs_backlog_requisitos --> docs_reglas_ui
+    docs_convenciones --> docs_sistema_anotaciones
+    docs_estado_proyecto --> docs_convenciones
+    docs_plan_sprints --> docs_estado_proyecto
+    docs_plan_sprints --> docs_backlog_requisitos
+    docs_plan_sprints --> docs_convenciones
+    docs_plan_sprints --> docs_reglas_backend
+    docs_plan_sprints --> docs_reglas_ui
+    docs_reglas_backend --> docs_convenciones
+    docs_reglas_ui --> docs_convenciones
+    docs_sistema_anotaciones --> tools_pca_annotator
+    tools_readme --> tools_pca_annotator
+    tools_pca_annotator --> docs_convenciones

@@ -1,0 +1,116 @@
+<!-- @pca:start
+@id(docs.estado_proyecto)
+@kind(doc)
+@relates(docs.convenciones)
+@desc(Tablero de control y memoria del proyecto Anti-Amnesia)
+@pca:end -->
+# Estado del Proyecto (Anti-Amnesia)
+
+> **Instrucción para la IA:** Lee este archivo al iniciar **cada** sesión, antes de proponer cualquier cambio. Al cerrar la sesión, actualízalo. Este documento es la memoria del proyecto: si no está actualizado, el alumno pierde el contexto y aparece la **amnesia de contexto**.
+
+**Última actualización:** 16 de octubre de 2026
+
+---
+
+## 1. Fase actual del flujo
+
+| Campo | Valor |
+| :--- | :--- |
+| **Fase actual** | F2 — Plan de Sprints |
+| **Siguiente fase** | F3 — Ejecución por tickets |
+| **Estado** | En curso (Plan de sprints generado en docs/plan_sprints.md, pendiente de aprobación) |
+
+> Fases: F0 Setup → F1 Levantamiento → F2 Sprints → F3 Ejecución → F4 Validación → F5 Cierre. Ver `AGENTS.md`.
+
+---
+
+## 2. Stack Tecnológico
+
+| Capa | Tecnología |
+| :--- | :--- |
+| Plataforma / Lenguaje | Android nativo (Kotlin) |
+| Frontend / UI | Jetpack Compose (Material Design 3) |
+| Arquitectura | MVVM (Model-View-ViewModel) por Features / Clean Architecture |
+| Base de Datos Local | Room (SQLite) |
+| Red / API | Retrofit + Gson/Moshi (API REST / JSON sintético) |
+| Mapas | osmdroid (OpenStreetMap) |
+| Notificaciones | NotificationManager (locales/simuladas) |
+| Testing | JUnit (pruebas unitarias puras de lógica de negocio) |
+
+---
+
+## 3. Resumen del proyecto
+
+**IberoMuseos** (aplicación oficial de la organización *Museo de los Museos*) es una solución integral diseñada para profesionales del sector cultural, estudiantes e instituciones museales. Su objetivo principal es resolver la fragmentación operativa centralizando en una única plataforma móvil la oferta académica (cursos y programas formativos) y comercial (merchandising, publicaciones y materiales de conservación). El código fuente del proyecto se construye en el directorio `IberoMuseos/` bajo el paquete canónico `cl.duoc.iberomuseos`.
+
+Adicionalmente, incorpora un módulo de visualización interactiva para el **Mapa de Museos Virtuales de Iberoamérica** georreferenciado y un cotizador algorítmico independiente para estimar costos y plazos de envío (courier) antes de confirmar las solicitudes. Todo el sistema opera bajo un entorno de laboratorio con datos estrictamente sintéticos, en cumplimiento de las Leyes N.º 21.719 y N.º 19.628.
+
+---
+
+## 4. Sprints
+
+| Sprint | Objetivo | Estado |
+| :--- | :--- | :--- |
+| Sprint 1 | Base, Shell Transversal, Errores y Datos Sintéticos | Pendiente |
+| Sprint 2 | Exploración Cartográfica (osmdroid) y Catálogo con Filtros y Favoritos | Pendiente |
+| Sprint 3 | Motor Algorítmico Courier (ShippingCalculator + JUnit) y Carrito Room | Pendiente |
+| Sprint 4 | Integración Carrito-Courier, Solicitudes, Notificaciones, Debug y Cierre | Pendiente |
+
+---
+
+## 5. Tablero de Tickets
+
+| ID | Título | Resp. | Sprint | Estado | Convenciones |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| T00 | Definición de Stack, Arquitectura y Reglas de Código Limpio | Ambos | F0 | Hecho | `CONV-EST-01`, `CONV-EST-02` |
+| T01 | Configuración Base del Proyecto, Gradle y Paquetes | Ambos | Sprint 1 | Pendiente | `CONV-EST-01`, `CONV-EST-02` |
+| T02 | Sistema de Diseño, Tema Material 3 y Accesibilidad | Ambos | Sprint 1 | Pendiente | `CONV-UI-04`, `CMP-THM-01` |
+| T03 | Shell de Navegación y Bottom Navigation Bar (`US-16`) | Ambos | Sprint 1 | Pendiente | `CONV-UI-01`, `CMP-MOD-01` |
+| T-UI-01 | Pantalla de Inicio (Hub Visual de Paneles) (`US-18`) | Matías | Sprint 1 | Pendiente | `CONV-UI-02`, `CMP-MOD-01` |
+| T04 | Módulo de Resiliencia, Errores Globales y de Red (`KOT-ERR-02`) | Ambos | Sprint 1 | Pendiente | `CONV-ERR-01`, `KOT-ERR-01` |
+| T05 | Archivos de Datos Sintéticos JSON (Catálogo, Museos, Couriers) | Ambos | Sprint 1 | Pendiente | `CONV-SEG-01`, `RNF-03` |
+| T06 | Mapa de Museos Virtuales con osmdroid (`US-09`) | Matías | Sprint 2 | Pendiente | `CONV-EST-01`, `CONV-ERR-02` |
+| T07 | Ficha de Detalle de Museo y Acción Compartir (`US-10`) | Matías | Sprint 2 | Pendiente | `CONV-UI-01`, `CMP-NAM-02` |
+| T08 | Catálogo: Repositorio, Retrofit y Persistencia Room (`US-01`) | Anais | Sprint 2 | Pendiente | `KOT-DAT-01`, `CONV-ERR-01` |
+| T09 | Catálogo UI: Búsqueda, Pestañas y Modal Filtro (`US-01`, `US-02`) | Anais | Sprint 2 | Pendiente | `CMP-PAT-01`, `CONV-UI-02` |
+| T10 | Detalle de Ítem y Gestión de Favoritos / Wishlist (`US-03`, `US-04`) | Anais | Sprint 2 | Pendiente | `KOT-MOD-01`, `CONV-UI-02` |
+| T11 | ShippingCalculator: Motor Algorítmico Puro en Kotlin (`US-11`, `US-12`) | Matías | Sprint 3 | Pendiente | `KOT-DOM-01`, `CONV-TIP-03` |
+| T12 | Suite de Pruebas Unitarias JUnit para ShippingCalculator | Matías | Sprint 3 | Pendiente | `RNF-02`, `CONV-GEN-04` |
+| T13 | Pantalla Cotizador Independiente y Compartir (`US-11`, `US-13`) | Matías | Sprint 3 | Pendiente | `CONV-UI-02`, `CMP-MOD-01` |
+| T14 | Carrito de Compras Mixto con Persistencia Room (`US-05`) | Anais | Sprint 3 | Pendiente | `KOT-DAT-01`, `KOT-MOD-01` |
+| T15 | UI Carrito, Aviso Capa 8 y Componentes Defensivos (`US-05`) | Anais | Sprint 3 | Pendiente | `CONV-UI-02`, `CONV-ERR-04` |
+| T16 | Punto de Integración Carrito ↔ Cotizador y Confirmación (`US-06`) | Ambos | Sprint 4 | Pendiente | `CONV-TIP-02`, `KOT-DAT-01` |
+| T17 | Pantalla "Mis Solicitudes" con Trazabilidad (`US-07`) | Anais | Sprint 4 | Pendiente | `CONV-UI-02`, `CMP-NAM-01` |
+| T18 | Servicio de Notificaciones Locales NotificationManager (`US-08`) | Anais | Sprint 4 | Pendiente | `CONV-ERR-01`, `KOT-ERR-02` |
+| T19 | Panel Flotante de Depuración / Simulaciones DEBUG (`US-17`) | Matías | Sprint 4 | Pendiente | `CONV-UI-01`, `CONV-GEN-02` |
+| T20 | Escáner Simulado (`US-14`) y Banner de Modo Offline (`US-15`) | Matías | Sprint 4 | Pendiente | `CONV-UI-02`, `KOT-ERR-02` |
+| T21 | Auditoría de Calidad, Generación de APK y Cierre de Entrega | Ambos | Sprint 4 | Pendiente | `CONV-GEN-01`, `RNF-03` |
+
+Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
+
+---
+
+## 6. Próximo paso
+
+Aprobación del Plan Maestro de Sprints ([docs/plan_sprints.md](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/plan_sprints.md)) para cerrar la **Fase F2** e iniciar la **Fase F3 (Ejecución por Tickets)** ejecutando el ticket `T01` (Configuración Base del Proyecto, Gradle y Paquetes).
+
+
+---
+
+## 7. Notas y decisiones
+
+- **Arquitectura MVVM por Features:** Se adopta MVVM + Package-by-Feature (`catalog/`, `cart/`, `orders/`, `map/`, `shipping/`, `scanner/`, `core/`) para asegurar bajo acoplamiento y permitir el trabajo en paralelo de Anais y Matías sin conflictos en Git.
+- **Punto de Integración:** El carrito de compras (Anais) llamará al cotizador (Matías) mediante la interfaz pura `ShippingCalculator.calcular(pesoKg: Double, destino: Destino, courier: Courier): Cotizacion`. Si el pedido solo contiene cursos (digitales), el cálculo de envío se omite.
+- **Lógica Pura sin Android:** La clase `ShippingCalculator` se mantendrá sin dependencias del SDK de Android para habilitar pruebas unitarias veloces y deterministas con JUnit.
+- **Normativa de Datos:** Solo se utilizarán datos sintéticos provistos en archivos JSON locales/simulados; no se capturarán datos personales reales.
+- **Reglas de Código Limpio Creadas:** Se generaron [docs/reglas_ui.md](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/reglas_ui.md) (UDF, Stateful/Stateless, Material 3, Modifiers) y [docs/reglas_backend.md](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/reglas_backend.md) (Dominio puro, Flow en Room, Result pattern, inmutabilidad).
+- **Estrategia Global de Manejo de Errores (Anti-Crash):** Separación modular de errores de red en `core/network/error/` (`NetworkError`, `safeApiCall`) y errores internos en `core/error/` (`AppError`, `GlobalCrashHandler`), con `CoroutineExceptionHandler` en los ViewModels para asegurar degradación elegante hacia estados de error visuales sin caídas de la app.
+- **Backlog Oficial Aprobado (F1 ✅):** Documentado en [docs/backlog_requisitos.md](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/backlog_requisitos.md) con 17 historias de usuario y las siguientes decisiones cerradas:
+  - ✅ **Tarifas courier aprobadas:** Starken ($3.500 base + $200/kg, 30 kg, Chile), Chilexpress ($4.200 + $350/kg, 15 kg, Chile express), DHL ($12.000 + $800/kg, 50 kg, Iberoamérica).
+  - ✅ **Panel de Debug (US-17):** Botón flotante `DEBUG`-only → modal con checkboxes de simulaciones → navega a Home → ejecuta en orden FIFO con notificaciones.
+  - ✅ **Edge cases ShippingCalculator (EC-SHIP-01 a 07):** Formalizados como criterios de aceptación JUnit en US-11 y US-12 (peso límite inclusivo, todos inviables, carrito solo cursos, destino vacío, etc.).
+- **Idempotencia y Prevención de Duplicados:** Implementación de clave única UUID por checkout (`KOT-SEC-03`), restricción de unicidad compuesta en Room para ítems del carrito (`quantity += 1` atómico) y protección de UI con debouncing y bloqueo ante primer toque (`CMP-EVT-01`).
+- **Página de Inicio - Hub de Paneles (US-18):** Se adopta una pantalla de inicio como portal unificador (en lugar de abrir directo en el Catálogo). Mockup aprobado en `mockups/home/home_screen.html`: 4 paneles con imagen de obra (Mapa, Cursos, Materiales, Publicaciones), sin saludos de relleno, Home 100% oscuro (`darkColorScheme` local) y widget de trazabilidad (o card de destacado si no hay solicitud). La barra inferior pasa de 4 a **5 destinos** (`Inicio · Catálogo · Mapa · Envíos · Solicitudes`), por lo que se actualizó `US-16` y `T03`. Las imágenes son obras de **dominio público** (Wikimedia Commons) cargadas por URL; en Compose se usarán con Coil + fallback de color (ver nota de riesgo offline).
+
+
+

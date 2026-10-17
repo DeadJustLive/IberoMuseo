@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<!--
+  splash_screen.html — Pantalla de Carga y Bienvenida (Splash Screen Interactivo)
+  =============================================================================
+  REQUISITOS CUBIERTOS:
+  - Imagen de fondo completa (hero background con overlay oscuro para contraste).
+  - Identidad visual destacada: Isotipo, nombre "Museo de los Museos" y subtítulo institucional.
+  - Estado 1 (Cargando):
+      * Spinner o barra de progreso animada.
+      * Mensajes dinámicos contextuales de inicialización (ej. "Sincronizando catálogo sintético...", "Cargando coordenadas de museos...").
+  - Estado 2 (Listo para ingresar):
+      * Los mensajes de carga se reemplazan por un botón prominente: "Ingresar a la aplicación" / "Explorar Museo".
+      * Acción rápida de navegación hacia la pantalla de inicio / catálogo.
+
+  Compose: SplashScreen(uiState = SplashUiState, onEnterApp = onNavigateToHome)
+  Archivo: core/ui/SplashScreen.kt
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Splash Screen / Pantalla de Carga — Mockup</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #121212;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      padding: 32px;
+      justify-content: center;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    .phone-label { color: #aaa; font-size: 12px; font-family: monospace; text-align: center; margin-bottom: 8px; }
+    .phone {
+      width: 390px; height: 844px;
+      border: 2px solid #444; border-radius: 44px;
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      flex-shrink: 0;
+    }
+
+    /* Background Container */
+    /* Compose: Box(modifier = Modifier.fillMaxSize()) */
+    .splash-container {
+      width: 100%; height: 100%;
+      position: relative;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      padding: 60px 24px 48px;
+    }
+
+    /* Fondo real con Fondo.jpg y overlay para asegurar contraste */
+    .bg-image {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(10, 16, 26, 0.75) 0%, rgba(5, 8, 14, 0.88) 100%),
+                  url('Fondo.jpg');
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+
+    /* Texturas o siluetas arquitectónicas de fondo */
+    /* .bg-pattern {
+      position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      z-index: 1;
+    } */
+
+    /* Capa de contenido frente al fondo */
+    .splash-content {
+      position: relative; z-index: 2;
+      height: 100%; display: flex; flex-direction: column;
+      justify-content: space-between; align-items: center;
+      text-align: center;
+    }
+
+    /* Top: Isotipo e Institución */
+    .brand-top {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 12px; margin-top: 40px;
+    }
+    .logo-badge {
+      width: 90px; height: 90px;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .app-title {
+      font-size: 30px; font-weight: 800; color: #FFFFFF;
+      letter-spacing: -0.5px; line-height: 1.15;
+    }
+    .app-subtitle {
+      font-size: 14px; color: #B0C4DE; font-weight: 400;
+      max-width: 260px; line-height: 1.4;
+    }
+
+    /* Bottom Section: Loader o Botón de ingreso */
+    .bottom-action-box {
+      width: 100%; display: flex; flex-direction: column;
+      align-items: center; gap: 20px;
+    }
+
+    /* Estado Cargando */
+    .loading-box {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 16px; width: 100%;
+    }
+    .spinner-ring {
+      width: 44px; height: 44px;
+      border: 3.5px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #64B5F6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .loading-msg {
+      font-size: 13.5px; color: #E0E2EC; font-weight: 500;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+
+    .progress-bar-container {
+      width: 180px; height: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 2px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 68%;
+      background: #64B5F6; border-radius: 2px;
+    }
+
+    /* Estado Completado: Botón de ingreso */
+    /* Compose: Button(onClick = onEnterApp, modifier = Modifier.fillMaxWidth().height(56.dp)) */
+    .btn-enter {
+      width: 100%; height: 56px;
+      border: none; border-radius: 28px;
+      background: #64B5F6; color: #002244;
+      font-size: 16px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 10px;
+      box-shadow: 0 4px 20px rgba(100, 181, 246, 0.4);
+      transition: transform 0.15s ease, background 0.2s;
+    }
+    .btn-enter:hover {
+      background: #90CAF9;
+      transform: translateY(-2px);
+    }
+
+    .compliance-tag {
+      font-size: 10.5px; color: rgba(255, 255, 255, 0.45);
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ESTADO 1: Cargando datos sintéticos y recursos -->
+  <div>
+    <div class="phone-label">Estado 1: Cargando recursos (Splash Loading)</div>
+    <div class="phone">
+
+      <div class="splash-container">
+        <div class="bg-image"></div>
+        <div class="bg-pattern"></div>
+
+        <div class="splash-content">
+          
+          <!-- Top Brand Identity -->
+          <!-- Compose: Column(horizontalAlignment = Alignment.CenterHorizontally) -->
+          <div class="brand-top">
+            <div class="logo-badge brand-logo brand-logo-lg"></div>
+            <div class="app-title">Museo de los<br>Museos</div>
+            <div class="app-subtitle">Educación museológica, audiencias y cartografía virtual</div>
+          </div>
+
+          <!-- Bottom: Loader y mensaje dinámico -->
+          <!-- Compose: Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) -->
+          <div class="bottom-action-box">
+            
+            <div class="loading-box">
+              <!-- Compose: CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, strokeWidth = 3.dp) -->
+              <div class="spinner-ring"></div>
+
+              <!-- Compose: Text(text = currentLoadingMessage, style = MaterialTheme.typography.bodyMedium) -->
+              <div class="loading-msg">Sincronizando catálogo y mapas...</div>
+
+              <!-- Compose: LinearProgressIndicator(progress = { 0.65f }, modifier = Modifier.width(180.dp)) -->
+              <div class="progress-bar-container">
+                <div class="progress-bar-fill"></div>
+              </div>
+            </div>
+
+            <!-- Footer Compliance -->
+            <div class="compliance-tag">Entorno de laboratorio · Datos sintéticos Ley 21.719</div>
+
+          </div><!-- /bottom-action-box -->
+
+        </div><!-- /splash-content -->
+
+      </div><!-- /splash-container -->
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ESTADO 2: Carga finalizada con botón de acceso -->
+  <div>
+    <div class="phone-label">Estado 2: Carga completa (Listo para entrar)</div>
+    <div class="phone">
+
+      <div class="splash-container">
+        <div class="bg-image"></div>
+        <div class="bg-pattern"></div>
+
+        <div class="splash-content">
+          
+          <div class="brand-top">
+            <div class="logo-badge brand-logo brand-logo-lg"></div>
+            <div class="app-title">Museo de los<br>Museos</div>
+            <div class="app-subtitle">Educación museológica, audiencias y cartografía virtual</div>
+          </div>
+
+          <!-- Bottom: Botón de ingreso interactivo -->
+          <div class="bottom-action-box">
+            
+            <div style="display:flex; align-items:center; gap:8px; color:#A7F3D0; font-size:13px; font-weight:600;">
+              <span>✓</span>
+              <span>Todo listo para iniciar</span>
+            </div>
+
+            <!-- Compose: Button(onClick = onEnterApp, modifier = Modifier.fillMaxWidth().height(56.dp), shape = CircleShape) -->
+            <button class="btn-enter">
+              <span>Ingresar a la aplicación</span>
+              <span style="font-size: 18px;">➔</span>
+            </button>
+
+            <div class="compliance-tag">Entorno de laboratorio · Datos sintéticos Ley 21.719</div>
+
+          </div><!-- /bottom-action-box -->
+
+        </div><!-- /splash-content -->
+
+      </div><!-- /splash-container -->
+
+    </div><!-- /phone -->
+  </div>
+
+</body>
+</html>

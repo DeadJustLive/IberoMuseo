@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<!--
+  home_screen.html — Pantalla de Inicio / Hub Visual de Paneles
+  =============================================================
+  CONCEPTO Y ENFOQUE:
+  - Cero saludos genéricos o texto de relleno ("Hola usuario").
+  - Aprovechamiento 100% de la superficie útil para navegación directa.
+  - Paneles visuales con fondo de obras / patrimonio de dominio público
+    (Wikimedia Commons, dominio público / CC0) sobre overlay cinemático.
+    El fondo lleva color de fallback (--panel-bg-fallback): si la imagen
+    no carga (sin red), el panel sigue siendo legible.
+  - Home 100% oscuro (esquema dark exclusivo del Home, ver _tokens.css).
+    El resto de la app permanece en la paleta M3 clara.
+
+  PANELES (mapean a destinos de navegación):
+    1. HERO:      Mapa de Museos Virtuales de Iberoamérica  → MapScreen
+    2. FORMACIÓN: Cursos y Programas                        → Catalog(cursos)
+    3. CONSERV.:  Materiales y Archivo Patrimonial          → Catalog(productos)
+    4. PUBLIC.:   Publicaciones & Merch                     → Catalog(publicaciones)
+
+  VARIANTES VALIDADAS EN ESTE MOCKUP:
+    - Phone 1: Success CON solicitud activa (widget de trazabilidad).
+    - Phone 2: Success SIN solicitud activa (card de curso destacado) + banner offline.
+
+  Compose: HomeRoute → HomeScreen(uiState = HomeUiState, onNavigateTo = ...)
+  Archivo: home/ui/HomeScreen.kt
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pantalla de Inicio — Mockup Hub Visual</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #141414;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      padding: 32px;
+      justify-content: center;
+      align-items: flex-start;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    .phone-label {
+      color: #aaa; font-size: 12px; font-family: monospace;
+      text-align: center; margin-bottom: 8px;
+    }
+    .phone-wrap { display: flex; flex-direction: column; }
+
+    /* Contenedor de teléfono (390 × 844 px = Pixel 7) */
+    .phone {
+      width: 390px; height: 844px;
+      background: var(--home-bg);
+      border: 2px solid #333; border-radius: 44px;
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+      flex-shrink: 0;
+    }
+
+    /* Status bar transparente sobre contenido */
+    .status-bar {
+      height: 44px; background: var(--home-glass-soft);
+      backdrop-filter: blur(12px);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 24px; flex-shrink: 0; z-index: 20;
+      font-size: 12px; font-weight: 600; color: var(--home-on-surface);
+    }
+
+    /* ── Top App Bar minimalista (isotipo + accesos rápidos) ─────────────
+       Compose: TopAppBar(colors = TopAppBarDefaults.topAppBarColors(
+                  containerColor = Color.Transparent),
+                  title = { BrandHeader() },
+                  actions = { CartIcon(), SettingsIcon() }) */
+    .top-bar-home {
+      height: 60px; background: var(--home-glass-strong);
+      backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; flex-shrink: 0; z-index: 20;
+      border-bottom: 1px solid var(--home-hairline);
+    }
+    .brand-title-box { display: flex; align-items: center; gap: 10px; }
+    /* Compose: Image(painterResource(R.drawable.logo), contentDescription = "Museo de los Museos") */
+    .brand-logo-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--panel-border);
+    }
+    .brand-name {
+      font-size: 17px; font-weight: 800; color: var(--home-on-surface);
+      letter-spacing: -0.3px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    /* Compose: IconButton(onClick = ...) — área táctil 48dp */
+    .icon-action-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--home-glass-soft);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--home-on-surface); font-size: 18px; cursor: pointer; position: relative;
+    }
+    .cart-pill-badge {
+      position: absolute; top: 4px; right: 4px;
+      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+      background: var(--home-error); color: var(--panel-on-image);
+      font-size: 9px; font-weight: bold;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── Contenido scrolleable de paneles ────────────────────────────────
+       Compose: LazyColumn(modifier = Modifier.fillMaxSize(),
+                  contentPadding = PaddingValues(16.dp),
+                  verticalArrangement = Arrangement.spacedBy(14.dp)) */
+    .panels-scroll {
+      flex: 1; overflow-y: auto; padding: 14px 16px 24px;
+      display: flex; flex-direction: column; gap: 14px;
+      background: var(--home-bg);
+    }
+
+    /* ── Panel base con imagen de obra ──────────────────────────────────
+       Compose: ArtPanel(title = ..., subtitle = ..., onClick = ...) {
+                  Box(Modifier.aspectRatio / height, contentAlignment = BottomStart) {
+                    Image(painter, contentDescription = null, contentScale = Crop)
+                    Box(Modifier.background(Brush.verticalGradient(...))) // overlay
+                    Column { Tag(); Title(); Desc(); Cta() }
+                  }
+                } */
+    .art-panel {
+      width: 100%; border-radius: 20px;
+      position: relative; overflow: hidden;
+      cursor: pointer; box-shadow: var(--home-shadow);
+      border: 1px solid var(--panel-border);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 16px; transition: transform 0.2s ease;
+    }
+    .art-panel:hover { transform: scale(0.99); }
+
+    /* Fondo fotográfico (imagen remota de dominio público) */
+    .panel-bg {
+      position: absolute; inset: 0;
+      background-color: var(--panel-bg-fallback);
+      background-size: cover; background-position: center;
+      z-index: 0;
+    }
+    /* Overlay degradado cinemático para máxima legibilidad del texto */
+    .panel-gradient {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(to top,
+                  var(--panel-gradient-bottom) 0%,
+                  var(--panel-gradient-mid) 55%,
+                  var(--panel-gradient-top) 100%);
+    }
+    .panel-content {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .panel-tag {
+      align-self: flex-start;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 6px;
+      background: var(--panel-tag-bg);
+      backdrop-filter: blur(8px);
+      color: var(--panel-on-image); margin-bottom: 2px;
+    }
+    .panel-title {
+      font-size: 20px; font-weight: 800; color: var(--panel-on-image); line-height: 1.2;
+      text-shadow: var(--panel-text-shadow);
+    }
+    /* Compose: Text(maxLines = 2, overflow = TextOverflow.Ellipsis) */
+    .panel-desc {
+      font-size: 12px; color: var(--panel-on-image-muted); line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    /* Compose: Row + Text + Icon(ArrowForward) */
+    .panel-arrow-btn {
+      align-self: flex-end;
+      display: flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 700; color: var(--panel-on-image);
+      margin-top: 6px;
+    }
+
+    /* Alturas por jerarquía de panel */
+    .panel-hero-map  { height: 190px; }   /* Hero prominente */
+    .panel-courses   { height: 155px; }
+    .panels-dual-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .panel-compact   { height: 145px; padding: 12px; }
+    .panel-compact .panel-title { font-size: 15px; }
+    .panel-compact .panel-desc  { font-size: 11px; }
+
+    /* ── Widget de trazabilidad (solicitud activa) ───────────────────────
+       Compose: AnimatedVisibility(visible = activeOrder != null) { ActiveOrderCard(...) } */
+    .order-status-card {
+      background: var(--home-surface);
+      border: 1px solid var(--home-outline);
+      border-radius: 16px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: var(--home-shadow-sm);
+    }
+    .order-icon-box {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--home-glass-soft);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .order-title { font-size: 13px; font-weight: 700; color: var(--home-on-surface); }
+    .order-sub   { font-size: 11.5px; color: var(--home-on-surface-variant); }
+    .order-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 700; color: var(--home-secondary);
+      background: var(--home-secondary-container);
+      padding: 2px 8px; border-radius: 6px;
+    }
+
+    /* ── Card de destacado (variante sin solicitud activa) ───────────────
+       Compose: FeaturedCourseCard(course = ..., onClick = ...) */
+    .featured-card {
+      background: var(--home-surface);
+      border: 1px solid var(--home-outline);
+      border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .featured-eyebrow {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.6px;
+      text-transform: uppercase; color: var(--home-secondary);
+    }
+    .featured-title { font-size: 14px; font-weight: 700; color: var(--home-on-surface); }
+    .featured-sub   { font-size: 11.5px; color: var(--home-on-surface-variant); }
+    .featured-cta {
+      align-self: flex-start; margin-top: 2px;
+      font-size: 12px; font-weight: 700; color: var(--home-primary);
+    }
+
+    /* Banner offline (US-15) */
+    .offline-banner {
+      background: var(--home-error-container);
+      color: var(--home-error);
+      padding: 6px 16px; text-align: center;
+      font-size: 11px; font-weight: 600; flex-shrink: 0;
+      border-bottom: 1px solid var(--home-error-outline);
+    }
+
+    /* ── Bottom Navigation (5 destinos) ──────────────────────────────────
+       Compose: NavigationBar { NavigationBarItem × 5 } */
+    .bottom-nav {
+      height: 80px; background: var(--home-surface);
+      border-top: 1px solid var(--home-hairline);
+      display: flex; align-items: center; justify-content: space-around;
+      flex-shrink: 0; z-index: 20;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      flex: 1; height: 100%; justify-content: center;
+      font-size: 10px; color: var(--home-on-surface-variant); cursor: pointer;
+    }
+    .nav-item.active { color: var(--home-primary); }
+    .nav-icon {
+      width: 64px; height: 32px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .nav-item.active .nav-icon { background: var(--home-primary-container); }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       VARIANTE 1: Success CON solicitud activa
+       ═══════════════════════════════════════════════════════════════ -->
+  <div class="phone-wrap">
+    <div class="phone-label">STATE: Success — con solicitud activa</div>
+    <div class="phone">
+
+      <!-- Status Bar -->
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Top Bar minimalista -->
+      <!-- Compose: TopAppBar(title = { BrandHeader() }, actions = { CartIcon(2), SettingsIcon() }) -->
+      <div class="top-bar-home">
+        <div class="brand-title-box">
+          <div class="brand-logo-icon brand-logo" title="Museo de los Museos"></div>
+          <div class="brand-name">Museo de los Museos</div>
+        </div>
+        <div class="top-actions">
+          <!-- Compose: IconButton(onClick = onNavigateToCart) + BadgedBox -->
+          <div class="icon-action-btn" title="Carrito de compras">
+            🛒
+            <div class="cart-pill-badge">2</div>
+          </div>
+          <!-- Compose: IconButton(onClick = onNavigateToSettings) -->
+          <div class="icon-action-btn" title="Configuración y perfil">⚙️</div>
+        </div>
+      </div>
+
+      <!-- Scroll de Paneles -->
+      <!-- Compose: LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) -->
+      <div class="panels-scroll">
+
+        <!-- 1. HERO: MAPA DE MUSEOS VIRTUALES (US-09) -->
+        <!-- Compose: ArtPanel(title = "Mapa de Museos Virtuales", onClick = onNavigateToMap) -->
+        <div class="art-panel panel-hero-map">
+          <div class="panel-bg" role="img" aria-label="Mapa histórico de las Américas (1562)"
+               style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Guti%C3%A9rrez%2C_the_Americas%2C_1562.jpg/960px-Guti%C3%A9rrez%2C_the_Americas%2C_1562.jpg');"></div>
+          <div class="panel-gradient"></div>
+          <div class="panel-content">
+            <div class="panel-tag">🗺️ Investigación Cartográfica</div>
+            <div class="panel-title">Mapa de Museos Virtuales</div>
+            <div class="panel-desc">Explora 35 iniciativas museográficas iberoamericanas con coordenadas interactivas y fichas de proyecto.</div>
+            <div class="panel-arrow-btn"><span>Abrir Mapa Interactivo</span><span>➔</span></div>
+          </div>
+        </div>
+
+        <!-- 2. FORMACIÓN & CURSOS (US-01) -->
+        <!-- Compose: ArtPanel(title = "Cursos y Formación", onClick = { onNavigateToCatalog("cursos") }) -->
+        <div class="art-panel panel-courses">
+          <div class="panel-bg" role="img" aria-label="Interior de una galería de pinturas"
+               style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hampisch_Interior_of_a_gallery_of_paintings.jpg/960px-Hampisch_Interior_of_a_gallery_of_paintings.jpg');"></div>
+          <div class="panel-gradient"></div>
+          <div class="panel-content">
+            <div class="panel-tag">🎓 Academia y Audiencias</div>
+            <div class="panel-title">Cursos y Formación</div>
+            <div class="panel-desc">Especializaciones en museografía contemporánea, conservación preventiva y gestión cultural.</div>
+            <div class="panel-arrow-btn"><span>Ver Cursos Disponibles</span><span>➔</span></div>
+          </div>
+        </div>
+
+        <!-- 3. FILA DUAL: CONSERVACIÓN Y PUBLICACIONES -->
+        <!-- Compose: Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { ArtPanel(); ArtPanel() } -->
+        <div class="panels-dual-row">
+
+          <!-- Panel Insumos de Conservación -->
+          <!-- Compose: ArtPanel(title = "Materiales", onClick = { onNavigateToCatalog("productos") }) -->
+          <div class="art-panel panel-compact">
+            <div class="panel-bg" role="img" aria-label="Restauración de una pintura"
+                 style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/3/30/Painting_Art_Conservation_%26_Restoration.jpg');"></div>
+            <div class="panel-gradient"></div>
+            <div class="panel-content">
+              <div class="panel-tag">🧪 Insumos</div>
+              <div class="panel-title">Materiales</div>
+              <div class="panel-desc">Papel Japón, adhesivos y archivo.</div>
+              <div class="panel-arrow-btn"><span>Catálogo ➔</span></div>
+            </div>
+          </div>
+
+          <!-- Panel Publicaciones & Merch -->
+          <!-- Compose: ArtPanel(title = "Libros & Merch", onClick = { onNavigateToCatalog("publicaciones") }) -->
+          <div class="art-panel panel-compact">
+            <div class="panel-bg" role="img" aria-label="Libros antiguos en una biblioteca"
+                 style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Closeup_of_old_books_in_the_library.jpg/960px-Closeup_of_old_books_in_the_library.jpg');"></div>
+            <div class="panel-gradient"></div>
+            <div class="panel-content">
+              <div class="panel-tag">📖 Publicaciones</div>
+              <div class="panel-title">Libros & Merch</div>
+              <div class="panel-desc">Manuales técnicos y difusión.</div>
+              <div class="panel-arrow-btn"><span>Explorar ➔</span></div>
+            </div>
+          </div>
+
+        </div><!-- /panels-dual-row -->
+
+        <!-- 4. WIDGET DE TRAZABILIDAD (SOLICITUD ACTIVA) (US-07) -->
+        <!-- Compose: AnimatedVisibility(visible = activeOrder != null) { ActiveOrderCard(order, onClick = onNavigateToOrders) } -->
+        <div class="order-status-card">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="order-icon-box">📦</div>
+            <div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="order-title">Solicitud #2026-04</span>
+                <span class="order-badge">● En proceso</span>
+              </div>
+              <div class="order-sub">Despacho vía Starken (CL) · 2 ítems físicos</div>
+            </div>
+          </div>
+          <div style="font-size:16px; color:var(--home-secondary); font-weight:bold; cursor:pointer;">➔</div>
+        </div>
+
+      </div><!-- /panels-scroll -->
+
+      <!-- Bottom Nav Bar (5 destinos) -->
+      <!-- Compose: NavigationBar { Inicio · Catálogo · Mapa · Envíos · Solicitudes } -->
+      <nav class="bottom-nav">
+        <div class="nav-item active"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div><!-- /variante 1 -->
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       VARIANTE 2: Success SIN solicitud activa + banner offline
+       ═══════════════════════════════════════════════════════════════ -->
+  <div class="phone-wrap">
+    <div class="phone-label">STATE: Success — sin solicitud activa · offline</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: AnimatedVisibility(visible = !isOnline) { OfflineBanner() } -->
+      <div class="offline-banner">Modo sin conexión — datos locales</div>
+
+      <!-- Compose: TopAppBar(title = { BrandHeader() }, actions = { CartIcon(count=0) }) -->
+      <div class="top-bar-home">
+        <div class="brand-title-box">
+          <div class="brand-logo-icon brand-logo" title="Museo de los Museos"></div>
+          <div class="brand-name">Museo de los Museos</div>
+        </div>
+        <div class="top-actions">
+          <!-- Carrito vacío: el badge NO se renderiza cuando count == 0 -->
+          <div class="icon-action-btn" title="Carrito de compras">🛒</div>
+          <div class="icon-action-btn" title="Configuración y perfil">⚙️</div>
+        </div>
+      </div>
+
+      <!-- Compose: LazyColumn(...) -->
+      <div class="panels-scroll">
+
+        <!-- Paneles idénticos; la imagen cae al color de fallback si no hay red -->
+        <div class="art-panel panel-hero-map">
+          <div class="panel-bg" role="img" aria-label="Mapa histórico de las Américas (1562)"
+               style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Guti%C3%A9rrez%2C_the_Americas%2C_1562.jpg/960px-Guti%C3%A9rrez%2C_the_Americas%2C_1562.jpg');"></div>
+          <div class="panel-gradient"></div>
+          <div class="panel-content">
+            <div class="panel-tag">🗺️ Investigación Cartográfica</div>
+            <div class="panel-title">Mapa de Museos Virtuales</div>
+            <div class="panel-desc">Explora 35 iniciativas museográficas iberoamericanas con coordenadas interactivas y fichas de proyecto.</div>
+            <div class="panel-arrow-btn"><span>Abrir Mapa Interactivo</span><span>➔</span></div>
+          </div>
+        </div>
+
+        <div class="art-panel panel-courses">
+          <div class="panel-bg" role="img" aria-label="Interior de una galería de pinturas"
+               style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hampisch_Interior_of_a_gallery_of_paintings.jpg/960px-Hampisch_Interior_of_a_gallery_of_paintings.jpg');"></div>
+          <div class="panel-gradient"></div>
+          <div class="panel-content">
+            <div class="panel-tag">🎓 Academia y Audiencias</div>
+            <div class="panel-title">Cursos y Formación</div>
+            <div class="panel-desc">Especializaciones en museografía contemporánea, conservación preventiva y gestión cultural.</div>
+            <div class="panel-arrow-btn"><span>Ver Cursos Disponibles</span><span>➔</span></div>
+          </div>
+        </div>
+
+        <div class="panels-dual-row">
+          <div class="art-panel panel-compact">
+            <div class="panel-bg" role="img" aria-label="Restauración de una pintura"
+                 style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/3/30/Painting_Art_Conservation_%26_Restoration.jpg');"></div>
+            <div class="panel-gradient"></div>
+            <div class="panel-content">
+              <div class="panel-tag">🧪 Insumos</div>
+              <div class="panel-title">Materiales</div>
+              <div class="panel-desc">Papel Japón, adhesivos y archivo.</div>
+              <div class="panel-arrow-btn"><span>Catálogo ➔</span></div>
+            </div>
+          </div>
+          <div class="art-panel panel-compact">
+            <div class="panel-bg" role="img" aria-label="Libros antiguos en una biblioteca"
+                 style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Closeup_of_old_books_in_the_library.jpg/960px-Closeup_of_old_books_in_the_library.jpg');"></div>
+            <div class="panel-gradient"></div>
+            <div class="panel-content">
+              <div class="panel-tag">📖 Publicaciones</div>
+              <div class="panel-title">Libros & Merch</div>
+              <div class="panel-desc">Manuales técnicos y difusión.</div>
+              <div class="panel-arrow-btn"><span>Explorar ➔</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Variante SIN solicitud activa: la card de destacado ocupa el slot del widget -->
+        <!-- Compose: if (activeOrder == null) FeaturedCourseCard(course, onClick = onNavigateToDetail) -->
+        <div class="featured-card">
+          <div class="featured-eyebrow">Próximo inicio</div>
+          <div class="featured-title">Taller de Conservación Preventiva</div>
+          <div class="featured-sub">Modalidad online · Inicia el 4 de noviembre</div>
+          <div class="featured-cta">Ver programa ➔</div>
+        </div>
+
+      </div><!-- /panels-scroll -->
+
+      <!-- Compose: NavigationBar { Inicio · Catálogo · Mapa · Envíos · Solicitudes } -->
+      <nav class="bottom-nav">
+        <div class="nav-item active"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div><!-- /variante 2 -->
+
+</body>
+</html>

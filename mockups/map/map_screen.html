@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<!--
+  map_screen.html — Mapa Interactivo de Museos Virtuales de Iberoamérica
+  =====================================================================
+  REQUISITOS CUBIERTOS:
+  - Lienzo cartográfico interactivo basado en osmdroid (OpenStreetMap).
+  - Capa superior flotante:
+      * Buscador de museos por texto y contador dinámico ("35 museos registrados").
+      * Carrusel horizontal de chips de países (Chile, Argentina, México, España, Perú, etc.).
+      * Chips de tipología (Arte, Historia, Ciencia, Arqueología).
+  - Controles de mapa flotantes: Zoom (+ / -) y Centrar Iberoamérica (🎯).
+  - Marcadores de museos georreferenciados (Pin normal vs Pin seleccionado).
+  - Capa inferior: Modal Bottom Sheet con 2 estados:
+      * ESTADO A: Vista general con mapa y Peek Card colapsada del museo seleccionado.
+      * ESTADO B: Ficha completa expandida con descripción, enlace virtual y botón "Compartir Ficha".
+
+  Compose: MapScreen(uiState = MapUiState, onMuseumClick = ..., onShareMuseum = ...)
+  Archivo: map/ui/MapScreen.kt
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mapa de Museos Virtuales — Mockup</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #1a1a1a;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      padding: 32px;
+      justify-content: center;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    .phone-label { color: #aaa; font-size: 12px; font-family: monospace; text-align: center; margin-bottom: 8px; }
+    .phone {
+      width: 390px; height: 844px;
+      background: var(--md-background);
+      border: 2px solid #444; border-radius: 44px;
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      flex-shrink: 0;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: 44px; background: rgba(250, 252, 255, 0.9);
+      backdrop-filter: blur(10px);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 24px; flex-shrink: 0; z-index: 20;
+      font-size: 12px; font-weight: 600; color: var(--md-on-surface);
+    }
+
+    /* Map Layer: Simulación de OpenStreetMap Tiles */
+    /* Compose: AndroidView(factory = { ctx -> MapView(ctx) }, modifier = Modifier.fillMaxSize()) */
+    .map-canvas {
+      position: absolute; inset: 0; z-index: 0;
+      background: #E8ECE9;
+      background-image: 
+        radial-gradient(#CBD5E1 1.5px, transparent 1.5px),
+        linear-gradient(to right, rgba(203, 213, 225, 0.3) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.3) 1px, transparent 1px);
+      background-size: 32px 32px, 80px 80px, 80px 80px;
+      overflow: hidden;
+    }
+
+    /* Simulación de costa y continentes estilizados */
+    .map-landmass {
+      position: absolute; border-radius: 40px;
+      background: #D8E2DC; border: 1px solid #BAC7BE;
+    }
+    .land-sa { width: 220px; height: 380px; top: 180px; left: 80px; transform: rotate(-10deg); }
+    .land-ca { width: 140px; height: 100px; top: 120px; left: 40px; transform: rotate(15deg); }
+
+    /* Map Markers */
+    /* Compose: Marker(mapView) con icon drawable y OnMarkerClickListener */
+    .marker {
+      position: absolute; z-index: 5;
+      width: 36px; height: 36px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: var(--md-primary);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      cursor: pointer;
+      border: 2px solid white;
+      transition: transform 0.2s ease;
+    }
+    .marker-icon {
+      transform: rotate(45deg);
+      font-size: 15px; color: white;
+    }
+    .marker.selected {
+      background: #E65100;
+      width: 44px; height: 44px;
+      z-index: 10;
+      box-shadow: 0 0 0 6px rgba(230, 81, 0, 0.25), 0 4px 12px rgba(0,0,0,0.35);
+    }
+
+    /* Posiciones de pines simulados */
+    .pin-chile    { top: 460px; left: 130px; }
+    .pin-arg      { top: 430px; left: 170px; }
+    .pin-peru     { top: 340px; left: 110px; }
+    .pin-colombia { top: 240px; left: 130px; }
+    .pin-mexico   { top: 140px; left: 70px; }
+    .pin-espana   { top: 110px; left: 290px; }
+
+    /* FLOATING TOP SECTION */
+    /* Compose: Column(modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) */
+    .floating-top-bar {
+      position: relative; z-index: 15;
+      padding: 10px 16px 4px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .search-card {
+      height: 48px; border-radius: 24px;
+      flex: 1;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      border: 1px solid rgba(0,0,0,0.06);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; gap: 10px;
+    }
+
+    /* Fila de marca: logotipo institucional + buscador */
+    /* Compose: Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) */
+    .map-brand-row {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .search-input {
+      display: flex; align-items: center; gap: 8px; flex: 1;
+      font-size: 13.5px; color: var(--md-on-surface-variant);
+    }
+    .badge-count {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 12px;
+    }
+
+    /* Filter Chips Row */
+    /* Compose: LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) */
+    .chips-carousel {
+      display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px;
+      scrollbar-width: none;
+    }
+    .chips-carousel::-webkit-scrollbar { display: none; }
+
+    .map-chip {
+      padding: 6px 12px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      border: 1px solid var(--md-outline-variant);
+      font-size: 12px; font-weight: 600; color: var(--md-on-surface);
+      display: inline-flex; align-items: center; gap: 4px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .map-chip.active {
+      background: var(--md-primary); color: white;
+      border-color: var(--md-primary);
+    }
+
+    /* CONTROLES HORIZONTALES COLAPSABLES / EXPANDIBLES (ESTADO INACTIVO VS ACTIVO) */
+    /* Compose: AnimatedVisibility(visible = isExpanded) para los botones laterales (+) y (-), y elevación de botón de centrado */
+    .map-controls-wrapper {
+      position: absolute; bottom: 196px; left: 50%; transform: translateX(-50%); z-index: 15;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+
+    /* Botón de centrado independiente (se eleva hacia arriba cuando está activo) */
+    .map-elevated-center-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--md-surface);
+      border: 1.5px solid var(--md-outline-variant);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; cursor: pointer;
+      opacity: 0; pointer-events: none;
+      transform: translateY(20px) scale(0.7);
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .map-controls-wrapper.active .map-elevated-center-btn {
+      opacity: 1; pointer-events: auto;
+      transform: translateY(0px) scale(1);
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-color: var(--md-primary);
+    }
+    .map-elevated-center-btn:hover {
+      transform: translateY(-2px) scale(1.08);
+    }
+
+    .map-controls-row {
+      display: flex; flex-direction: row; gap: 0px; align-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      padding: 4px; border-radius: 28px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+      border: 1.5px solid var(--md-outline-variant);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* Estado Expandido / Activo */
+    .map-controls-wrapper.active .map-controls-row {
+      gap: 10px;
+      padding: 6px 10px;
+      border-color: var(--md-primary);
+      box-shadow: 0 6px 20px rgba(74, 111, 165, 0.3);
+    }
+
+    /* Botones de zoom colapsables: se ocultan suavemente cuando está inactivo */
+    .map-zoom-btn {
+      width: 0px; height: 38px; border-radius: 50%;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-variant);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: bold; color: var(--md-on-surface);
+      opacity: 0; pointer-events: none;
+      transform: scale(0.6);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden; cursor: pointer;
+    }
+    .map-controls-wrapper.active .map-zoom-btn {
+      width: 38px; opacity: 1; pointer-events: auto;
+      transform: scale(1);
+    }
+    .map-zoom-btn:hover {
+      background: var(--md-surface-variant);
+      transform: scale(1.1);
+    }
+
+    /* Botón disparador central: cambia de icono de brújula a una X de cierre */
+    .map-toggle-trigger {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      border: 1px solid transparent;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .map-controls-wrapper.active .map-toggle-trigger {
+      background: var(--md-surface-variant);
+      color: var(--md-error);
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .map-toggle-trigger:hover {
+      transform: scale(1.08);
+    }
+
+    /* BOTTOM SHEET: PEEK CARD (COLAPSADO) */
+    /* Compose: BottomSheetScaffold o ModalBottomSheet */
+    .bottom-sheet-peek {
+      position: absolute; bottom: 84px; left: 16px; right: 16px; z-index: 15;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+      border: 1px solid var(--md-outline-variant);
+      padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .peek-header {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .peek-title {
+      font-size: 15px; font-weight: 700; color: var(--md-on-surface);
+    }
+    .peek-country {
+      font-size: 12px; color: var(--md-on-surface-variant); display: flex; align-items: center; gap: 4px;
+    }
+    .peek-actions {
+      display: flex; gap: 8px; align-items: center;
+    }
+    .btn-peek-details {
+      flex: 1; height: 38px; border-radius: 19px;
+      background: var(--md-primary); color: white;
+      border: none; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-peek-share {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--md-surface-variant); color: var(--md-on-surface);
+      border: 1px solid var(--md-outline-variant); font-size: 16px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    /* BOTÓN INFERIOR CENTRAL DE RETROCESO (+30% ANCHO / OVALADO) */
+    /* Compose: Surface(shape = CircleShape / RoundedCornerShape(26.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp)) */
+    .btn-circle-back {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 16;
+      width: 70px; height: 50px; border-radius: 25px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      color: var(--md-on-surface);
+      border: 1.5px solid var(--md-outline-variant);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: bold; cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s;
+    }
+    .btn-circle-back:hover {
+      background: var(--md-surface-variant);
+      transform: translateX(-50%) scale(1.5);
+    }
+
+    /* BOTTOM SHEET: EXPANDED (FICHA COMPLETA) */
+    .bottom-sheet-expanded {
+      position: absolute; inset: 64px 0 0 0; z-index: 25;
+      background: var(--md-surface);
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.3);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .sheet-handle {
+      width: 36px; height: 4px; border-radius: 2px;
+      background: var(--md-outline-variant);
+      margin: 12px auto 6px; flex-shrink: 0;
+    }
+    .sheet-scroll-body {
+      flex: 1; overflow-y: auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .hero-museum-img {
+      width: 100%; height: 160px; border-radius: 16px;
+      background: linear-gradient(135deg, #1E3A8A, #3B82F6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 56px; color: white; position: relative;
+    }
+    .img-badge-country {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(0,0,0,0.65); color: white;
+      font-size: 11px; font-weight: 700; padding: 4px 10px;
+      border-radius: 12px; backdrop-filter: blur(4px);
+    }
+
+    /* Fixed Actions in Expanded Sheet */
+    .expanded-footer {
+      padding: 14px 16px; border-top: 1px solid var(--md-outline-variant);
+      background: var(--md-surface); flex-shrink: 0;
+      display: flex; gap: 10px;
+    }
+    .btn-visit-virtual {
+      flex: 1.2; height: 48px; border-radius: 24px;
+      background: var(--md-primary); color: white;
+      border: none; font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    }
+    .btn-share-full {
+      flex: 1; height: 48px; border-radius: 24px;
+      background: transparent; color: var(--md-primary);
+      border: 1.5px solid var(--md-primary);
+      font-size: 13.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    }
+
+
+  </style>
+</head>
+<body>
+
+  <!-- ESTADO A: Vista del Mapa con Peek Card (Colapsada) -->
+  <div>
+    <div class="phone-label">Estado A: Exploración y Tarjeta Peek</div>
+    <div class="phone">
+
+      <!-- Status Bar -->
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Top Floating Search & Filter Chips -->
+      <div class="floating-top-bar">
+
+        <!-- Marca institucional + buscador -->
+        <!-- Compose: Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Logo(); FloatingSearchBar(...) } -->
+        <div class="map-brand-row">
+          <!-- Compose: Image(painterResource(R.drawable.logo), contentDescription = "Museo de los Museos") -->
+          <div class="brand-logo brand-logo-md" title="Museo de los Museos"></div>
+
+          <!-- Search bar -->
+          <!-- Compose: FloatingSearchBar(onQueryChange = ..., activeMuseumCount = 35) -->
+          <div class="search-card">
+            <div class="search-input">
+              <span>🔍</span>
+              <span>Buscar museo o ciudad...</span>
+            </div>
+            <div class="badge-count">35 museos</div>
+          </div>
+        </div>
+
+        <!-- Chips Carousel (Países y Tipologías) -->
+        <!-- Compose: LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) -->
+        <div class="chips-carousel">
+          <div class="map-chip active">🌎 Todos</div>
+          <div class="map-chip">🇨🇱 Chile (8)</div>
+          <div class="map-chip">🇦🇷 Argentina (7)</div>
+          <div class="map-chip">🇲🇽 México (6)</div>
+          <div class="map-chip">🇪🇸 España (5)</div>
+          <div class="map-chip">🇵🇪 Perú (5)</div>
+          <div class="map-chip">🇨🇴 Colombia (4)</div>
+        </div>
+
+      </div><!-- /floating-top-bar -->
+
+      <!-- Map Canvas (osmdroid) -->
+      <div class="map-canvas">
+        <div class="map-landmass land-sa"></div>
+        <div class="map-landmass land-ca"></div>
+
+        <!-- Markers simulados en coordenadas de Iberoamérica -->
+        <div class="marker pin-chile selected" title="Museo seleccionado"><span class="marker-icon">🏛️</span></div>
+        <div class="marker pin-arg"><span class="marker-icon">🏛️</span></div>
+        <div class="marker pin-peru"><span class="marker-icon">🏛️</span></div>
+        <div class="marker pin-colombia"><span class="marker-icon">🏛️</span></div>
+        <div class="marker pin-mexico"><span class="marker-icon">🏛️</span></div>
+        <div class="marker pin-espana"><span class="marker-icon">🏛️</span></div>
+      </div>
+
+      <!-- CONTROLES DEL MAPA COLAPSABLES / EXPANDIBLES (INTERACTIVOS) -->
+      <!-- Compose: Column(modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 196.dp)) -->
+      <div class="map-controls-wrapper" id="mapControlsWrapper">
+        
+        <!-- Botón de centrado independiente (se eleva hacia arriba al expandir) -->
+        <!-- Compose: AnimatedVisibility(visible = isExpanded) { IconButton(onClick = onCenterMap) } -->
+        <div class="map-elevated-center-btn" title="Centrar Iberoamérica" onclick="alert('Centrando mapa en Iberoamérica...')">
+          🎯
+        </div>
+
+        <!-- Fila de controles horizontal: [ − ] [ ✕ / 🧭 ] [ + ] -->
+        <div class="map-controls-row">
+          <!-- Menos (-) a la izquierda (oculto en inactivo) -->
+          <div class="map-zoom-btn" title="Alejar (-)">−</div>
+          
+          <!-- Botón Central de Alternancia (Inactivo: 🧭 Brújula / Activo: ✕ Cerrar) -->
+          <div class="map-toggle-trigger" id="mapToggleBtn" onclick="toggleMapControls(event)" title="Abrir / Cerrar controles">
+            🧭
+          </div>
+          
+          <!-- Más (+) a la derecha (oculto en inactivo) -->
+          <div class="map-zoom-btn" title="Acercar (+)">+</div>
+        </div>
+
+      </div>
+
+      <!-- BOTTOM SHEET PEEK CARD (Al pulsar un pin) -->
+      <!-- Compose: MuseumPeekCard(museum = selectedMuseum, onExpand = ..., onShare = ...) -->
+      <div class="bottom-sheet-peek">
+        <div class="peek-header">
+          <div>
+            <div class="peek-title">Museo Nacional de Bellas Artes</div>
+            <div class="peek-country">🇨🇱 Santiago, Chile · Arte Contemporáneo</div>
+          </div>
+          <span style="font-size: 22px;">🏛️</span>
+        </div>
+
+        <div class="peek-actions">
+          <!-- Compose: Button(onClick = onExpandDetails) -->
+          <button class="btn-peek-details">
+            <span>Ver ficha completa</span>
+            <span>➔</span>
+          </button>
+          <!-- Compose: IconButton(onClick = onShareMuseum) -->
+          <button class="btn-peek-share" title="Compartir Ficha">🔗</button>
+        </div>
+      </div>
+
+      <!-- BOTÓN CIRCULAR FLOTANTE DE RETROCESO (DEBAJO DE LA TARJETA PEEK) -->
+      <!-- Compose: FloatingActionButton(onClick = onNavigateBack, modifier = Modifier.align(Alignment.BottomStart).padding(20.dp), shape = CircleShape) { Icon(Icons.Default.ArrowBack, contentDescription = "Retroceder") } -->
+      <button class="btn-circle-back" title="Retroceder">
+        <span>←</span>
+      </button>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ESTADO B: Ficha Completa del Museo Expandida (Modal Bottom Sheet) -->
+  <div>
+    <div class="phone-label">Estado B: Ficha Detallada Expandida</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Simulación de fondo cartográfico desenfocado -->
+      <div class="map-canvas" style="filter: brightness(0.7);">
+        <div class="map-landmass land-sa"></div>
+      </div>
+
+      <!-- EXPANDED BOTTOM SHEET -->
+      <!-- Compose: ModalBottomSheet(onDismissRequest = ...) { MuseumDetailContent(...) } -->
+      <div class="bottom-sheet-expanded">
+        
+        <div class="sheet-handle"></div>
+
+        <div class="sheet-scroll-body">
+          
+          <!-- Hero Header Image -->
+          <div class="hero-museum-img">
+            🏛️
+            <div class="img-badge-country">🇨🇱 Santiago · Chile</div>
+          </div>
+
+          <div>
+            <div style="font-size: 20px; font-weight: 700; color: var(--md-on-surface); line-height: 1.25;">
+              Museo Nacional de Bellas Artes
+            </div>
+            <div style="font-size: 13px; color: var(--md-primary); font-weight: 600; margin-top: 2px;">
+              Tipología: Arte Contemporáneo e Histórico
+            </div>
+          </div>
+
+          <!-- Metadatos de geolocalización -->
+          <div style="display:flex; gap:10px; background:var(--md-surface-variant); padding:10px 14px; border-radius:12px; font-size:12px;">
+            <div>📍 <strong>Coordenadas:</strong> -33.4357° S, -70.6432° W</div>
+          </div>
+
+          <!-- Proyecto de Virtualización -->
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <div style="font-size: 14px; font-weight: 700; color: var(--md-on-surface);">Investigación y Proyecto Virtual</div>
+            <div style="font-size: 13px; color: var(--md-on-surface-variant); line-height: 1.5;">
+              Pionero en la digitalización de colecciones patrimoniales chilenas. Cuenta con recorridos virtuales inmersivos en 360°, mediación interactiva para escuelas rurales y acceso abierto a su inventario museográfico.
+            </div>
+          </div>
+
+          <!-- Colección destacada -->
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <div style="font-size: 14px; font-weight: 700; color: var(--md-on-surface);">Áreas de Especialización</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="map-chip" style="box-shadow:none;">Pintura Chilena</span>
+              <span class="map-chip" style="box-shadow:none;">Escultura Republicana</span>
+              <span class="map-chip" style="box-shadow:none;">Archivos Digitales</span>
+            </div>
+          </div>
+
+        </div><!-- /sheet-scroll-body -->
+
+        <!-- FIXED FOOTER ACTIONS -->
+        <!-- Compose: Surface(tonalElevation = 3.dp) { Row(...) { Button(...); OutlinedButton(...) } } -->
+        <div class="expanded-footer">
+          <!-- Compose: Button(onClick = onOpenVirtualTourUrl) -->
+          <button class="btn-visit-virtual">
+            <span>🌐 Visitar Museo Virtual</span>
+          </button>
+          
+          <!-- Compose: OutlinedButton(onClick = onShareMuseumIntent) -->
+          <button class="btn-share-full">
+            <span>🔗 Compartir</span>
+          </button>
+        </div>
+
+      </div><!-- /bottom-sheet-expanded -->
+
+  <!-- ESTADO C: Pantalla de Carga del Mapa (Reutilización del Splash temático) -->
+  <div>
+    <div class="phone-label">Estado C: Carga del Mapa (Splash Reutilizado)</div>
+    <div class="phone" style="border: 2px solid #555;">
+
+      <!-- Contenedor con Fondo.jpg y overlay para tapar la carga cruda de tiles -->
+      <div style="position:relative; width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-between; padding: 60px 24px 40px;">
+        
+        <div style="position:absolute; inset:0; background: linear-gradient(180deg, rgba(10, 16, 26, 0.8) 0%, rgba(5, 8, 14, 0.92) 100%), url('../splash/Fondo.jpg'); background-size: cover; background-position: center; z-index:0;"></div>
+
+        <div style="position:relative; z-index:2; height:100%; display:flex; flex-direction:column; justify-content:space-between; align-items:center; text-align:center;">
+          
+          <div style="display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:60px;">
+            <div style="width:84px; height:84px; border-radius:24px; background:rgba(255,255,255,0.12); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center; font-size:42px; box-shadow:0 8px 24px rgba(0,0,0,0.3);">
+              🗺️
+            </div>
+            <div style="font-size:26px; font-weight:800; color:#FFFFFF; letter-spacing:-0.5px;">
+              Mapa de Museos<br>Virtuales
+            </div>
+            <div style="font-size:13.5px; color:#B0C4DE; max-width:260px;">
+              Georreferenciación e investigación cartográfica de Iberoamérica
+            </div>
+          </div>
+
+          <!-- Loader centrado con mensaje descriptivo -->
+          <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:16px;">
+            <div style="width:42px; height:42px; border:3.5px solid rgba(255,255,255,0.2); border-top-color:#64B5F6; border-radius:50%; animation:spin 1s linear infinite;"></div>
+            
+            <div style="font-size:13.5px; color:#E0E2EC; font-weight:500;">
+              Inicializando OpenStreetMap y coordenadas...
+            </div>
+
+            <div style="font-size:11px; color:rgba(255,255,255,0.45); margin-top:8px;">
+              Matriz sintética · 35 marcadores registrados
+            </div>
+          </div>
+
+        </div><!-- /splash-content -->
+
+      </div><!-- /splash-container -->
+
+    </div><!-- /phone -->
+  </div><!-- /Estado C wrapper -->
+
+  <!-- Script interactivo para demostración visual de estados en el mockup -->
+  <script>
+    function toggleMapControls(e) {
+      if (e) e.stopPropagation();
+      const wrapper = document.getElementById('mapControlsWrapper');
+      const toggleBtn = document.getElementById('mapToggleBtn');
+      if (wrapper && toggleBtn) {
+        const isCurrentlyActive = wrapper.classList.toggle('active');
+        toggleBtn.textContent = isCurrentlyActive ? '✕' : '🧭';
+      }
+    }
+  </script>
+
+</body>
+</html>

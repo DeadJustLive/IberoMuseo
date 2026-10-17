@@ -1,0 +1,217 @@
+{
+  "generated_at": "2026-10-16T21:11:15",
+  "nodes": [
+    {
+      "id": "docs.backlog_requisitos",
+      "path": "docs/backlog_requisitos.md",
+      "kind": "doc",
+      "limit": null,
+      "lines": 181,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Backlog oficial de requisitos del sistema, historias de usuario y casos límite",
+      "relations": [
+        "docs.estado_proyecto",
+        "docs.convenciones",
+        "docs.reglas_backend",
+        "docs.reglas_ui"
+      ]
+    },
+    {
+      "id": "docs.convenciones",
+      "path": "docs/convenciones.md",
+      "kind": "doc",
+      "limit": null,
+      "lines": 87,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Convenciones generales del proyecto",
+      "relations": [
+        "docs.sistema_anotaciones"
+      ]
+    },
+    {
+      "id": "docs.estado_proyecto",
+      "path": "docs/estado_proyecto.md",
+      "kind": "doc",
+      "limit": null,
+      "lines": 92,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Tablero de control y memoria del proyecto Anti-Amnesia",
+      "relations": [
+        "docs.convenciones"
+      ]
+    },
+    {
+      "id": "docs.plan_sprints",
+      "path": "docs/plan_sprints.md",
+      "kind": "doc",
+      "limit": null,
+      "lines": 318,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Plan maestro de sprints y tablero de tickets atómicos para el desarrollo del MVP",
+      "relations": [
+        "docs.estado_proyecto",
+        "docs.backlog_requisitos",
+        "docs.convenciones",
+        "docs.reglas_backend",
+        "docs.reglas_ui"
+      ]
+    },
+    {
+      "id": "docs.reglas_backend",
+      "path": "docs/reglas_backend.md",
+      "kind": "doc",
+      "limit": null,
+      "lines": 219,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Reglas y convenciones de backend, lógica de negocio y arquitectura de datos en Kotlin",
+      "relations": [
+        "docs.convenciones"
+      ]
+    },
+    {
+      "id": "docs.reglas_ui",
+      "path": "docs/reglas_ui.md",
+      "kind": "doc",
+      "limit": null,
+      "lines": 171,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Reglas y convenciones de interfaz de usuario con Jetpack Compose y Material 3",
+      "relations": [
+        "docs.convenciones"
+      ]
+    },
+    {
+      "id": "docs.sistema_anotaciones",
+      "path": "docs/sistema_anotaciones.md",
+      "kind": "doc",
+      "limit": null,
+      "lines": 135,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Diccionario de anotaciones PCA y cómo usarlas",
+      "relations": [
+        "tools.pca_annotator"
+      ]
+    },
+    {
+      "id": "tools.pca_annotator",
+      "path": "tools/pca_annotator.py",
+      "kind": "service",
+      "limit": 500,
+      "lines": 485,
+      "over_limit": false,
+      "contract": "cli: annotate|graph|impact|check",
+      "desc": "CLI para inyectar anotaciones PCA y generar el grafo de impacto del proyecto",
+      "relations": [
+        "docs.convenciones"
+      ]
+    },
+    {
+      "id": "tools.readme",
+      "path": "tools/README.md",
+      "kind": "doc",
+      "limit": null,
+      "lines": 133,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Guía de uso del anotador PCA y cómo agregar lenguajes",
+      "relations": [
+        "tools.pca_annotator"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "docs.backlog_requisitos",
+      "to": "docs.estado_proyecto",
+      "type": "relates"
+    },
+    {
+      "from": "docs.backlog_requisitos",
+      "to": "docs.convenciones",
+      "type": "relates"
+    },
+    {
+      "from": "docs.backlog_requisitos",
+      "to": "docs.reglas_backend",
+      "type": "relates"
+    },
+    {
+      "from": "docs.backlog_requisitos",
+      "to": "docs.reglas_ui",
+      "type": "relates"
+    },
+    {
+      "from": "docs.convenciones",
+      "to": "docs.sistema_anotaciones",
+      "type": "relates"
+    },
+    {
+      "from": "docs.estado_proyecto",
+      "to": "docs.convenciones",
+      "type": "relates"
+    },
+    {
+      "from": "docs.plan_sprints",
+      "to": "docs.estado_proyecto",
+      "type": "relates"
+    },
+    {
+      "from": "docs.plan_sprints",
+      "to": "docs.backlog_requisitos",
+      "type": "relates"
+    },
+    {
+      "from": "docs.plan_sprints",
+      "to": "docs.convenciones",
+      "type": "relates"
+    },
+    {
+      "from": "docs.plan_sprints",
+      "to": "docs.reglas_backend",
+      "type": "relates"
+    },
+    {
+      "from": "docs.plan_sprints",
+      "to": "docs.reglas_ui",
+      "type": "relates"
+    },
+    {
+      "from": "docs.reglas_backend",
+      "to": "docs.convenciones",
+      "type": "relates"
+    },
+    {
+      "from": "docs.reglas_ui",
+      "to": "docs.convenciones",
+      "type": "relates"
+    },
+    {
+      "from": "docs.sistema_anotaciones",
+      "to": "tools.pca_annotator",
+      "type": "relates"
+    },
+    {
+      "from": "tools.readme",
+      "to": "tools.pca_annotator",
+      "type": "relates"
+    },
+    {
+      "from": "tools.pca_annotator",
+      "to": "docs.convenciones",
+      "type": "relates"
+    }
+  ],
+  "issues": {
+    "dangling": [],
+    "over_limit": [],
+    "missing_annotations": [],
+    "duplicate_ids": []
+  }
+}

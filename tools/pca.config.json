@@ -1,0 +1,83 @@
+{
+  "_annotation": {
+    "id": "tools.pca_config",
+    "kind": "config",
+    "desc": "Manifiesto del anotador PCA (JSON no admite comentarios; esta clave cumple el rol de bloque)",
+    "relates": ["tools.pca_annotator"]
+  },
+  "base_dir": "..",
+  "roots": ["docs", "tools", "IberoMuseos"],
+  "include": ["**/*.py", "**/*.md", "**/*.css", "**/*.html", "**/*.kt", "**/*.json"],
+  "exclude": ["**/grafo.*", "**/*.bak", "**/build/**", "**/.gradle/**"],
+  "files": [
+    {
+      "path": "tools/pca_annotator.py",
+      "id": "tools.pca_annotator",
+      "kind": "service",
+      "limit": 500,
+      "contract": "cli: annotate|graph|impact|check",
+      "desc": "CLI para inyectar anotaciones PCA y generar el grafo de impacto del proyecto",
+      "relates": ["docs.sistema_anotaciones", "docs.convenciones"]
+    },
+    {
+      "path": "tools/README.md",
+      "id": "tools.readme",
+      "kind": "doc",
+      "desc": "Guía de uso del anotador PCA y cómo agregar lenguajes",
+      "relates": ["tools.pca_annotator"]
+    },
+    {
+      "path": "docs/sistema_anotaciones.md",
+      "id": "docs.sistema_anotaciones",
+      "kind": "doc",
+      "desc": "Diccionario de anotaciones PCA y cómo usarlas",
+      "relates": ["tools.pca_annotator"]
+    },
+    {
+      "path": "docs/convenciones.md",
+      "id": "docs.convenciones",
+      "kind": "doc",
+      "desc": "Convenciones generales del proyecto",
+      "relates": ["docs.sistema_anotaciones"]
+    },
+    {
+      "path": "docs/estado_proyecto.md",
+      "id": "docs.estado_proyecto",
+      "kind": "doc",
+      "desc": "Tablero de control y memoria del proyecto Anti-Amnesia",
+      "relates": ["docs.convenciones"]
+    },
+    {
+      "path": "docs/reglas_ui.md",
+      "id": "docs.reglas_ui",
+      "kind": "doc",
+      "desc": "Reglas y convenciones de UI para Jetpack Compose y Material 3",
+      "relates": ["docs.convenciones"]
+    },
+    {
+      "path": "docs/reglas_backend.md",
+      "id": "docs.reglas_backend",
+      "kind": "doc",
+      "desc": "Reglas y convenciones de arquitectura MVVM, Room y lógica de negocio Kotlin",
+      "relates": ["docs.convenciones"]
+    },
+    {
+      "path": "docs/backlog_requisitos.md",
+      "id": "docs.backlog_requisitos",
+      "kind": "doc",
+      "desc": "Backlog oficial de requisitos del sistema, historias de usuario y casos límite",
+      "relates": ["docs.convenciones", "docs.reglas_backend", "docs.reglas_ui"]
+    },
+    {
+      "path": "docs/plan_sprints.md",
+      "id": "docs.plan_sprints",
+      "kind": "doc",
+      "desc": "Plan maestro de sprints y tablero de tickets atómicos para el desarrollo del MVP",
+      "relates": ["docs.estado_proyecto", "docs.backlog_requisitos", "docs.convenciones", "docs.reglas_backend", "docs.reglas_ui"]
+    }
+  ],
+  "options": {
+    "output_dir": "."
+  },
+  "languages": {}
+}
