@@ -149,7 +149,7 @@ Para garantizar que **la aplicación jamás se caiga** ante fallos de red, base 
 
 ### A. Estructura de Carpetas de Errores
 ```text
-cl/duoc/museodelosmuseos/
+cl/duoc/iberomuseos/
 ├── core/
 │   ├── error/                             # Manejo de errores transversal e interno
 │   │   ├── AppError.kt                    # Jerarquía sellada (Dominio, DB, Inesperados)

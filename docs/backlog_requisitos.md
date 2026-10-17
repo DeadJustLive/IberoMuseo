@@ -155,7 +155,7 @@ De manera paralela, la plataforma incorpora un módulo de exploración cartográ
   - *Quiero* presionar un botón flotante de debug (visible solo en builds `DEBUG`) que abre un modal con una lista de simulaciones seleccionables (checkboxes), para marcar una o varias, y al ejecutarlas la app regrese al inicio y las corra en orden secuencial,
   - *Para* demostrar en vivo el ciclo completo de estados y notificaciones sin manipular datos manualmente.
   - **Flujo exacto (✅ Decisión cerrada):**
-    1. Botón flotante `[🐛 Debug]` visible solo con `BuildConfig.DEBUG = true` (no aparece en producción).
+    1. Botón flotante `[🐛 Debug]` visible solo con `BuildConfig.DEBUG = true` (no aparece en producción); el mismo modal es accesible también desde la pantalla de Ajustes (una única ruta/componente compartido).
     2. Al pulsarlo, abre un `AlertDialog` / `BottomSheet` con la lista de simulaciones disponibles como checkboxes de selección múltiple.
     3. El usuario marca las simulaciones deseadas y pulsa **"Ejecutar seleccionadas"**.
     4. La app navega automáticamente a la pantalla de inicio (`HomeScreen`).
@@ -173,7 +173,7 @@ De manera paralela, la plataforma incorpora un módulo de exploración cartográ
     - Cero saludos o textos de relleno: la superficie útil se dedica a navegación directa.
     - 4 paneles: Mapa (hero), Cursos, Materiales de Conservación, Publicaciones/Merch.
     - Fondo de obra por panel (dominio público) con overlay degradado y color de fallback si la imagen no carga.
-    - Home 100% oscuro mediante un `darkColorScheme` local; el resto de la app permanece en la paleta M3 clara.
+    - Home 100% oscuro; al ser la app **dark-only global** (paleta de `mockups/design.md`), no existe modo claro. Los colores de `mockups/_tokens.css` son **placeholder** de estructura, no identidad real.
     - Si hay solicitud activa → widget de trazabilidad; si no → card de curso destacado.
   - *Criterio de aceptación:* La pantalla no provoca crash sin conexión ni sin solicitudes; cada panel navega a su destino y el widget refleja el estado real de la orden.
 

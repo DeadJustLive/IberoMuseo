@@ -8,7 +8,7 @@
 
 > **Instrucción para la IA:** Lee este archivo al iniciar **cada** sesión, antes de proponer cualquier cambio. Al cerrar la sesión, actualízalo. Este documento es la memoria del proyecto: si no está actualizado, el alumno pierde el contexto y aparece la **amnesia de contexto**.
 
-**Última actualización:** 16 de octubre de 2026
+**Última actualización:** 17 de octubre de 2026
 
 ---
 
@@ -16,9 +16,9 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| **Fase actual** | F2 — Plan de Sprints |
-| **Siguiente fase** | F3 — Ejecución por tickets |
-| **Estado** | En curso (Plan de sprints generado en docs/plan_sprints.md, pendiente de aprobación) |
+| **Fase actual** | F3 — Ejecución por tickets |
+| **Siguiente fase** | F4 — Validación / Testing |
+| **Estado** | En curso (Sprint 1: `T01` y `T02` completados y compilando; siguiente `T03`) |
 
 > Fases: F0 Setup → F1 Levantamiento → F2 Sprints → F3 Ejecución → F4 Validación → F5 Cierre. Ver `AGENTS.md`.
 
@@ -51,7 +51,7 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 
 | Sprint | Objetivo | Estado |
 | :--- | :--- | :--- |
-| Sprint 1 | Base, Shell Transversal, Errores y Datos Sintéticos | Pendiente |
+| Sprint 1 | Base, Shell Transversal, Errores y Datos Sintéticos | En curso |
 | Sprint 2 | Exploración Cartográfica (osmdroid) y Catálogo con Filtros y Favoritos | Pendiente |
 | Sprint 3 | Motor Algorítmico Courier (ShippingCalculator + JUnit) y Carrito Room | Pendiente |
 | Sprint 4 | Integración Carrito-Courier, Solicitudes, Notificaciones, Debug y Cierre | Pendiente |
@@ -63,9 +63,11 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | ID | Título | Resp. | Sprint | Estado | Convenciones |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | T00 | Definición de Stack, Arquitectura y Reglas de Código Limpio | Ambos | F0 | Hecho | `CONV-EST-01`, `CONV-EST-02` |
-| T01 | Configuración Base del Proyecto, Gradle y Paquetes | Ambos | Sprint 1 | Pendiente | `CONV-EST-01`, `CONV-EST-02` |
-| T02 | Sistema de Diseño, Tema Material 3 y Accesibilidad | Ambos | Sprint 1 | Pendiente | `CONV-UI-04`, `CMP-THM-01` |
+| T01 | Configuración Base del Proyecto, Gradle y Paquetes | Ambos | Sprint 1 | Hecho | `CONV-EST-01`, `CONV-EST-02` |
+| T02 | Sistema de Diseño, Tema Material 3 (dark-only) y Accesibilidad | Ambos | Sprint 1 | Hecho | `CONV-UI-04`, `CMP-THM-01` |
 | T03 | Shell de Navegación y Bottom Navigation Bar (`US-16`) | Ambos | Sprint 1 | Pendiente | `CONV-UI-01`, `CMP-MOD-01` |
+| T-SPLASH-01 | Pantalla de Bienvenida (Splash) | Compartido | Sprint 1 | Pendiente | `CONV-UI-02`, `CMP-MOD-01` |
+| T-SETTINGS-01 | Pantalla de Configuración y Perfil (`US-17`) | Anais | Sprint 1 | Pendiente | `CONV-UI-02`, `CMP-MOD-01` |
 | T-UI-01 | Pantalla de Inicio (Hub Visual de Paneles) (`US-18`) | Matías | Sprint 1 | Pendiente | `CONV-UI-02`, `CMP-MOD-01` |
 | T04 | Módulo de Resiliencia, Errores Globales y de Red (`KOT-ERR-02`) | Ambos | Sprint 1 | Pendiente | `CONV-ERR-01`, `KOT-ERR-01` |
 | T05 | Archivos de Datos Sintéticos JSON (Catálogo, Museos, Couriers) | Ambos | Sprint 1 | Pendiente | `CONV-SEG-01`, `RNF-03` |
@@ -92,7 +94,7 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
 ## 6. Próximo paso
 
-Aprobación del Plan Maestro de Sprints ([docs/plan_sprints.md](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/plan_sprints.md)) para cerrar la **Fase F2** e iniciar la **Fase F3 (Ejecución por Tickets)** ejecutando el ticket `T01` (Configuración Base del Proyecto, Gradle y Paquetes).
+**F3 en curso.** `T01` y `T02` están **completados, compilando y commiteados** en `develop` (creada desde `main`). Siguiente paso: `T03` (Shell de Navegación de 5 pestañas + ruta secundaria a Ajustes por engranaje en el `TopAppBar`).
 
 
 ---
@@ -109,8 +111,12 @@ Aprobación del Plan Maestro de Sprints ([docs/plan_sprints.md](file:///home/nod
   - ✅ **Tarifas courier aprobadas:** Starken ($3.500 base + $200/kg, 30 kg, Chile), Chilexpress ($4.200 + $350/kg, 15 kg, Chile express), DHL ($12.000 + $800/kg, 50 kg, Iberoamérica).
   - ✅ **Panel de Debug (US-17):** Botón flotante `DEBUG`-only → modal con checkboxes de simulaciones → navega a Home → ejecuta en orden FIFO con notificaciones.
   - ✅ **Edge cases ShippingCalculator (EC-SHIP-01 a 07):** Formalizados como criterios de aceptación JUnit en US-11 y US-12 (peso límite inclusivo, todos inviables, carrito solo cursos, destino vacío, etc.).
+- **Identidad visual y fuente de verdad cromática (✅ cerrado):** `mockups/design.md` (paleta dorada/oscura: New Cork `#B89C6B`, Folkstone Grey `#5F677A`, Haunted Dreams `#323754`, Nightwalker `#161A37`, River Styx `#141625`; tipografías Playfair Display + Inter) es la **identidad real**. Los colores de `mockups/_tokens.css` (azul/plano) son **placeholder** de estructura. Tema **dark-only global** (la marca no contempla modo claro). Tipografías **offline** en `res/font/`. Espaciados vía `LocalSpacing` (`CompositionLocal`). Los mockups no se modifican: se usan solo como referencia estructural.
+- **`T01` ejecutado (✅):** Proyecto Android en `IberoMuseos/` (paquete `cl.duoc.iberomuseos`) con Gradle 9.2.0 + AGP 9.0.1 + Kotlin 2.2.10 + Compose BOM 2026.03.01 + Room 2.8.3 + Retrofit 2.11.0 + osmdroid 6.1.20 + Coil 3.3.0. Compila (`compileDebugKotlin` + `assembleDebug`) y genera `app-debug.apk`. Anotados `app.entry` (MuseoApp) y `app.main` (MainActivity); `pca_annotator check` limpio. Commit pendiente de aprobación del alumno.
+- **Decisiones de navegación/ui (✅ cerradas):** Ajustes es **ruta secundaria** accesible por engranaje en el `TopAppBar` (no ocupa tab). Splash: botón "Ingresar" + **auto-avance** de fallback. Panel Debug (US-17): **FAB DEBUG-only + acceso desde Ajustes** (componente compartido). El Shell NO será `MuseoApp.kt` (ese es la clase `Application`); será un composable propio.
+- **`T02` ejecutado (✅):** `core/theme/{Color,Type,Spacing,Shape,Theme}.kt` con `darkColorScheme` de la paleta de `design.md`, tipografías offline (Playfair/Inter vía `R.font`), `LocalSpacing` (`CompositionLocal`), formas de marca y `IberoMuseosTheme`; `themes.xml` oscuro con `windowBackground` = Nightwalker; `ui-tooling` en debug. Anotados `core.theme*` (`app.main` → `core.theme`). `check` limpio (16 nodos, 18 relaciones). Sin HEX fuera de `Color.kt`. **Accesibilidad (✅ resuelta):** `onSurfaceVariant` se resuelve con un tono aclarado `#A7AEBF` (`FolkstoneLight`, ≈5.2:1 sobre Haunted Dreams → WCAG AA) para texto secundario; `FolkstoneGrey` queda reservado para bordes, íconos y estados deshabilitados.
 - **Idempotencia y Prevención de Duplicados:** Implementación de clave única UUID por checkout (`KOT-SEC-03`), restricción de unicidad compuesta en Room para ítems del carrito (`quantity += 1` atómico) y protección de UI con debouncing y bloqueo ante primer toque (`CMP-EVT-01`).
-- **Página de Inicio - Hub de Paneles (US-18):** Se adopta una pantalla de inicio como portal unificador (en lugar de abrir directo en el Catálogo). Mockup aprobado en `mockups/home/home_screen.html`: 4 paneles con imagen de obra (Mapa, Cursos, Materiales, Publicaciones), sin saludos de relleno, Home 100% oscuro (`darkColorScheme` local) y widget de trazabilidad (o card de destacado si no hay solicitud). La barra inferior pasa de 4 a **5 destinos** (`Inicio · Catálogo · Mapa · Envíos · Solicitudes`), por lo que se actualizó `US-16` y `T03`. Las imágenes son obras de **dominio público** (Wikimedia Commons) cargadas por URL; en Compose se usarán con Coil + fallback de color (ver nota de riesgo offline).
+- **Página de Inicio - Hub de Paneles (US-18):** Se adopta una pantalla de inicio como portal unificador (en lugar de abrir directo en el Catálogo). Mockup aprobado en `mockups/home/home_screen.html`: 4 paneles con imagen de obra (Mapa, Cursos, Materiales, Publicaciones), sin saludos de relleno, Home 100% oscuro (la app es **dark-only global**, paleta de `mockups/design.md`) y widget de trazabilidad (o card de destacado si no hay solicitud). La barra inferior pasa de 4 a **5 destinos** (`Inicio · Catálogo · Mapa · Envíos · Solicitudes`), por lo que se actualizó `US-16` y `T03`. Las imágenes son obras de **dominio público** (Wikimedia Commons) cargadas por URL; en Compose se usarán con Coil + fallback de color (ver nota de riesgo offline).
 
 
 

@@ -36,27 +36,58 @@
 - **Convenciones:** [`CONV-EST-01`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/convenciones.md), [`CONV-EST-02`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/convenciones.md).
 - **Definition of Done:** Proyecto compila en `IberoMuseos/` con el nombre de app `IberoMuseos`; estructura de paquetes verificada.
 
-#### `T02` — Sistema de Diseño, Tema Material 3 y Accesibilidad
+#### `T02` — Sistema de Diseño, Tema Material 3 (Dark-Only) y Accesibilidad
 - **Rol de IA:** Diseñador UI / Especialista en Compose
 - **Responsable:** Compartido
 - **Rama:** `feature/T02-theme-material3`
 - **Alcance:**
-  - Definir paleta de colores institucionales de "Museo de los Museos" (Primary, Secondary, Surface, Error) en `core/theme/Color.kt`.
-  - Configurar `Typography.kt` con tamaños escalables y soporte para accesibilidad móvil.
-  - Implementar `Theme.kt` con soporte para modo claro y oscuro.
+  - Definir la paleta institucional **real** de `mockups/design.md` en `core/theme/Color.kt`: New Cork `#B89C6B` (primary/CTA), Folkstone Grey `#5F677A` (secondary/onSurfaceVariant), Haunted Dreams `#323754` (surface), Nightwalker `#161A37` (background), River Styx `#141625` (`onPrimary` para accesibilidad). Exponer un `darkColorScheme`.
+  - Configurar `core/theme/Type.kt` con tipografías **offline** (`res/font/`): Playfair Display (títulos) e Inter (cuerpo/UI).
+  - Implementar `core/theme/Spacing.kt` (grid 4dp) expuesto vía `CompositionLocal` (`LocalSpacing`) y `core/theme/Theme.kt` que orquesta color + typography + shapes + spacing.
+  - Corregir el tema XML base a uno **oscuro** (`windowBackground` = Nightwalker) para evitar destello blanco, coherente con dark-only.
+  - Agregar `debugImplementation(ui-tooling)` para que los `@Preview` rendericen.
+  - **Tema dark-only para toda la app:** la paleta de marca no contempla modo claro. Los colores de `mockups/_tokens.css` son **placeholder** de estructura; la identidad real es `design.md`.
 - **Convenciones:** [`CONV-UI-04`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/convenciones.md), `CMP-THM-01`.
-- **Definition of Done:** Composables de prueba muestran la tipografía y colores oficiales mediante `MaterialTheme`.
+- **Definition of Done:** Composables de prueba muestran tipografía y colores oficiales mediante `MaterialTheme`; sin HEX hardcodeados fuera de `Color.kt`; `LocalSpacing` accesible desde cualquier Composable.
 
 #### `T03` — Shell de Navegación y Bottom Navigation Bar
 - **Rol de IA:** Arquitecto de Navegación
 - **Responsable:** Compartido
 - **Rama:** `feature/T03-navigation-shell`
 - **Alcance:**
-  - Crear `MuseoApp.kt` con `Scaffold` central y `BottomNavigationBar`.
+  - Crear el composable del Shell (p. ej. `features/shell/ui/MuseoShell.kt`) con `Scaffold` central y `BottomNavigationBar` — **no** confundir con `MuseoApp.kt`, que es la clase `Application` creada en `T01`.
   - Definir los 5 destinos principales con íconos accesibles: Inicio, Catálogo, Mapa, Envíos y Solicitudes (Inicio como `startDestination`).
   - Configurar `NavHost` conectando pantallas base vacías (placeholders).
+  - Incluir una ruta secundaria a Ajustes (`SettingsScreen`), accesible por **ícono de engranaje en el `TopAppBar`** (no ocupa tab).
 - **Historias de Usuario:** `US-16`.
 - **Definition of Done:** Navegación fluida entre las 5 pestañas; backstack gestionado correctamente.
+
+#### `T-SPLASH-01` — Pantalla de Bienvenida (Splash)
+- **Rol de IA:** Desarrollador UI Jetpack Compose
+- **Responsable:** Compartido
+- **Rama:** `feature/T-SPLASH-01-splash`
+- **Alcance:**
+  - Traducir `mockups/splash/splash_screen.html` a `features/splash/ui/SplashScreen.kt` (Route + Screen stateless) y `SplashUiState.kt` (`Loading` / `Ready`).
+  - Estado `Loading`: spinner + barra de progreso + mensaje dinámico de inicialización.
+  - Estado `Ready`: botón "Ingresar a la aplicación" que navega al Shell (más transición automática como fallback — ver *decisión pendiente*).
+  - Consumir `res/font` y el tema dark-only de `T02`. Imagen de fondo (`Fondo.jpg`) y logo (`Logo.png`) de `mockups/splash/`.
+- **Historias de Usuario:** (nueva; sin US previa).
+- **Convenciones:** [`CONV-UI-02`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/convenciones.md), `CMP-MOD-01`, `CMP-NAM-01`.
+- **Comportamiento (✅ definido):** botón "Ingresar a la aplicación" + **auto-avance temporizado** como fallback si el usuario no interactúa.
+- **Definition of Done:** Splash renderiza ambos estados, aplica el tema y navega al Shell sin bloquear la app.
+
+#### `T-SETTINGS-01` — Pantalla de Configuración y Perfil
+- **Rol de IA:** Desarrollador UI Jetpack Compose
+- **Responsable:** Anais
+- **Rama:** `feature/T-SETTINGS-01-settings`
+- **Alcance:**
+  - Traducir `mockups/settings/settings_screen.html` a `features/settings/ui/SettingsScreen.kt` (Route + Screen stateless) y `SettingsUiState.kt`.
+  - Secciones: Perfil, Gestión de Cuenta, Preferencias (switches), Herramientas de Evaluación / Panel Debug (US-17), Información legal y "Restablecer datos locales".
+  - Todos los datos son **sintéticos** (Leyes 21.719 / 19.628).
+- **Historias de Usuario:** `US-17` (acceso al panel de simulaciones).
+- **Convenciones:** [`CONV-UI-02`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/convenciones.md), `CMP-MOD-01`.
+- **Acceso (✅ definido):** ícono de engranaje en el `TopAppBar` del Shell (ruta secundaria, no ocupa tab).
+- **Definition of Done:** La UI renderiza todas las secciones; las acciones de debug/reset invocan sus callbacks.
 
 #### `T-UI-01` — Pantalla de Inicio (Hub Visual de Paneles)
 - **Rol de IA:** Desarrollador UI Jetpack Compose
@@ -65,8 +96,8 @@
 - **Alcance:**
   - Traducir `mockups/home/home_screen.html` (aprobado) a `features/home/ui/HomeScreen.kt` (Route + Screen stateless) y `HomeUiState.kt` (Loading/Success/Empty/Error).
   - Extraer sub-composables reutilizables: `ArtPanel`, `ActiveOrderCard`, `FeaturedCourseCard`.
-  - Aplicar un `darkColorScheme` local al Home; el resto de la app permanece en la paleta M3 clara.
-  - Cargar las imágenes de obra con Coil (placeholder + error fallback + caché en disco para degradación offline).
+  - Consumir el tema global `IberoMuseosTheme` (dark-only, `T02`); **no** definir un esquema local (toda la app comparte la misma identidad).
+  - Cargar las imágenes de obra con Coil (placeholder + error fallback + caché en disco para degradación offline). Requiere añadir `coil-network-okhttp` (Coil 3) para resolver URLs remotas.
 - **Historias de Usuario:** `US-18`.
 - **Convenciones:** [`CONV-UI-02`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/convenciones.md), `CMP-MOD-01`, `CMP-ACC-01`, `CMP-NAM-01`.
 - **Definition of Done:** El Home renderiza los 4 paneles y navega a cada destino; sin solicitud activa muestra la card de destacado; sin conexión no crashea y usa el color de fallback de imagen.
@@ -272,6 +303,7 @@
   - Crear botón flotante `[🐛 Debug]` condicionado a `BuildConfig.DEBUG = true`.
   - Desplegar modal con lista de simulaciones (`SIM-01`: Pendiente → En proceso, `SIM-02`: En proceso → Completada, `SIM-03`: Ciclo completo).
   - Al pulsar "Ejecutar seleccionadas", navegar automáticamente a `HomeScreen` y ejecutar las simulaciones en cola FIFO con retardo visible disparando las notificaciones locales.
+  - Exponer además el acceso al mismo modal desde la pantalla de Ajustes (`T-SETTINGS-01`), reutilizando una única ruta/componente.
 - **Historias de Usuario:** `US-17`.
 - **Definition of Done:** El panel permite a evaluadores demostrar en vivo y sin intervención manual el cambio de estados y notificaciones.
 

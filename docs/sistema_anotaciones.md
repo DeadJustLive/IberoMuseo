@@ -63,7 +63,7 @@ El programa inserta y ordena las etiquetas automáticamente con `annotate`. Tamb
 
 ### `@kind(...)`
 - **Objetivo:** declarar el tipo de archivo para entender su rol.
-- **Sintaxis:** `@kind(component)` — valores típicos: `component`, `service`, `hook`, `util`, `model`, `view`, `doc`, `config`, `prompt`.
+- **Sintaxis:** `@kind(component)` — valores típicos: `component`, `service`, `hook`, `util`, `model`, `view`, `theme`, `doc`, `config`, `prompt` (en Android se usan además `application` y `activity` para la clase `Application` y las `Activity`).
 - **Dónde va:** dentro del bloque.
 - **Consume:** humanos, la IA y el programa (etiqueta del nodo).
 - **Regla:** si ningún valor calza, inventa uno consistente y regístralo aquí.
