@@ -18,7 +18,7 @@
 | :--- | :--- |
 | **Fase actual** | F3 — Ejecución por tickets |
 | **Siguiente fase** | F4 — Validación / Testing |
-| **Estado** | En curso (Sprint 1: `T01` y `T02` completados y compilando; siguiente `T03`) |
+| **Estado** | En curso (Sprint 1: `T01`, `T02` y `T03` completados y compilando; siguiente UI de pantallas) |
 
 > Fases: F0 Setup → F1 Levantamiento → F2 Sprints → F3 Ejecución → F4 Validación → F5 Cierre. Ver `AGENTS.md`.
 
@@ -65,7 +65,7 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T00 | Definición de Stack, Arquitectura y Reglas de Código Limpio | Ambos | F0 | Hecho | `CONV-EST-01`, `CONV-EST-02` |
 | T01 | Configuración Base del Proyecto, Gradle y Paquetes | Ambos | Sprint 1 | Hecho | `CONV-EST-01`, `CONV-EST-02` |
 | T02 | Sistema de Diseño, Tema Material 3 (dark-only) y Accesibilidad | Ambos | Sprint 1 | Hecho | `CONV-UI-04`, `CMP-THM-01` |
-| T03 | Shell de Navegación y Bottom Navigation Bar (`US-16`) | Ambos | Sprint 1 | Pendiente | `CONV-UI-01`, `CMP-MOD-01` |
+| T03 | Shell de Navegación y Bottom Navigation Bar (`US-16`) | Ambos | Sprint 1 | Hecho | `CONV-UI-01`, `CMP-MOD-01` |
 | T-SPLASH-01 | Pantalla de Bienvenida (Splash) | Compartido | Sprint 1 | Pendiente | `CONV-UI-02`, `CMP-MOD-01` |
 | T-SETTINGS-01 | Pantalla de Configuración y Perfil (`US-17`) | Anais | Sprint 1 | Pendiente | `CONV-UI-02`, `CMP-MOD-01` |
 | T-UI-01 | Pantalla de Inicio (Hub Visual de Paneles) (`US-18`) | Matías | Sprint 1 | Pendiente | `CONV-UI-02`, `CMP-MOD-01` |
@@ -94,7 +94,7 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
 ## 6. Próximo paso
 
-**F3 en curso.** `T01` y `T02` están **completados, compilando y commiteados** en `develop` (creada desde `main`). Siguiente paso: `T03` (Shell de Navegación de 5 pestañas + ruta secundaria a Ajustes por engranaje en el `TopAppBar`).
+**F3 en curso.** `T01`, `T02` y `T03` están **completados y compilando**. Siguiente paso: pantallas de UI contra los mockups (`T-SPLASH-01` y `T-UI-01`), a elección del alumno.
 
 
 ---
@@ -115,6 +115,7 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 - **`T01` ejecutado (✅):** Proyecto Android en `IberoMuseos/` (paquete `cl.duoc.iberomuseos`) con Gradle 9.2.0 + AGP 9.0.1 + Kotlin 2.2.10 + Compose BOM 2026.03.01 + Room 2.8.3 + Retrofit 2.11.0 + osmdroid 6.1.20 + Coil 3.3.0. Compila (`compileDebugKotlin` + `assembleDebug`) y genera `app-debug.apk`. Anotados `app.entry` (MuseoApp) y `app.main` (MainActivity); `pca_annotator check` limpio. Commit pendiente de aprobación del alumno.
 - **Decisiones de navegación/ui (✅ cerradas):** Ajustes es **ruta secundaria** accesible por engranaje en el `TopAppBar` (no ocupa tab). Splash: botón "Ingresar" + **auto-avance** de fallback. Panel Debug (US-17): **FAB DEBUG-only + acceso desde Ajustes** (componente compartido). El Shell NO será `MuseoApp.kt` (ese es la clase `Application`); será un composable propio.
 - **`T02` ejecutado (✅):** `core/theme/{Color,Type,Spacing,Shape,Theme}.kt` con `darkColorScheme` de la paleta de `design.md`, tipografías offline (Playfair/Inter vía `R.font`), `LocalSpacing` (`CompositionLocal`), formas de marca y `IberoMuseosTheme`; `themes.xml` oscuro con `windowBackground` = Nightwalker; `ui-tooling` en debug. Anotados `core.theme*` (`app.main` → `core.theme`). `check` limpio (16 nodos, 18 relaciones). Sin HEX fuera de `Color.kt`. **Accesibilidad (✅ resuelta):** `onSurfaceVariant` se resuelve con un tono aclarado `#A7AEBF` (`FolkstoneLight`, ≈5.2:1 sobre Haunted Dreams → WCAG AA) para texto secundario; `FolkstoneGrey` queda reservado para bordes, íconos y estados deshabilitados.
+- **`T03` ejecutado (✅):** `features/shell/` con `Destination.kt` (5 pestañas + ruta secundaria `settings`), `MuseoShell.kt` (`Scaffold` + `TopAppBar` con engranaje + `NavigationBar` + `NavHost` de placeholders) y `PlaceholderScreen.kt`; `MainActivity` arranca en `IberoMuseosTheme { MuseoShell() }`. **Decisión:** se añadió `material-icons-core` (versión vía BOM) porque `material3:1.4.0` ya **no** expone `Icons.*`; se descartó `material-icons-extended` por peso. El `NavHost` apunta a un placeholder; las pantallas reales llegan en `T-UI-01`/`T09`/`T13`/`T17`/`T-SETTINGS-01`.
 - **Idempotencia y Prevención de Duplicados:** Implementación de clave única UUID por checkout (`KOT-SEC-03`), restricción de unicidad compuesta en Room para ítems del carrito (`quantity += 1` atómico) y protección de UI con debouncing y bloqueo ante primer toque (`CMP-EVT-01`).
 - **Página de Inicio - Hub de Paneles (US-18):** Se adopta una pantalla de inicio como portal unificador (en lugar de abrir directo en el Catálogo). Mockup aprobado en `mockups/home/home_screen.html`: 4 paneles con imagen de obra (Mapa, Cursos, Materiales, Publicaciones), sin saludos de relleno, Home 100% oscuro (la app es **dark-only global**, paleta de `mockups/design.md`) y widget de trazabilidad (o card de destacado si no hay solicitud). La barra inferior pasa de 4 a **5 destinos** (`Inicio · Catálogo · Mapa · Envíos · Solicitudes`), por lo que se actualizó `US-16` y `T03`. Las imágenes son obras de **dominio público** (Wikimedia Commons) cargadas por URL; en Compose se usarán con Coil + fallback de color (ver nota de riesgo offline).
 
