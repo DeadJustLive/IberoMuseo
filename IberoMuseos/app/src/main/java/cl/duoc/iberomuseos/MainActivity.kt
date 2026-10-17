@@ -4,6 +4,7 @@
 // @limit(lines: 80)
 // @relates(app.entry)
 // @relates(core.theme)
+// @relates(feature.shell)
 // @desc(Actividad principal que monta el contenido Compose de la aplicación)
 // @pca:end
 package cl.duoc.iberomuseos
@@ -11,13 +12,11 @@ package cl.duoc.iberomuseos
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import cl.duoc.iberomuseos.core.theme.IberoMuseosTheme
+import cl.duoc.iberomuseos.features.shell.ui.MuseoShell
 
 /**
- * Actividad principal. Por ahora solo monta un marcador de posición:
- * el shell de navegación llega en T03.
+ * Actividad principal. Monta el tema de marca y el shell de navegación de la aplicación.
  */
 class MainActivity : ComponentActivity() {
 
@@ -25,13 +24,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             IberoMuseosTheme {
-                PlaceholderContent()
+                MuseoShell()
             }
         }
     }
-}
-
-@Composable
-private fun PlaceholderContent() {
-    Text(text = "IberoMuseos")
 }

@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">IberoMuseos</string>
+
+    <!-- Navegación: pestañas principales de la barra inferior -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_catalog">Catálogo</string>
+    <string name="nav_map">Mapa</string>
+    <string name="nav_shipping">Envíos</string>
+    <string name="nav_orders">Solicitudes</string>
+
+    <!-- Navegación: ruta secundaria de Ajustes (engranaje del TopAppBar) -->
+    <string name="nav_settings">Ajustes</string>
 </resources>

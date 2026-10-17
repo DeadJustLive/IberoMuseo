@@ -13,10 +13,15 @@ graph LR
     docs_reglas_backend["docs.reglas_backend (doc)"]
     docs_reglas_ui["docs.reglas_ui (doc)"]
     docs_sistema_anotaciones["docs.sistema_anotaciones (doc)"]
+    feature_shell["feature.shell (component)"]
+    feature_shell_destination["feature.shell.destination (component)"]
+    feature_shell_placeholder["feature.shell.placeholder (component)"]
     tools_pca_annotator["tools.pca_annotator (service)"]
     tools_readme["tools.readme (doc)"]
-    app_main --> core_theme
+    app_main --> feature_shell
     core_theme --> core_theme_spacing
+    feature_shell --> core_theme
+    feature_shell_placeholder --> core_theme
     docs_backlog_requisitos --> docs_estado_proyecto
     docs_backlog_requisitos --> docs_convenciones
     docs_backlog_requisitos --> docs_reglas_backend

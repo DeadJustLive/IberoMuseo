@@ -88,7 +88,7 @@
       "kind": "component",
       "limit": 80,
       "desc": "Actividad principal que monta el contenido Compose de la aplicación",
-      "relates": ["app.entry", "core.theme"]
+      "relates": ["app.entry", "core.theme", "feature.shell"]
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Color.kt",
@@ -130,6 +130,32 @@
       "contract": "theme: IberoMuseosTheme(content)",
       "desc": "Tema dark-only global que orquesta color, tipografía, formas y espaciado de la marca",
       "relates": ["core.theme.color", "core.theme.type", "core.theme.shape", "core.theme.spacing"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/navigation/Destination.kt",
+      "id": "feature.shell.destination",
+      "kind": "component",
+      "limit": 80,
+      "contract": "routes: home, catalog, map, shipping, orders, settings",
+      "desc": "Modelo de destinos de navegación: las cinco pestañas principales y la ruta secundaria de Ajustes"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
+      "id": "feature.shell",
+      "kind": "component",
+      "limit": 140,
+      "contract": "composable: MuseoShell(modifier)",
+      "desc": "Shell de navegación: TopAppBar con engranaje, barra inferior de cinco destinos y NavHost de placeholders",
+      "relates": ["feature.shell.destination", "feature.shell.placeholder", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/PlaceholderScreen.kt",
+      "id": "feature.shell.placeholder",
+      "kind": "component",
+      "limit": 50,
+      "contract": "composable: PlaceholderScreen(title, modifier)",
+      "desc": "Pantalla provisional que centra el nombre del destino mientras las features reales no existen",
+      "relates": ["core.theme"]
     }
   ],
   "options": {

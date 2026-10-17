@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-17T20:43:08",
+  "generated_at": "2026-10-17T20:51:47",
   "nodes": [
     {
       "id": "app.entry",
@@ -17,12 +17,12 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MainActivity.kt",
       "kind": "component",
       "limit": 80,
-      "lines": 37,
+      "lines": 31,
       "over_limit": false,
       "contract": null,
       "desc": "Actividad principal que monta el contenido Compose de la aplicación",
       "relations": [
-        "core.theme"
+        "feature.shell"
       ]
     },
     {
@@ -43,7 +43,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Color.kt",
       "kind": "theme",
       "limit": 110,
-      "lines": 79,
+      "lines": 80,
       "over_limit": false,
       "contract": "roles: darkColorScheme, palette",
       "desc": "Paleta de marca de mockups/design.md y esquema dark-only de Material 3",
@@ -116,7 +116,7 @@
       "path": "docs/estado_proyecto.md",
       "kind": "doc",
       "limit": null,
-      "lines": 122,
+      "lines": 123,
       "over_limit": false,
       "contract": null,
       "desc": "Tablero de control y memoria del proyecto Anti-Amnesia",
@@ -181,6 +181,43 @@
       ]
     },
     {
+      "id": "feature.shell",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
+      "kind": "component",
+      "limit": 140,
+      "lines": 108,
+      "over_limit": false,
+      "contract": "composable: MuseoShell(modifier",
+      "desc": "Shell de navegación: TopAppBar con engranaje, barra inferior de cinco destinos y NavHost de placeholders",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.shell.destination",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/navigation/Destination.kt",
+      "kind": "component",
+      "limit": 80,
+      "lines": 52,
+      "over_limit": false,
+      "contract": "routes: home, catalog, map, shipping, orders, settings",
+      "desc": "Modelo de destinos de navegación: las cinco pestañas principales y la ruta secundaria de Ajustes",
+      "relations": []
+    },
+    {
+      "id": "feature.shell.placeholder",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/PlaceholderScreen.kt",
+      "kind": "component",
+      "limit": 50,
+      "lines": 31,
+      "over_limit": false,
+      "contract": "composable: PlaceholderScreen(title, modifier",
+      "desc": "Pantalla provisional que centra el nombre del destino mientras las features reales no existen",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
       "id": "tools.pca_annotator",
       "path": "tools/pca_annotator.py",
       "kind": "service",
@@ -210,12 +247,22 @@
   "edges": [
     {
       "from": "app.main",
-      "to": "core.theme",
+      "to": "feature.shell",
       "type": "relates"
     },
     {
       "from": "core.theme",
       "to": "core.theme.spacing",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell.placeholder",
+      "to": "core.theme",
       "type": "relates"
     },
     {
