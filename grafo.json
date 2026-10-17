@@ -1,12 +1,93 @@
 {
-  "generated_at": "2026-10-16T21:11:15",
+  "generated_at": "2026-10-17T20:43:08",
   "nodes": [
+    {
+      "id": "app.entry",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MuseoApp.kt",
+      "kind": "component",
+      "limit": 60,
+      "lines": 21,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Clase Application de IberoMuseos: punto único de inicialización global",
+      "relations": []
+    },
+    {
+      "id": "app.main",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MainActivity.kt",
+      "kind": "component",
+      "limit": 80,
+      "lines": 37,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Actividad principal que monta el contenido Compose de la aplicación",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "core.theme",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Theme.kt",
+      "kind": "theme",
+      "limit": 110,
+      "lines": 79,
+      "over_limit": false,
+      "contract": "theme: IberoMuseosTheme(content",
+      "desc": "Tema dark-only global que orquesta color, tipografía, formas y espaciado de la marca",
+      "relations": [
+        "core.theme.spacing"
+      ]
+    },
+    {
+      "id": "core.theme.color",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Color.kt",
+      "kind": "theme",
+      "limit": 110,
+      "lines": 79,
+      "over_limit": false,
+      "contract": "roles: darkColorScheme, palette",
+      "desc": "Paleta de marca de mockups/design.md y esquema dark-only de Material 3",
+      "relations": []
+    },
+    {
+      "id": "core.theme.shape",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Shape.kt",
+      "kind": "theme",
+      "limit": 30,
+      "lines": 21,
+      "over_limit": false,
+      "contract": "shapes: extraSmall, small, medium, large, extraLarge",
+      "desc": "Formas y radios de esquina de la marca para Material 3",
+      "relations": []
+    },
+    {
+      "id": "core.theme.spacing",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Spacing.kt",
+      "kind": "theme",
+      "limit": 50,
+      "lines": 39,
+      "over_limit": false,
+      "contract": "spacing: xxs, xs, sm, md, lg, xl, xxl, LocalSpacing",
+      "desc": "Escala de espaciado sobre grilla de 4dp expuesta vía CompositionLocal (LocalSpacing",
+      "relations": []
+    },
+    {
+      "id": "core.theme.type",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Type.kt",
+      "kind": "theme",
+      "limit": 110,
+      "lines": 90,
+      "over_limit": false,
+      "contract": "typography: IberoMuseosTypography, families: PlayfairDisplay, Inter",
+      "desc": "Tipografía de marca offline: Playfair Display para títulos e Inter para cuerpo y UI",
+      "relations": []
+    },
     {
       "id": "docs.backlog_requisitos",
       "path": "docs/backlog_requisitos.md",
       "kind": "doc",
       "limit": null,
-      "lines": 181,
+      "lines": 199,
       "over_limit": false,
       "contract": null,
       "desc": "Backlog oficial de requisitos del sistema, historias de usuario y casos límite",
@@ -35,7 +116,7 @@
       "path": "docs/estado_proyecto.md",
       "kind": "doc",
       "limit": null,
-      "lines": 92,
+      "lines": 122,
       "over_limit": false,
       "contract": null,
       "desc": "Tablero de control y memoria del proyecto Anti-Amnesia",
@@ -48,7 +129,7 @@
       "path": "docs/plan_sprints.md",
       "kind": "doc",
       "limit": null,
-      "lines": 318,
+      "lines": 371,
       "over_limit": false,
       "contract": null,
       "desc": "Plan maestro de sprints y tablero de tickets atómicos para el desarrollo del MVP",
@@ -65,7 +146,7 @@
       "path": "docs/reglas_backend.md",
       "kind": "doc",
       "limit": null,
-      "lines": 219,
+      "lines": 235,
       "over_limit": false,
       "contract": null,
       "desc": "Reglas y convenciones de backend, lógica de negocio y arquitectura de datos en Kotlin",
@@ -78,7 +159,7 @@
       "path": "docs/reglas_ui.md",
       "kind": "doc",
       "limit": null,
-      "lines": 171,
+      "lines": 173,
       "over_limit": false,
       "contract": null,
       "desc": "Reglas y convenciones de interfaz de usuario con Jetpack Compose y Material 3",
@@ -127,6 +208,16 @@
     }
   ],
   "edges": [
+    {
+      "from": "app.main",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "core.theme",
+      "to": "core.theme.spacing",
+      "type": "relates"
+    },
     {
       "from": "docs.backlog_requisitos",
       "to": "docs.estado_proyecto",

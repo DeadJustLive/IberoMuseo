@@ -1,0 +1,25 @@
+# ─── Android / Gradle (módulo IberoMuseos) ───
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# ─── IDE / editor ───
+.idea/
+*.iml
+*.hprof
+
+# ─── Secretos y entorno ───
+.env
+.env.local
+.env.*.local
+
+# ─── Sistema operativo ───
+.DS_Store
+Thumbs.db

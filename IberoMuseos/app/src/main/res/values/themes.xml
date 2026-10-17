@@ -1,0 +1,8 @@
+<resources>
+    <!-- Tema base OSCURO (dark-only). windowBackground = Nightwalker #161A37 (ver
+         core/theme/Color.kt) para evitar el destello blanco entre el arranque y el
+         primer frame de Compose. El XML no puede referenciar constantes de Kotlin. -->
+    <style name="Theme.IberoMuseos" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF161A37</item>
+    </style>
+</resources>

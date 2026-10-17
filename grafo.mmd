@@ -1,4 +1,11 @@
 graph LR
+    app_entry["app.entry (component)"]
+    app_main["app.main (component)"]
+    core_theme["core.theme (theme)"]
+    core_theme_color["core.theme.color (theme)"]
+    core_theme_shape["core.theme.shape (theme)"]
+    core_theme_spacing["core.theme.spacing (theme)"]
+    core_theme_type["core.theme.type (theme)"]
     docs_backlog_requisitos["docs.backlog_requisitos (doc)"]
     docs_convenciones["docs.convenciones (doc)"]
     docs_estado_proyecto["docs.estado_proyecto (doc)"]
@@ -8,6 +15,8 @@ graph LR
     docs_sistema_anotaciones["docs.sistema_anotaciones (doc)"]
     tools_pca_annotator["tools.pca_annotator (service)"]
     tools_readme["tools.readme (doc)"]
+    app_main --> core_theme
+    core_theme --> core_theme_spacing
     docs_backlog_requisitos --> docs_estado_proyecto
     docs_backlog_requisitos --> docs_convenciones
     docs_backlog_requisitos --> docs_reglas_backend

@@ -74,6 +74,62 @@
       "kind": "doc",
       "desc": "Plan maestro de sprints y tablero de tickets atómicos para el desarrollo del MVP",
       "relates": ["docs.estado_proyecto", "docs.backlog_requisitos", "docs.convenciones", "docs.reglas_backend", "docs.reglas_ui"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MuseoApp.kt",
+      "id": "app.entry",
+      "kind": "component",
+      "limit": 60,
+      "desc": "Clase Application de IberoMuseos: punto único de inicialización global"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MainActivity.kt",
+      "id": "app.main",
+      "kind": "component",
+      "limit": 80,
+      "desc": "Actividad principal que monta el contenido Compose de la aplicación",
+      "relates": ["app.entry", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Color.kt",
+      "id": "core.theme.color",
+      "kind": "theme",
+      "limit": 110,
+      "contract": "roles: darkColorScheme, palette",
+      "desc": "Paleta de marca de mockups/design.md y esquema dark-only de Material 3"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Type.kt",
+      "id": "core.theme.type",
+      "kind": "theme",
+      "limit": 110,
+      "contract": "typography: IberoMuseosTypography, families: PlayfairDisplay, Inter",
+      "desc": "Tipografía de marca offline: Playfair Display para títulos e Inter para cuerpo y UI"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Spacing.kt",
+      "id": "core.theme.spacing",
+      "kind": "theme",
+      "limit": 50,
+      "contract": "spacing: xxs, xs, sm, md, lg, xl, xxl, LocalSpacing",
+      "desc": "Escala de espaciado sobre grilla de 4dp expuesta vía CompositionLocal (LocalSpacing)"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Shape.kt",
+      "id": "core.theme.shape",
+      "kind": "theme",
+      "limit": 30,
+      "contract": "shapes: extraSmall, small, medium, large, extraLarge",
+      "desc": "Formas y radios de esquina de la marca para Material 3"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Theme.kt",
+      "id": "core.theme",
+      "kind": "theme",
+      "limit": 110,
+      "contract": "theme: IberoMuseosTheme(content)",
+      "desc": "Tema dark-only global que orquesta color, tipografía, formas y espaciado de la marca",
+      "relates": ["core.theme.color", "core.theme.type", "core.theme.shape", "core.theme.spacing"]
     }
   ],
   "options": {
