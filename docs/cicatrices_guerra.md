@@ -29,3 +29,11 @@
 // actual='Contradicción entre _tokens.css (placeholder azul) y mockups/design.md (identidad dorada/oscura)'
 // fix='Los mockups definen ESTRUCTURA; los colores reales son mockups/design.md. El tema es dark-only global.'
 ```
+
+```markdown
+// @learn-error id='KB-003'
+// input='Fijar el @limit de un archivo nuevo justo en su tamaño estimado (p. ej. 160 líneas)'
+// expected='Un freno de tamaño útil que no condicione el estilo del código'
+// actual='El subagente comprimió varias llamadas en líneas de 183 y 243 columnas para caber exactamente en 160'
+// fix='Fijar el @limit con ~10% de holgura y ajustarlo tras la primera compilación; un límite exacto empuja a comprimir en lugar de a extraer componentes o refactorizar.'
+```

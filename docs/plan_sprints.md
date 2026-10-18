@@ -69,7 +69,7 @@
 - **Alcance:**
   - Traducir `mockups/splash/splash_screen.html` a `features/splash/ui/SplashScreen.kt` (Route + Screen stateless) y `SplashUiState.kt` (`Loading` / `Ready`).
   - Estado `Loading`: spinner + barra de progreso + mensaje dinámico de inicialización.
-  - Estado `Ready`: botón "Ingresar a la aplicación" que navega al Shell (más transición automática como fallback — ver *decisión pendiente*).
+  - Estado `Ready`: botón "Ingresar a la aplicación" que navega al Shell (más transición automática a los 4 s como fallback; ver *Comportamiento*).
   - Consumir `res/font` y el tema dark-only de `T02`. Imagen de fondo (`Fondo.jpg`) y logo (`Logo.png`) de `mockups/splash/`.
 - **Historias de Usuario:** (nueva; sin US previa).
 - **Convenciones:** [`CONV-UI-02`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/convenciones.md), `CMP-MOD-01`, `CMP-NAM-01`.
