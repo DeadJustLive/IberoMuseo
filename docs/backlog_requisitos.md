@@ -1,7 +1,9 @@
 <!-- @pca:start
 @id(docs.backlog_requisitos)
 @kind(doc)
-@relates(docs.estado_proyecto, docs.convenciones, docs.reglas_backend, docs.reglas_ui)
+@relates(docs.convenciones)
+@relates(docs.reglas_backend)
+@relates(docs.reglas_ui)
 @desc(Backlog oficial de requisitos del sistema, historias de usuario y casos límite)
 @pca:end -->
 # Backlog Oficial de Requisitos — Museo de los Museos

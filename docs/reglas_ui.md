@@ -2,7 +2,7 @@
 @id(docs.reglas_ui)
 @kind(doc)
 @relates(docs.convenciones)
-@desc(Reglas y convenciones de interfaz de usuario con Jetpack Compose y Material 3)
+@desc(Reglas y convenciones de UI para Jetpack Compose y Material 3)
 @pca:end -->
 # Reglas de UI — Jetpack Compose & Material 3
 

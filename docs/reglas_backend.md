@@ -2,7 +2,7 @@
 @id(docs.reglas_backend)
 @kind(doc)
 @relates(docs.convenciones)
-@desc(Reglas y convenciones de backend, lógica de negocio y arquitectura de datos en Kotlin)
+@desc(Reglas y convenciones de arquitectura MVVM, Room y lógica de negocio Kotlin)
 @pca:end -->
 # Reglas de Lógica de Negocio y Datos — Kotlin & MVVM
 

@@ -1,7 +1,11 @@
 <!-- @pca:start
 @id(docs.plan_sprints)
 @kind(doc)
-@relates(docs.estado_proyecto, docs.backlog_requisitos, docs.convenciones, docs.reglas_backend, docs.reglas_ui)
+@relates(docs.estado_proyecto)
+@relates(docs.backlog_requisitos)
+@relates(docs.convenciones)
+@relates(docs.reglas_backend)
+@relates(docs.reglas_ui)
 @desc(Plan maestro de sprints y tablero de tickets atómicos para el desarrollo del MVP)
 @pca:end -->
 # Plan Maestro de Sprints — Museo de los Museos

@@ -43,6 +43,8 @@ En cada lenguaje se comenta según su sintaxis:
 
 El programa inserta y ordena las etiquetas automáticamente con `annotate`. También acepta la forma compacta `@file(id=..., kind=..., limit=..., contract=..., relates=..., desc=...)` por compatibilidad.
 
+**Alcance del escáner.** El manifiesto `tools/pca.config.json` define `roots`, `include` y `exclude`. Quedan **fuera del grafo** los artefactos generados (`grafo.*`), los directorios de build (`build/`, `.gradle/`) y los **datos sintéticos** de la app (`IberoMuseos/**/assets/**`): son *payload* de datos, no código crítico, e inyectarles un bloque ensuciaría el contenido que se muestra en la defensa. Su integridad se verifica con la suite de pruebas JUnit (`SyntheticDataFormatTest`). Todo archivo que sí entra al escáner (incluidas las pruebas bajo `src/test/`) debe llevar su bloque: `check` reporta los que falten como *"Archivos sin anotación"*.
+
 ---
 
 ## 2. Diccionario de anotaciones
@@ -63,7 +65,7 @@ El programa inserta y ordena las etiquetas automáticamente con `annotate`. Tamb
 
 ### `@kind(...)`
 - **Objetivo:** declarar el tipo de archivo para entender su rol.
-- **Sintaxis:** `@kind(component)` — valores típicos: `component`, `service`, `hook`, `util`, `model`, `view`, `theme`, `preview`, `doc`, `config`, `prompt` (en Android se usan además `application` y `activity` para la clase `Application` y las `Activity`).
+- **Sintaxis:** `@kind(component)` — valores típicos: `component`, `service`, `hook`, `util`, `model`, `view`, `theme`, `preview`, `test`, `doc`, `config`, `prompt` (en Android se usan además `application` y `activity` para la clase `Application` y las `Activity`).
 - **Dónde va:** dentro del bloque.
 - **Consume:** humanos, la IA y el programa (etiqueta del nodo).
 - **Regla:** si ningún valor calza, inventa uno consistente y regístralo aquí.

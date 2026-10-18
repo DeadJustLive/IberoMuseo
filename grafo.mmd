@@ -2,11 +2,21 @@ graph LR
     app_entry["app.entry (component)"]
     app_main["app.main (component)"]
     app_root["app.root (component)"]
+    core_error["core.error (model)"]
+    core_error_crashhandler["core.error.crashhandler (service)"]
+    core_error_mapper["core.error.mapper (util)"]
+    core_network_error["core.network.error (model)"]
+    core_network_safecall["core.network.safecall (util)"]
+    core_presentation_baseviewmodel["core.presentation.baseviewmodel (view)"]
     core_theme["core.theme (theme)"]
     core_theme_color["core.theme.color (theme)"]
     core_theme_shape["core.theme.shape (theme)"]
     core_theme_spacing["core.theme.spacing (theme)"]
     core_theme_type["core.theme.type (theme)"]
+    data_assetreader["data.assetreader (service)"]
+    data_catalog_dto["data.catalog.dto (model)"]
+    data_catalog_model["data.catalog.model (model)"]
+    data_catalog_source["data.catalog.source (service)"]
     docs_backlog_requisitos["docs.backlog_requisitos (doc)"]
     docs_convenciones["docs.convenciones (doc)"]
     docs_estado_proyecto["docs.estado_proyecto (doc)"]
@@ -50,11 +60,24 @@ graph LR
     splash_screen["splash.screen (component)"]
     splash_uistate["splash.uistate (model)"]
     splash_viewmodel["splash.viewmodel (component)"]
+    test_data_catalog["test.data.catalog (test)"]
+    test_data_synthetic["test.data.synthetic (test)"]
+    test_error_mapper["test.error.mapper (test)"]
+    test_network_safecall["test.network.safecall (test)"]
     tools_pca_annotator["tools.pca_annotator (service)"]
     tools_readme["tools.readme (doc)"]
     app_main --> app_root
+    app_entry --> core_error_crashhandler
     app_root --> core_theme
+    core_error_mapper --> core_network_error
+    core_error_crashhandler --> core_error_mapper
+    core_network_error --> core_error
+    core_network_safecall --> core_error_mapper
+    core_presentation_baseviewmodel --> core_error_mapper
     core_theme --> core_theme_spacing
+    data_assetreader --> core_error
+    data_catalog_source --> data_catalog_model
+    data_catalog_dto --> data_catalog_model
     home_sampledata --> feature_shell_destination
     home_models --> feature_shell_destination
     home_previews --> core_theme
@@ -64,7 +87,7 @@ graph LR
     home_activeordercard --> core_theme
     home_artpanel --> core_theme
     home_featuredcoursecard --> core_theme
-    home_viewmodel --> home_sampledata
+    home_viewmodel --> core_error
     settings_sampledata --> settings_models
     settings_previews --> core_theme
     settings_route --> feature_shell_destination
@@ -87,16 +110,13 @@ graph LR
     splash_route --> splash_screen
     splash_screen --> core_theme
     splash_viewmodel --> splash_sampledata
-    docs_backlog_requisitos --> docs_estado_proyecto
-    docs_backlog_requisitos --> docs_convenciones
-    docs_backlog_requisitos --> docs_reglas_backend
+    test_error_mapper --> core_network_error
+    test_network_safecall --> core_network_error
+    test_data_catalog --> data_assetreader
+    test_data_synthetic --> data_catalog_source
     docs_backlog_requisitos --> docs_reglas_ui
     docs_convenciones --> docs_sistema_anotaciones
     docs_estado_proyecto --> docs_convenciones
-    docs_plan_sprints --> docs_estado_proyecto
-    docs_plan_sprints --> docs_backlog_requisitos
-    docs_plan_sprints --> docs_convenciones
-    docs_plan_sprints --> docs_reglas_backend
     docs_plan_sprints --> docs_reglas_ui
     docs_reglas_backend --> docs_convenciones
     docs_reglas_ui --> docs_convenciones

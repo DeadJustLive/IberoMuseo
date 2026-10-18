@@ -8,7 +8,7 @@
   "base_dir": "..",
   "roots": ["docs", "tools", "IberoMuseos"],
   "include": ["**/*.py", "**/*.md", "**/*.css", "**/*.html", "**/*.kt", "**/*.json"],
-  "exclude": ["**/grafo.*", "**/*.bak", "**/build/**", "**/.gradle/**"],
+  "exclude": ["**/grafo.*", "**/*.bak", "**/build/**", "**/.gradle/**", "**/assets/**"],
   "files": [
     {
       "path": "tools/pca_annotator.py",
@@ -79,8 +79,9 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MuseoApp.kt",
       "id": "app.entry",
       "kind": "component",
-      "limit": 60,
-      "desc": "Clase Application de IberoMuseos: punto único de inicialización global"
+      "limit": 30,
+      "desc": "Clase Application de IberoMuseos: registra la red de seguridad anti-crash global",
+      "relates": ["core.error.crashhandler"]
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MainActivity.kt",
@@ -98,6 +99,94 @@
       "contract": "composable: IberoMuseosApp()",
       "desc": "Composable raíz de la aplicación: NavHost con las rutas splash y shell y transición de fundido entre ambas",
       "relates": ["app.main", "feature.shell", "splash.route", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/error/AppError.kt",
+      "id": "core.error",
+      "kind": "model",
+      "limit": 76,
+      "contract": "errors: Database(ReadError, WriteError), Domain(InvalidWeight, EmptyCart, UnsupportedZone), Unknown(cause); val userMessage",
+      "desc": "Jerarquía sellada de errores de la app (datos locales, dominio e inesperados) con mensaje al usuario en español"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/error/ErrorMapper.kt",
+      "id": "core.error.mapper",
+      "kind": "util",
+      "limit": 46,
+      "contract": "mapper: map(throwable): AppError",
+      "desc": "Fuente única que traduce cualquier Throwable a un AppError tipado de forma idempotente",
+      "relates": ["core.error", "core.network.error"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/error/GlobalCrashHandler.kt",
+      "id": "core.error.crashhandler",
+      "kind": "service",
+      "limit": 51,
+      "contract": "handler: lastHandledError, uncaughtException(thread, throwable)",
+      "desc": "Red de seguridad global anti-crash que mapea, registra y conserva la última excepción no controlada",
+      "relates": ["core.error", "core.error.mapper"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/network/error/NetworkError.kt",
+      "id": "core.network.error",
+      "kind": "model",
+      "limit": 49,
+      "contract": "errors: NoInternet, Timeout, ServerError(code), SerializationError, Unknown(cause)",
+      "desc": "Errores tipados de red y API que heredan de AppError con su mensaje al usuario",
+      "relates": ["core.error"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/network/error/SafeApiCall.kt",
+      "id": "core.network.safecall",
+      "kind": "util",
+      "limit": 45,
+      "contract": "safeApiCall(dispatcher, apiCall): Result<T>",
+      "desc": "Función segura que ejecuta una llamada de red y delega el mapeo de errores en ErrorMapper",
+      "relates": ["core.network.error", "core.error.mapper"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/presentation/BaseViewModel.kt",
+      "id": "core.presentation.baseviewmodel",
+      "kind": "view",
+      "limit": 40,
+      "contract": "viewmodel: exceptionHandler, handleErrorState(error)",
+      "desc": "Base de ViewModels con CoroutineExceptionHandler como red de seguridad que degrada a estado Error",
+      "relates": ["core.error", "core.error.mapper"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/assets/JsonAssetReader.kt",
+      "id": "data.assetreader",
+      "kind": "service",
+      "limit": 48,
+      "contract": "reader: readText(assetPath)",
+      "desc": "Contrato e implementación de lectura de assets JSON fuera del hilo principal con AppError ante fallo",
+      "relates": ["core.error"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/catalog/CatalogItem.kt",
+      "id": "data.catalog.model",
+      "kind": "model",
+      "limit": 48,
+      "contract": "models: CatalogItem, CatalogCategory, ItemModality",
+      "desc": "Modelo de dominio inmutable del ítem de catálogo con sus enums de categoría y modalidad"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/catalog/CatalogDtos.kt",
+      "id": "data.catalog.dto",
+      "kind": "model",
+      "limit": 95,
+      "contract": "dtos: CatalogDataDto, CatalogMetadataDto, CatalogItemDto, toDomain()",
+      "desc": "DTOs Gson del asset de catálogo y su mapeo validado hacia el modelo de dominio",
+      "relates": ["data.catalog.model"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/catalog/AssetCatalogSource.kt",
+      "id": "data.catalog.source",
+      "kind": "service",
+      "limit": 70,
+      "contract": "source: loadItems(): Result<List<CatalogItem>>, loadFeaturedItem(): Result<CatalogItem>",
+      "desc": "Fuente mínima del catálogo desde el asset sintético, lista para ser sustituida por Retrofit y Room en T08",
+      "relates": ["data.assetreader", "data.catalog.dto", "data.catalog.model"]
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Color.kt",
@@ -188,25 +277,25 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/data/HomeSampleData.kt",
       "id": "home.sampledata",
       "kind": "util",
-      "limit": 100,
-      "contract": "data: panels, activeOrder, featuredCourse",
-      "desc": "Datos sintéticos locales del Home (paneles, solicitud activa y curso destacado) listos para reemplazar por el repositorio",
+      "limit": 82,
+      "contract": "data: panels, activeOrder",
+      "desc": "Datos sintéticos locales del Home (paneles y solicitud activa) listos para reemplazar por el repositorio",
       "relates": ["home.models", "feature.shell.destination"]
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/viewmodel/HomeViewModel.kt",
       "id": "home.viewmodel",
       "kind": "view",
-      "limit": 70,
-      "contract": "viewmodel: uiState: StateFlow<HomeUiState>, loadHome()",
-      "desc": "ViewModel del Home que expone el estado como StateFlow sembrado con datos sintéticos",
-      "relates": ["home.uistate", "home.sampledata"]
+      "limit": 96,
+      "contract": "viewmodel: uiState: StateFlow<HomeUiState>, loadHome(), factory(context)",
+      "desc": "ViewModel del Home que carga el curso destacado desde el asset sintético y degrada a estado Error ante fallo",
+      "relates": ["home.uistate", "home.sampledata", "data.catalog.source", "core.presentation.baseviewmodel", "core.error"]
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeRoute.kt",
       "id": "home.route",
       "kind": "component",
-      "limit": 60,
+      "limit": 46,
       "contract": "composable: HomeRoute(onNavigateTo, modifier, viewModel)",
       "desc": "Composable stateful del Home: conecta el ViewModel, observa su estado y delega en HomeScreen",
       "relates": ["home.viewmodel", "home.screen", "core.theme"]
@@ -260,10 +349,10 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomePreviews.kt",
       "id": "home.previews",
       "kind": "preview",
-      "limit": 100,
+      "limit": 92,
       "contract": "previews: HomeScreen(Success con/sin solicitud, Loading, Empty, Error)",
       "desc": "Previews de Android Studio para inspeccionar los estados y variantes del Home sin ejecutar la app",
-      "relates": ["home.screen", "home.uistate", "home.sampledata", "core.theme"]
+      "relates": ["home.screen", "home.uistate", "home.sampledata", "home.models", "core.theme"]
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashUiState.kt",
@@ -459,6 +548,42 @@
       "contract": "previews: SettingsScreen(build release, build debug, diálogo de reset)",
       "desc": "Previews de Android Studio de la pantalla de Ajustes en build release, build debug y con el diálogo de reset",
       "relates": ["settings.screen", "settings.uistate", "settings.sampledata", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/core/error/ErrorMapperTest.kt",
+      "id": "test.error.mapper",
+      "kind": "test",
+      "limit": 82,
+      "contract": "tests: idempotencia, UnknownHost/IOException/SocketTimeout/HttpException/JsonSyntax/IllegalState",
+      "desc": "Pruebas JVM del mapeo centralizado de errores",
+      "relates": ["core.error.mapper", "core.error", "core.network.error"]
+    },
+    {
+      "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/core/network/error/SafeApiCallTest.kt",
+      "id": "test.network.safecall",
+      "kind": "test",
+      "limit": 55,
+      "contract": "tests: éxito, UnknownHostException y propagación sin envolver de un AppError",
+      "desc": "Pruebas JVM de la función safeApiCall y su mapeo de errores",
+      "relates": ["core.network.safecall", "core.network.error"]
+    },
+    {
+      "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/data/catalog/AssetCatalogSourceTest.kt",
+      "id": "test.data.catalog",
+      "kind": "test",
+      "limit": 107,
+      "contract": "tests: parseo, destacado, JSON malformado y categoría desconocida",
+      "desc": "Pruebas JVM de la fuente de catálogo sobre asset con un lector JSON falso",
+      "relates": ["data.catalog.source", "data.catalog.model", "data.catalog.dto", "data.assetreader"]
+    },
+    {
+      "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/data/synthetic/SyntheticDataFormatTest.kt",
+      "id": "test.data.synthetic",
+      "kind": "test",
+      "limit": 236,
+      "contract": "tests: coherencia de catálogo, museos, couriers y regla de cobertura",
+      "desc": "Auditoría sintáctica y de coherencia de los tres assets JSON sintéticos leídos del disco",
+      "relates": ["data.catalog.source"]
     }
   ],
   "options": {
