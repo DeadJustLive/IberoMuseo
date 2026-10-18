@@ -4,19 +4,19 @@
 // @limit(lines: 80)
 // @relates(app.entry)
 // @relates(core.theme)
-// @relates(feature.shell)
-// @desc(Actividad principal que monta el contenido Compose de la aplicación)
+// @relates(app.root)
+// @desc(Actividad principal que monta el tema de marca y la navegación raíz Splash a Shell de la aplicación)
 // @pca:end
 package cl.duoc.iberomuseos
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import cl.duoc.iberomuseos.app.IberoMuseosApp
 import cl.duoc.iberomuseos.core.theme.IberoMuseosTheme
-import cl.duoc.iberomuseos.features.shell.ui.MuseoShell
 
 /**
- * Actividad principal. Monta el tema de marca y el shell de navegación de la aplicación.
+ * Actividad principal. Monta el tema de marca y la navegación raíz (Splash → Shell) de la app.
  */
 class MainActivity : ComponentActivity() {
 
@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             IberoMuseosTheme {
-                MuseoShell()
+                IberoMuseosApp()
             }
         }
     }

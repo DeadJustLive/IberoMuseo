@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-17T22:44:43",
+  "generated_at": "2026-10-17T22:54:38",
   "nodes": [
     {
       "id": "app.entry",
@@ -20,9 +20,22 @@
       "lines": 31,
       "over_limit": false,
       "contract": null,
-      "desc": "Actividad principal que monta el contenido Compose de la aplicación",
+      "desc": "Actividad principal que monta el tema de marca y la navegación raíz Splash a Shell de la aplicación",
       "relations": [
-        "feature.shell"
+        "app.root"
+      ]
+    },
+    {
+      "id": "app.root",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/app/IberoMuseosApp.kt",
+      "kind": "component",
+      "limit": 70,
+      "lines": 59,
+      "over_limit": false,
+      "contract": "composable: IberoMuseosApp(",
+      "desc": "Composable raíz de la aplicación: NavHost con las rutas splash y shell y transición de fundido entre ambas",
+      "relations": [
+        "core.theme"
       ]
     },
     {
@@ -116,7 +129,7 @@
       "path": "docs/estado_proyecto.md",
       "kind": "doc",
       "limit": null,
-      "lines": 124,
+      "lines": 125,
       "over_limit": false,
       "contract": null,
       "desc": "Tablero de control y memoria del proyecto Anti-Amnesia",
@@ -374,6 +387,80 @@
       ]
     },
     {
+      "id": "splash.previews",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashPreviews.kt",
+      "kind": "preview",
+      "limit": 50,
+      "lines": 38,
+      "over_limit": false,
+      "contract": "previews: SplashScreen(Loading, Ready",
+      "desc": "Previews de Android Studio de los dos estados de la pantalla de bienvenida",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "splash.route",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashRoute.kt",
+      "kind": "component",
+      "limit": 70,
+      "lines": 63,
+      "over_limit": false,
+      "contract": "composable: SplashRoute(onEnterApp, modifier, viewModel",
+      "desc": "Composable stateful del Splash: conecta el ViewModel, gobierna el auto-avance y delega en SplashScreen",
+      "relations": [
+        "splash.screen"
+      ]
+    },
+    {
+      "id": "splash.sampledata",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/data/SplashSampleData.kt",
+      "kind": "util",
+      "limit": 40,
+      "lines": 23,
+      "over_limit": false,
+      "contract": "data: loadingMessages",
+      "desc": "Mensajes sintéticos de inicialización del Splash, listos para reemplazar por la carga real",
+      "relations": []
+    },
+    {
+      "id": "splash.screen",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashScreen.kt",
+      "kind": "component",
+      "limit": 175,
+      "lines": 171,
+      "over_limit": false,
+      "contract": "composable: SplashScreen(uiState, onEnterApp, modifier",
+      "desc": "Pantalla de bienvenida stateless: fondo con overlay, marca institucional y bloque inferior de carga o de ingreso",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "splash.uistate",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashUiState.kt",
+      "kind": "model",
+      "limit": 30,
+      "lines": 21,
+      "over_limit": false,
+      "contract": "states: Loading(message, progress",
+      "desc": "Estados de la pantalla de bienvenida: inicialización simulada en curso y lista para ingresar",
+      "relations": []
+    },
+    {
+      "id": "splash.viewmodel",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/viewmodel/SplashViewModel.kt",
+      "kind": "component",
+      "limit": 70,
+      "lines": 57,
+      "over_limit": false,
+      "contract": "state: StateFlow<SplashUiState>",
+      "desc": "ViewModel del Splash: simula la inicialización rotando mensajes y publicando el estado listo",
+      "relations": [
+        "splash.sampledata"
+      ]
+    },
+    {
       "id": "tools.pca_annotator",
       "path": "tools/pca_annotator.py",
       "kind": "service",
@@ -403,7 +490,12 @@
   "edges": [
     {
       "from": "app.main",
-      "to": "feature.shell",
+      "to": "app.root",
+      "type": "relates"
+    },
+    {
+      "from": "app.root",
+      "to": "core.theme",
       "type": "relates"
     },
     {
@@ -479,6 +571,26 @@
     {
       "from": "feature.shell.placeholder",
       "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "splash.previews",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "splash.route",
+      "to": "splash.screen",
+      "type": "relates"
+    },
+    {
+      "from": "splash.screen",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "splash.viewmodel",
+      "to": "splash.sampledata",
       "type": "relates"
     },
     {

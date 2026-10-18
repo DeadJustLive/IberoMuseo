@@ -31,4 +31,12 @@
     <string name="home_featured_eyebrow">Próximo inicio</string>
     <string name="home_featured_cta">Ver programa</string>
     <string name="home_featured_action">Ver el programa del curso destacado</string>
+
+    <!-- Splash de bienvenida -->
+    <string name="splash_title">Museo de los Museos</string>
+    <string name="splash_subtitle">Educación museológica, audiencias y cartografía virtual</string>
+    <string name="splash_logo_content_description">Logotipo de Museo de los Museos</string>
+    <string name="splash_ready_label">Todo listo para iniciar</string>
+    <string name="splash_enter">Ingresar a la aplicación</string>
+    <string name="splash_compliance">Entorno de laboratorio · Datos sintéticos Ley 21.719</string>
 </resources>

@@ -87,8 +87,17 @@
       "id": "app.main",
       "kind": "component",
       "limit": 80,
-      "desc": "Actividad principal que monta el contenido Compose de la aplicación",
-      "relates": ["app.entry", "core.theme", "feature.shell"]
+      "desc": "Actividad principal que monta el tema de marca y la navegación raíz Splash a Shell de la aplicación",
+      "relates": ["app.entry", "core.theme", "app.root"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/app/IberoMuseosApp.kt",
+      "id": "app.root",
+      "kind": "component",
+      "limit": 70,
+      "contract": "composable: IberoMuseosApp()",
+      "desc": "Composable raíz de la aplicación: NavHost con las rutas splash y shell y transición de fundido entre ambas",
+      "relates": ["app.main", "feature.shell", "splash.route", "core.theme"]
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Color.kt",
@@ -255,6 +264,58 @@
       "contract": "previews: HomeScreen(Success con/sin solicitud, Loading, Empty, Error)",
       "desc": "Previews de Android Studio para inspeccionar los estados y variantes del Home sin ejecutar la app",
       "relates": ["home.screen", "home.uistate", "home.sampledata", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashUiState.kt",
+      "id": "splash.uistate",
+      "kind": "model",
+      "limit": 30,
+      "contract": "states: Loading(message, progress), Ready",
+      "desc": "Estados de la pantalla de bienvenida: inicialización simulada en curso y lista para ingresar"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/data/SplashSampleData.kt",
+      "id": "splash.sampledata",
+      "kind": "util",
+      "limit": 40,
+      "contract": "data: loadingMessages",
+      "desc": "Mensajes sintéticos de inicialización del Splash, listos para reemplazar por la carga real"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/viewmodel/SplashViewModel.kt",
+      "id": "splash.viewmodel",
+      "kind": "component",
+      "limit": 70,
+      "contract": "state: StateFlow<SplashUiState>",
+      "desc": "ViewModel del Splash: simula la inicialización rotando mensajes y publicando el estado listo",
+      "relates": ["splash.uistate", "splash.sampledata"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashRoute.kt",
+      "id": "splash.route",
+      "kind": "component",
+      "limit": 70,
+      "contract": "composable: SplashRoute(onEnterApp, modifier, viewModel)",
+      "desc": "Composable stateful del Splash: conecta el ViewModel, gobierna el auto-avance y delega en SplashScreen",
+      "relates": ["splash.viewmodel", "splash.screen"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashScreen.kt",
+      "id": "splash.screen",
+      "kind": "component",
+      "limit": 175,
+      "contract": "composable: SplashScreen(uiState, onEnterApp, modifier)",
+      "desc": "Pantalla de bienvenida stateless: fondo con overlay, marca institucional y bloque inferior de carga o de ingreso",
+      "relates": ["splash.uistate", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashPreviews.kt",
+      "id": "splash.previews",
+      "kind": "preview",
+      "limit": 50,
+      "contract": "previews: SplashScreen(Loading, Ready)",
+      "desc": "Previews de Android Studio de los dos estados de la pantalla de bienvenida",
+      "relates": ["splash.screen", "splash.uistate", "core.theme"]
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShellPreviews.kt",

@@ -1,6 +1,7 @@
 graph LR
     app_entry["app.entry (component)"]
     app_main["app.main (component)"]
+    app_root["app.root (component)"]
     core_theme["core.theme (theme)"]
     core_theme_color["core.theme.color (theme)"]
     core_theme_shape["core.theme.shape (theme)"]
@@ -28,9 +29,16 @@ graph LR
     home_screen["home.screen (component)"]
     home_uistate["home.uistate (model)"]
     home_viewmodel["home.viewmodel (view)"]
+    splash_previews["splash.previews (preview)"]
+    splash_route["splash.route (component)"]
+    splash_sampledata["splash.sampledata (util)"]
+    splash_screen["splash.screen (component)"]
+    splash_uistate["splash.uistate (model)"]
+    splash_viewmodel["splash.viewmodel (component)"]
     tools_pca_annotator["tools.pca_annotator (service)"]
     tools_readme["tools.readme (doc)"]
-    app_main --> feature_shell
+    app_main --> app_root
+    app_root --> core_theme
     core_theme --> core_theme_spacing
     home_sampledata --> feature_shell_destination
     home_models --> feature_shell_destination
@@ -46,6 +54,10 @@ graph LR
     feature_shell --> core_theme
     feature_shell_previews --> core_theme
     feature_shell_placeholder --> core_theme
+    splash_previews --> core_theme
+    splash_route --> splash_screen
+    splash_screen --> core_theme
+    splash_viewmodel --> splash_sampledata
     docs_backlog_requisitos --> docs_estado_proyecto
     docs_backlog_requisitos --> docs_convenciones
     docs_backlog_requisitos --> docs_reglas_backend
