@@ -2,7 +2,7 @@
 // @id(feature.map.viewmodel)
 // @kind(viewmodel)
 // @limit(lines: 140)
-// @contract(viewmodel: init(carga con delay), loadMuseums, selectMuseum, setFilterCountry, openVirtualVisit, shareMuseum, factory(context))
+// @contract(viewmodel: init(carga con delay), loadMuseums, selectMuseum, setFilterCountry, setSearchQuery, toggleControlsExpanded, openVirtualVisit, shareMuseum, factory(context))
 // @relates(feature.map.model)
 // @relates(feature.map.data.source)
 // @relates(feature.map.sampledata)
@@ -65,21 +65,19 @@ class MapViewModel(
     }
 
     fun selectMuseum(museum: VirtualMuseum?) {
-        _uiState.update { current ->
-            when (current) {
-                is MapUiState.Success -> current.copy(selectedMuseum = museum)
-                else -> current
-            }
-        }
+        _uiState.update { if (it is MapUiState.Success) it.copy(selectedMuseum = museum) else it }
     }
 
     fun setFilterCountry(country: String?) {
-        _uiState.update { current ->
-            when (current) {
-                is MapUiState.Success -> current.copy(filterCountry = country, selectedMuseum = null)
-                else -> current
-            }
-        }
+        _uiState.update { if (it is MapUiState.Success) it.copy(filterCountry = country, selectedMuseum = null) else it }
+    }
+
+    fun setSearchQuery(query: String) {
+        _uiState.update { if (it is MapUiState.Success) it.copy(searchQuery = query) else it }
+    }
+
+    fun toggleControlsExpanded() {
+        _uiState.update { if (it is MapUiState.Success) it.copy(isControlsExpanded = !it.isControlsExpanded) else it }
     }
 
     fun openVirtualVisit() {
@@ -87,20 +85,17 @@ class MapViewModel(
         val url = museum.virtualVisitUrl ?: return
         val ctx = openContext ?: return
         try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            ctx.startActivity(intent)
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: Throwable) {
-            // Ignorar silenciosamente; UX no exige toast en T06
+            // Ignorar silenciosamente
         }
     }
 
     fun shareMuseum() {
         val museum = (uiState.value as? MapUiState.Success)?.selectedMuseum ?: return
-        val name = museum.name
-        val url = museum.virtualVisitUrl ?: ""
         val ctx = openContext ?: return
         try {
-            val text = "Visita el museo virtual: $name — $url"
+            val text = "Visita el museo virtual: ${museum.name} — ${museum.virtualVisitUrl.orEmpty()}"
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)
@@ -116,8 +111,8 @@ class MapViewModel(
     }
 
     class Factory(private val context: Context) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            @Suppress("UNCHECKED_CAST")
             val reader = AndroidJsonAssetReader(context.applicationContext)
             val source = AssetVirtualMuseumSource(reader, Gson())
             return MapViewModel(source, context.applicationContext) as T

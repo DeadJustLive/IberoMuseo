@@ -2,86 +2,78 @@
 // @id(feature.map.screen)
 // @kind(component)
 // @limit(lines: 420)
-// @contract(composable: MapScreen(uiState, onSelectMuseum, onSetFilterCountry, onOpenVirtualVisit, onShare, modifier))
+// @contract(composable: MapScreen(uiState, onSelectMuseum, onSetFilterCountry, onSearchQueryChange, onToggleControlsExpanded, onOpenVirtualVisit, onShare, onNavigateToDetail, modifier))
 // @relates(feature.map.state)
 // @relates(feature.map.model)
+// @relates(feature.map.floating.topbar)
+// @relates(feature.map.floating.controls)
+// @relates(feature.map.peek.card)
 // @relates(core.theme)
-// @desc(UI stateless de mapa con osmdroid, chips, marcadores y ficha)
+// @desc(UI stateless de mapa con lienzo osmdroid a pantalla completa, barra flotante de búsqueda, chips, controles colapsables y tarjeta peek)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui
 
-import android.graphics.drawable.Drawable
-import android.view.MotionEvent
-import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.zIndex
 import cl.duoc.iberomuseos.R
-import cl.duoc.iberomuseos.core.theme.IberoMuseosTheme
+import cl.duoc.iberomuseos.features.map.model.VirtualMuseum
+import cl.duoc.iberomuseos.features.map.ui.components.MapFloatingControls
+import cl.duoc.iberomuseos.features.map.ui.components.MapFloatingTopBar
+import cl.duoc.iberomuseos.features.map.ui.components.MapMuseumPeekCard
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
-import org.osmdroid.views.overlay.Overlay
 
 /**
- * Pantalla stateless del mapa (T06, UDF). Usa osmdroid con AndroidView.
+ * Pantalla stateless de mapa fiel al mockup map_screen.html.
+ * Lienzo osmdroid en capa base con overlays flotantes desacoplados de scroll y z-index controlado.
  */
 @Composable
 fun MapScreen(
     uiState: MapUiState,
-    onSelectMuseum: (cl.duoc.iberomuseos.features.map.model.VirtualMuseum?) -> Unit,
+    onSelectMuseum: (VirtualMuseum?) -> Unit,
     onSetFilterCountry: (String?) -> Unit,
-    onOpenVirtualVisit: () -> Unit,
-    onShare: () -> Unit,
+    onSearchQueryChange: (String) -> Unit = {},
+    onToggleControlsExpanded: () -> Unit = {},
+    onOpenVirtualVisit: () -> Unit = {},
+    onShare: () -> Unit = {},
+    onNavigateToDetail: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-
-    // Inicializar configuración osmdroid una vez
     LaunchedEffect(Unit) {
         Configuration.getInstance().userAgentValue = "IberoMuseos/1.0"
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         when (uiState) {
             MapUiState.Loading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = stringResource(R.string.map_loading),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
             MapUiState.Empty -> {
@@ -89,6 +81,7 @@ fun MapScreen(
                     Text(
                         text = stringResource(R.string.map_empty),
                         style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -102,177 +95,99 @@ fun MapScreen(
                 }
             }
             is MapUiState.Success -> {
+                var mapViewRef by remember { mutableStateOf<MapView?>(null) }
                 val museumsToShow = uiState.filteredMuseums
                 val selected = uiState.selectedMuseum
 
-                Column(modifier = Modifier.fillMaxSize()) {
-                    // Chips de país
-                    CountryChips(
-                        museums = uiState.museums,
-                        selectedCountry = uiState.filterCountry,
-                        onCountrySelected = onSetFilterCountry,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-
-                    // Mapa
-                    AndroidView(
-                        factory = { ctx ->
-                            MapView(ctx).apply {
-                                setTileSource(TileSourceFactory.MAPNIK)
-                                setMultiTouchControls(true)
-                                controller.setZoom(4.0)
-                                // Centro aproximado Iberoamérica
-                                controller.setCenter(GeoPoint(0.0, -70.0))
-                            }
-                        },
-                        update = { mapView ->
-                            // Limpiar overlays
-                            mapView.overlays.clear()
-                            // Añadir marcadores
-                            museumsToShow.forEach { museum ->
-                                val marker = Marker(mapView).apply {
-                                    position = GeoPoint(museum.latitude, museum.longitude)
-                                    title = museum.name
-                                    snippet = museum.city
-                                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                                    infoWindow = null // usamos ficha abajo
-                                    setOnMarkerClickListener { _, _ ->
-                                        onSelectMuseum(museum)
-                                        true
-                                    }
-                                    // Diferenciación simple si es seleccionado
-                                    if (selected?.id == museum.id) {
-                                        alpha = 1.0f
-                                    } else {
-                                        alpha = 0.95f
-                                    }
+                // 1. LIENZO CARTOGRÁFICO DE FONDO (osmdroid) - Capa base a pantalla completa (zIndex 0)
+                AndroidView(
+                    factory = { ctx ->
+                        MapView(ctx).apply {
+                            setTileSource(TileSourceFactory.MAPNIK)
+                            setMultiTouchControls(true)
+                            controller.setZoom(4.0)
+                            controller.setCenter(GeoPoint(0.0, -70.0))
+                            mapViewRef = this
+                        }
+                    },
+                    update = { mapView ->
+                        mapViewRef = mapView
+                        mapView.overlays.clear()
+                        museumsToShow.forEach { museum ->
+                            val marker = Marker(mapView).apply {
+                                position = GeoPoint(museum.latitude, museum.longitude)
+                                title = museum.name
+                                snippet = museum.city
+                                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                                infoWindow = null
+                                setOnMarkerClickListener { _, _ ->
+                                    onSelectMuseum(museum)
+                                    true
                                 }
-                                mapView.overlays.add(marker)
+                                alpha = if (selected?.id == museum.id) 1.0f else 0.85f
                             }
-                            // Centrar en seleccionado si existe
-                            selected?.let {
-                                mapView.controller.animateTo(GeoPoint(it.latitude, it.longitude))
-                                mapView.controller.setZoom(10.0)
-                            } ?: run {
-                                if (museumsToShow.isNotEmpty()) {
-                                    // Centro promedio simple
-                                    val first = museumsToShow.first()
-                                    mapView.controller.setCenter(GeoPoint(first.latitude, first.longitude - 5.0))
-                                }
-                            }
-                            mapView.invalidate()
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                    )
+                            mapView.overlays.add(marker)
+                        }
+                        selected?.let {
+                            mapView.controller.animateTo(GeoPoint(it.latitude, it.longitude))
+                        }
+                        mapView.invalidate()
+                    },
+                    modifier = Modifier.fillMaxSize().zIndex(0f),
+                )
 
-                    // Ficha inferior
-                    selected?.let { museum ->
-                        MuseumSheet(
-                            museum = museum,
-                            onOpenVirtualVisit = onOpenVirtualVisit,
+                // 2. CAPA SUPERIOR FLOTANTE (Marca + Buscador + Chips de Países) - zIndex 10
+                MapFloatingTopBar(
+                    searchQuery = uiState.searchQuery,
+                    onSearchQueryChange = onSearchQueryChange,
+                    activeCount = museumsToShow.size,
+                    allMuseums = uiState.museums,
+                    selectedCountry = uiState.filterCountry,
+                    onCountrySelected = onSetFilterCountry,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .zIndex(10f),
+                )
+
+                // 3. CONTROLES DE MAPA FLOTANTES (Colapsables/Expandibles) - zIndex 10
+                MapFloatingControls(
+                    isExpanded = uiState.isControlsExpanded,
+                    onToggleExpanded = onToggleControlsExpanded,
+                    onCenterMap = {
+                        mapViewRef?.controller?.apply {
+                            setZoom(4.0)
+                            setCenter(GeoPoint(0.0, -70.0))
+                        }
+                    },
+                    onZoomIn = { mapViewRef?.controller?.zoomIn() },
+                    onZoomOut = { mapViewRef?.controller?.zoomOut() },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = if (selected != null) 140.dp else 24.dp)
+                        .zIndex(10f),
+                )
+
+                // 4. BOTTOM SHEET PEEK CARD (Al pulsar un pin) - zIndex 15
+                AnimatedVisibility(
+                    visible = selected != null,
+                    enter = fadeIn() + slideInVertically { it / 2 },
+                    exit = fadeOut() + slideOutVertically { it / 2 },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .zIndex(15f),
+                ) {
+                    if (selected != null) {
+                        MapMuseumPeekCard(
+                            museum = selected,
+                            onDismiss = { onSelectMuseum(null) },
+                            onExpandDetails = { onNavigateToDetail?.invoke(selected.id) },
                             onShare = onShare,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
                         )
                     }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CountryChips(
-    museums: List<cl.duoc.iberomuseos.features.map.model.VirtualMuseum>,
-    selectedCountry: String?,
-    onCountrySelected: (String?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val countriesWithCount = museums
-        .groupBy { it.country }
-        .mapValues { it.value.size }
-        .toList()
-        .sortedBy { it.first }
-
-    Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        FilterChip(
-            selected = selectedCountry == null,
-            onClick = { onCountrySelected(null) },
-            label = { Text(text = stringResource(R.string.map_filter_all)) },
-        )
-        countriesWithCount.forEach { (country, count) ->
-            FilterChip(
-                selected = selectedCountry == country,
-                onClick = { onCountrySelected(if (selectedCountry == country) null else country) },
-                label = { Text(text = "$country ($count)") },
-            )
-        }
-    }
-}
-
-@Composable
-private fun MuseumSheet(
-    museum: cl.duoc.iberomuseos.features.map.model.VirtualMuseum,
-    onOpenVirtualVisit: () -> Unit,
-    onShare: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    ElevatedCard(modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = museum.name,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = "${museum.city}, ${museum.country}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = museum.typology,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = museum.description,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = onOpenVirtualVisit,
-                    enabled = !museum.virtualVisitUrl.isNullOrBlank(),
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
-                ) {
-                    Text(text = stringResource(R.string.map_visit_virtual), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                OutlinedButton(
-                    onClick = onShare,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
-                ) {
-                    Text(text = stringResource(R.string.map_share), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

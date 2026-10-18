@@ -50,6 +50,14 @@
     <string name="map_filter_all">Todos</string>
     <string name="map_visit_virtual">Visitar virtualmente</string>
     <string name="map_share">Compartir</string>
+    <string name="museum_detail_title">Detalle del Museo</string>
+    <string name="museum_detail_visit_virtual">Visitar Museo Virtual</string>
+    <string name="museum_detail_share">Compartir</string>
+    <string name="museum_detail_coordinates">Coordenadas:</string>
+    <string name="museum_detail_virtual_project">Investigación y Proyecto Virtual</string>
+    <string name="museum_detail_specialties">Áreas de Especialización</string>
+    <string name="museum_detail_error">No se pudo cargar la información del museo</string>
+    <string name="museum_detail_share_text">Conoce el museo virtual: %1$s (%2$s, %3$s) — %4$s</string>
 
     <!-- Ajustes: secciones -->
     <string name="settings_group_account">Gestión de Cuenta</string>
