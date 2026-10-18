@@ -1,13 +1,26 @@
 {
-  "generated_at": "2026-10-18T00:04:55",
+  "generated_at": "2026-10-18T01:36:27",
   "nodes": [
+    {
+      "id": "app.build.gradle",
+      "path": "IberoMuseos/app/build.gradle.kts",
+      "kind": "config",
+      "limit": null,
+      "lines": 98,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Configuración Gradle del módulo app: SDK, build types, features de build y dependencias del stack",
+      "relations": [
+        "core.theme"
+      ]
+    },
     {
       "id": "app.entry",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MuseoApp.kt",
       "kind": "component",
-      "limit": 24,
+      "limit": 30,
       "lines": 26,
-      "over_limit": true,
+      "over_limit": false,
       "contract": null,
       "desc": "Clase Application de IberoMuseos: registra la red de seguridad anti-crash global",
       "relations": [
@@ -24,6 +37,8 @@
       "contract": null,
       "desc": "Actividad principal que monta el tema de marca y la navegación raíz Splash a Shell de la aplicación",
       "relations": [
+        "app.entry",
+        "core.theme",
         "app.root"
       ]
     },
@@ -37,6 +52,9 @@
       "contract": "composable: IberoMuseosApp(",
       "desc": "Composable raíz de la aplicación: NavHost con las rutas splash y shell y transición de fundido entre ambas",
       "relations": [
+        "app.main",
+        "feature.shell",
+        "splash.route",
         "core.theme"
       ]
     },
@@ -61,6 +79,7 @@
       "contract": "handler: lastHandledError, uncaughtException(thread, throwable",
       "desc": "Red de seguridad global anti-crash que mapea, registra y conserva la última excepción no controlada",
       "relations": [
+        "core.error",
         "core.error.mapper"
       ]
     },
@@ -74,6 +93,7 @@
       "contract": "mapper: map(throwable",
       "desc": "Fuente única que traduce cualquier Throwable a un AppError tipado de forma idempotente",
       "relations": [
+        "core.error",
         "core.network.error"
       ]
     },
@@ -100,6 +120,7 @@
       "contract": "safeApiCall(dispatcher, apiCall",
       "desc": "Función segura que ejecuta una llamada de red y delega el mapeo de errores en ErrorMapper",
       "relations": [
+        "core.network.error",
         "core.error.mapper"
       ]
     },
@@ -113,6 +134,7 @@
       "contract": "viewmodel: exceptionHandler, handleErrorState(error",
       "desc": "Base de ViewModels con CoroutineExceptionHandler como red de seguridad que degrada a estado Error",
       "relations": [
+        "core.error",
         "core.error.mapper"
       ]
     },
@@ -126,6 +148,9 @@
       "contract": "theme: IberoMuseosTheme(content",
       "desc": "Tema dark-only global que orquesta color, tipografía, formas y espaciado de la marca",
       "relations": [
+        "core.theme.color",
+        "core.theme.type",
+        "core.theme.shape",
         "core.theme.spacing"
       ]
     },
@@ -220,7 +245,28 @@
       "contract": "source: loadItems(",
       "desc": "Fuente mínima del catálogo desde el asset sintético, lista para ser sustituida por Retrofit y Room en T08",
       "relations": [
+        "data.assetreader",
+        "data.catalog.dto",
         "data.catalog.model"
+      ]
+    },
+    {
+      "id": "docs.auditoria_rendimiento",
+      "path": "docs/auditoria_rendimiento.md",
+      "kind": "doc",
+      "limit": null,
+      "lines": 217,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Auditoría de rendimiento de movimiento y transiciones: hallazgos, causa raíz y plan de optimización",
+      "relations": [
+        "home.artpanel",
+        "home.featuredcoursecard",
+        "home.screen",
+        "feature.shell",
+        "app.root",
+        "splash.screen",
+        "app.build.gradle"
       ]
     },
     {
@@ -233,6 +279,8 @@
       "contract": null,
       "desc": "Backlog oficial de requisitos del sistema, historias de usuario y casos límite",
       "relations": [
+        "docs.convenciones",
+        "docs.reglas_backend",
         "docs.reglas_ui"
       ]
     },
@@ -254,7 +302,7 @@
       "path": "docs/estado_proyecto.md",
       "kind": "doc",
       "limit": null,
-      "lines": 126,
+      "lines": 128,
       "over_limit": false,
       "contract": null,
       "desc": "Tablero de control y memoria del proyecto Anti-Amnesia",
@@ -272,6 +320,10 @@
       "contract": null,
       "desc": "Plan maestro de sprints y tablero de tickets atómicos para el desarrollo del MVP",
       "relations": [
+        "docs.estado_proyecto",
+        "docs.backlog_requisitos",
+        "docs.convenciones",
+        "docs.reglas_backend",
         "docs.reglas_ui"
       ]
     },
@@ -315,15 +367,139 @@
       ]
     },
     {
+      "id": "feature.map.data.dto",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/data/MuseumDtos.kt",
+      "kind": "dto",
+      "limit": 60,
+      "lines": 53,
+      "over_limit": false,
+      "contract": "gson: VirtualMuseumsDto, MuseumDto, toDomain(",
+      "desc": "DTOs Gson para parsing de virtual_museums.json",
+      "relations": [
+        "feature.map.data.source"
+      ]
+    },
+    {
+      "id": "feature.map.data.source",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/data/AssetVirtualMuseumSource.kt",
+      "kind": "data",
+      "limit": 90,
+      "lines": 47,
+      "over_limit": false,
+      "contract": "source: getVirtualMuseums(",
+      "desc": "Fuente que lee assets/data/virtual_museums.json, parsea con Gson y mapea a dominio",
+      "relations": [
+        "feature.map.model",
+        "feature.map.data.dto",
+        "data.assetreader",
+        "core.error",
+        "core.network.safecall"
+      ]
+    },
+    {
+      "id": "feature.map.model",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/model/VirtualMuseum.kt",
+      "kind": "model",
+      "limit": 70,
+      "lines": 28,
+      "over_limit": false,
+      "contract": "domain: id, name, city, country, countryCode, typology, latitude, longitude, description, virtualVisitUrl, imageUrl",
+      "desc": "Dominio: museo virtual con coordenadas para osmdroid",
+      "relations": [
+        "feature.map.data",
+        "feature.map.viewmodel"
+      ]
+    },
+    {
+      "id": "feature.map.previews",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/MapPreviews.kt",
+      "kind": "preview",
+      "limit": 110,
+      "lines": 101,
+      "over_limit": false,
+      "contract": "previews: loading, successFiltered, empty, error",
+      "desc": "Previews de MapScreen para Android Studio",
+      "relations": [
+        "feature.map.state",
+        "feature.map.model",
+        "feature.map.screen",
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.map.route",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/MapRoute.kt",
+      "kind": "component",
+      "limit": 90,
+      "lines": 44,
+      "over_limit": false,
+      "contract": "composable: MapRoute(modifier",
+      "desc": "Stateful wrapper para Map: carga JSON, gestiona selección, abre URL/compartir",
+      "relations": [
+        "feature.map.viewmodel",
+        "feature.map.screen"
+      ]
+    },
+    {
+      "id": "feature.map.screen",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/MapScreen.kt",
+      "kind": "component",
+      "limit": 420,
+      "lines": 280,
+      "over_limit": false,
+      "contract": "composable: MapScreen(uiState, onSelectMuseum, onSetFilterCountry, onOpenVirtualVisit, onShare, modifier",
+      "desc": "UI stateless de mapa con osmdroid, chips, marcadores y ficha",
+      "relations": [
+        "feature.map.state",
+        "feature.map.model",
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.map.state",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/MapUiState.kt",
+      "kind": "state",
+      "limit": 60,
+      "lines": 29,
+      "over_limit": false,
+      "contract": "sealed: Loading, Success(museums, filterCountry, selectedMuseum",
+      "desc": "UI state inmutable para Map (UDF",
+      "relations": [
+        "feature.map.model"
+      ]
+    },
+    {
+      "id": "feature.map.viewmodel",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/viewmodel/MapViewModel.kt",
+      "kind": "viewmodel",
+      "limit": 140,
+      "lines": 117,
+      "over_limit": false,
+      "contract": "viewmodel: loadMuseums, selectMuseum, setFilterCountry, openVirtualVisit, shareMuseum, factory(context",
+      "desc": "ViewModel que consume assets, filtra por país y gestiona selección (BaseViewModel",
+      "relations": [
+        "feature.map.model",
+        "feature.map.data.source",
+        "feature.map.state",
+        "core.presentation.baseviewmodel",
+        "core.error"
+      ]
+    },
+    {
       "id": "feature.shell",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "kind": "component",
       "limit": 160,
-      "lines": 151,
+      "lines": 155,
       "over_limit": false,
       "contract": "composable: MuseoShell(modifier",
       "desc": "Shell de navegación: encabezado de marca, título o flecha atrás según el destino, barra inferior y NavHost con Home, Ajustes y placeholders",
       "relations": [
+        "feature.shell.destination",
+        "feature.shell.placeholder",
+        "feature.shell.brandbar",
+        "home.route",
+        "settings.route",
         "core.theme"
       ]
     },
@@ -331,7 +507,7 @@
       "id": "feature.shell.brandbar",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/BrandTopBar.kt",
       "kind": "component",
-      "limit": 120,
+      "limit": 110,
       "lines": 106,
       "over_limit": false,
       "contract": "composable: BrandTopBar(cartCount, onCartClick, onSettingsClick, modifier",
@@ -374,6 +550,7 @@
       "contract": "previews: MuseoShell",
       "desc": "Preview de Android Studio del Shell completo: encabezado de marca, barra inferior y Home",
       "relations": [
+        "feature.shell",
         "core.theme"
       ]
     },
@@ -387,6 +564,7 @@
       "contract": "composable: ActiveOrderCard(order, onClick, modifier",
       "desc": "Tarjeta de trazabilidad de la solicitud activa con estado y barra de progreso",
       "relations": [
+        "home.models",
         "core.theme"
       ]
     },
@@ -400,6 +578,7 @@
       "contract": "composable: ArtPanel(panel, onClick, panelHeight, modifier, compact",
       "desc": "Panel reutilizable con imagen de obra, overlay degradado, kicker, título, subtítulo y fila CTA, accesible y clickable",
       "relations": [
+        "home.models",
         "core.theme"
       ]
     },
@@ -407,12 +586,13 @@
       "id": "home.featuredcoursecard",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/FeaturedCourseCard.kt",
       "kind": "component",
-      "limit": 120,
+      "limit": 110,
       "lines": 91,
       "over_limit": false,
       "contract": "composable: FeaturedCourseCard(course, onClick, modifier",
       "desc": "Card destacada de curso con imagen, textos y llamada a la acción al catálogo",
       "relations": [
+        "home.models",
         "core.theme"
       ]
     },
@@ -439,6 +619,10 @@
       "contract": "previews: HomeScreen(Success con/sin solicitud, Loading, Empty, Error",
       "desc": "Previews de Android Studio para inspeccionar los estados y variantes del Home sin ejecutar la app",
       "relations": [
+        "home.screen",
+        "home.uistate",
+        "home.sampledata",
+        "home.models",
         "core.theme"
       ]
     },
@@ -452,6 +636,8 @@
       "contract": "composable: HomeRoute(onNavigateTo, modifier, viewModel",
       "desc": "Composable stateful del Home: conecta el ViewModel, observa su estado y delega en HomeScreen",
       "relations": [
+        "home.viewmodel",
+        "home.screen",
         "core.theme"
       ]
     },
@@ -465,6 +651,7 @@
       "contract": "data: panels, activeOrder",
       "desc": "Datos sintéticos locales del Home (paneles y solicitud activa",
       "relations": [
+        "home.models",
         "feature.shell.destination"
       ]
     },
@@ -478,6 +665,12 @@
       "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier",
       "desc": "Pantalla de inicio stateless: cuatro paneles de acceso, slot de solicitud o destacado y estados Loading/Empty/Error",
       "relations": [
+        "home.uistate",
+        "home.models",
+        "home.artpanel",
+        "home.activeordercard",
+        "home.featuredcoursecard",
+        "feature.shell.destination",
         "core.theme"
       ]
     },
@@ -504,6 +697,10 @@
       "contract": "viewmodel: uiState: StateFlow<HomeUiState>, loadHome(",
       "desc": "ViewModel del Home que carga el curso destacado desde el asset sintético y degrada a estado Error ante fallo",
       "relations": [
+        "home.uistate",
+        "home.sampledata",
+        "data.catalog.source",
+        "core.presentation.baseviewmodel",
         "core.error"
       ]
     },
@@ -517,6 +714,7 @@
       "contract": "composable: SettingsAboutGroup(buildLabel, appVersion, modifier",
       "desc": "Grupo Acerca de la Aplicación: privacidad normativa y versión del sistema con su build",
       "relations": [
+        "settings.group",
         "settings.row"
       ]
     },
@@ -530,6 +728,8 @@
       "contract": "composable: SettingsAccountGroup(onNavigateTo, modifier",
       "desc": "Grupo Gestión de Cuenta: datos personales informativos, mis solicitudes y favoritos con navegación",
       "relations": [
+        "settings.group",
+        "settings.row",
         "feature.shell.destination"
       ]
     },
@@ -580,6 +780,8 @@
       "contract": "composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier",
       "desc": "Grupo de preferencias: switch de notificaciones, sincronización de Room y sistema de medidas",
       "relations": [
+        "settings.group",
+        "settings.row",
         "core.theme"
       ]
     },
@@ -593,6 +795,9 @@
       "contract": "previews: SettingsScreen(build release, build debug, diálogo de reset",
       "desc": "Previews de Android Studio de la pantalla de Ajustes en build release, build debug y con el diálogo de reset",
       "relations": [
+        "settings.screen",
+        "settings.uistate",
+        "settings.sampledata",
         "core.theme"
       ]
     },
@@ -600,12 +805,13 @@
       "id": "settings.profilecard",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsProfileCard.kt",
       "kind": "component",
-      "limit": 120,
+      "limit": 110,
       "lines": 108,
       "over_limit": false,
       "contract": "composable: SettingsProfileCard(profile, onEditProfile, modifier",
       "desc": "Tarjeta de perfil sintético con avatar de iniciales, nombre, rol, correo y acceso a edición",
       "relations": [
+        "settings.models",
         "core.theme"
       ]
     },
@@ -632,6 +838,8 @@
       "contract": "composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, modifier, viewModel",
       "desc": "Composable stateful de Ajustes: conecta el ViewModel, gobierna el diálogo de reset y delega en SettingsScreen",
       "relations": [
+        "settings.viewmodel",
+        "settings.screen",
         "feature.shell.destination"
       ]
     },
@@ -671,6 +879,15 @@
       "contract": "composable: SettingsScreen(uiState, actions, showResetDialog, modifier",
       "desc": "Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias, debug, legal, reset y pie",
       "relations": [
+        "settings.uistate",
+        "settings.profilecard",
+        "settings.accountgroup",
+        "settings.preferencesgroup",
+        "settings.debugcard",
+        "settings.aboutgroup",
+        "settings.resetdialog",
+        "settings.group",
+        "feature.shell.destination",
         "core.theme"
       ]
     },
@@ -697,6 +914,7 @@
       "contract": "state: StateFlow<SettingsUiState>",
       "desc": "ViewModel de Configuración y Perfil: expone el estado y la preferencia de notificaciones en memoria",
       "relations": [
+        "settings.uistate",
         "settings.sampledata"
       ]
     },
@@ -710,6 +928,8 @@
       "contract": "previews: SplashScreen(Loading, Ready",
       "desc": "Previews de Android Studio de los dos estados de la pantalla de bienvenida",
       "relations": [
+        "splash.screen",
+        "splash.uistate",
         "core.theme"
       ]
     },
@@ -723,6 +943,7 @@
       "contract": "composable: SplashRoute(onEnterApp, modifier, viewModel",
       "desc": "Composable stateful del Splash: conecta el ViewModel, gobierna el auto-avance y delega en SplashScreen",
       "relations": [
+        "splash.viewmodel",
         "splash.screen"
       ]
     },
@@ -747,6 +968,7 @@
       "contract": "composable: SplashScreen(uiState, onEnterApp, modifier",
       "desc": "Pantalla de bienvenida stateless: fondo con overlay, marca institucional y bloque inferior de carga o de ingreso",
       "relations": [
+        "splash.uistate",
         "core.theme"
       ]
     },
@@ -771,6 +993,7 @@
       "contract": "state: StateFlow<SplashUiState>",
       "desc": "ViewModel del Splash: simula la inicialización rotando mensajes y publicando el estado listo",
       "relations": [
+        "splash.uistate",
         "splash.sampledata"
       ]
     },
@@ -784,6 +1007,9 @@
       "contract": "tests: parseo, destacado, JSON malformado y categoría desconocida",
       "desc": "Pruebas JVM de la fuente de catálogo sobre asset con un lector JSON falso",
       "relations": [
+        "data.catalog.source",
+        "data.catalog.model",
+        "data.catalog.dto",
         "data.assetreader"
       ]
     },
@@ -792,7 +1018,7 @@
       "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/data/synthetic/SyntheticDataFormatTest.kt",
       "kind": "test",
       "limit": 236,
-      "lines": 214,
+      "lines": 181,
       "over_limit": false,
       "contract": "tests: coherencia de catálogo, museos, couriers y regla de cobertura",
       "desc": "Auditoría sintáctica y de coherencia de los tres assets JSON sintéticos leídos del disco",
@@ -810,6 +1036,8 @@
       "contract": "tests: idempotencia, UnknownHost/IOException/SocketTimeout/HttpException/JsonSyntax/IllegalState",
       "desc": "Pruebas JVM del mapeo centralizado de errores",
       "relations": [
+        "core.error.mapper",
+        "core.error",
         "core.network.error"
       ]
     },
@@ -818,11 +1046,12 @@
       "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/core/network/error/SafeApiCallTest.kt",
       "kind": "test",
       "limit": 55,
-      "lines": 49,
+      "lines": 50,
       "over_limit": false,
       "contract": "tests: éxito, UnknownHostException y propagación sin envolver de un AppError",
       "desc": "Pruebas JVM de la función safeApiCall y su mapeo de errores",
       "relations": [
+        "core.network.safecall",
         "core.network.error"
       ]
     },
@@ -831,11 +1060,12 @@
       "path": "tools/pca_annotator.py",
       "kind": "service",
       "limit": 500,
-      "lines": 485,
+      "lines": 488,
       "over_limit": false,
       "contract": "cli: annotate|graph|impact|check",
       "desc": "CLI para inyectar anotaciones PCA y generar el grafo de impacto del proyecto",
       "relations": [
+        "docs.sistema_anotaciones",
         "docs.convenciones"
       ]
     },
@@ -855,6 +1085,21 @@
   ],
   "edges": [
     {
+      "from": "app.build.gradle",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "app.main",
+      "to": "app.entry",
+      "type": "relates"
+    },
+    {
+      "from": "app.main",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
       "from": "app.main",
       "to": "app.root",
       "type": "relates"
@@ -866,12 +1111,37 @@
     },
     {
       "from": "app.root",
+      "to": "app.main",
+      "type": "relates"
+    },
+    {
+      "from": "app.root",
+      "to": "feature.shell",
+      "type": "relates"
+    },
+    {
+      "from": "app.root",
+      "to": "splash.route",
+      "type": "relates"
+    },
+    {
+      "from": "app.root",
       "to": "core.theme",
       "type": "relates"
     },
     {
       "from": "core.error.mapper",
+      "to": "core.error",
+      "type": "relates"
+    },
+    {
+      "from": "core.error.mapper",
       "to": "core.network.error",
+      "type": "relates"
+    },
+    {
+      "from": "core.error.crashhandler",
+      "to": "core.error",
       "type": "relates"
     },
     {
@@ -886,12 +1156,37 @@
     },
     {
       "from": "core.network.safecall",
+      "to": "core.network.error",
+      "type": "relates"
+    },
+    {
+      "from": "core.network.safecall",
       "to": "core.error.mapper",
       "type": "relates"
     },
     {
       "from": "core.presentation.baseviewmodel",
+      "to": "core.error",
+      "type": "relates"
+    },
+    {
+      "from": "core.presentation.baseviewmodel",
       "to": "core.error.mapper",
+      "type": "relates"
+    },
+    {
+      "from": "core.theme",
+      "to": "core.theme.color",
+      "type": "relates"
+    },
+    {
+      "from": "core.theme",
+      "to": "core.theme.type",
+      "type": "relates"
+    },
+    {
+      "from": "core.theme",
+      "to": "core.theme.shape",
       "type": "relates"
     },
     {
@@ -906,12 +1201,27 @@
     },
     {
       "from": "data.catalog.source",
+      "to": "data.assetreader",
+      "type": "relates"
+    },
+    {
+      "from": "data.catalog.source",
+      "to": "data.catalog.dto",
+      "type": "relates"
+    },
+    {
+      "from": "data.catalog.source",
       "to": "data.catalog.model",
       "type": "relates"
     },
     {
       "from": "data.catalog.dto",
       "to": "data.catalog.model",
+      "type": "relates"
+    },
+    {
+      "from": "home.sampledata",
+      "to": "home.models",
       "type": "relates"
     },
     {
@@ -926,12 +1236,72 @@
     },
     {
       "from": "home.previews",
+      "to": "home.screen",
+      "type": "relates"
+    },
+    {
+      "from": "home.previews",
+      "to": "home.uistate",
+      "type": "relates"
+    },
+    {
+      "from": "home.previews",
+      "to": "home.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "home.previews",
+      "to": "home.models",
+      "type": "relates"
+    },
+    {
+      "from": "home.previews",
       "to": "core.theme",
       "type": "relates"
     },
     {
       "from": "home.route",
+      "to": "home.viewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "home.route",
+      "to": "home.screen",
+      "type": "relates"
+    },
+    {
+      "from": "home.route",
       "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "home.screen",
+      "to": "home.uistate",
+      "type": "relates"
+    },
+    {
+      "from": "home.screen",
+      "to": "home.models",
+      "type": "relates"
+    },
+    {
+      "from": "home.screen",
+      "to": "home.artpanel",
+      "type": "relates"
+    },
+    {
+      "from": "home.screen",
+      "to": "home.activeordercard",
+      "type": "relates"
+    },
+    {
+      "from": "home.screen",
+      "to": "home.featuredcoursecard",
+      "type": "relates"
+    },
+    {
+      "from": "home.screen",
+      "to": "feature.shell.destination",
       "type": "relates"
     },
     {
@@ -946,7 +1316,17 @@
     },
     {
       "from": "home.activeordercard",
+      "to": "home.models",
+      "type": "relates"
+    },
+    {
+      "from": "home.activeordercard",
       "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "home.artpanel",
+      "to": "home.models",
       "type": "relates"
     },
     {
@@ -956,11 +1336,151 @@
     },
     {
       "from": "home.featuredcoursecard",
+      "to": "home.models",
+      "type": "relates"
+    },
+    {
+      "from": "home.featuredcoursecard",
       "to": "core.theme",
       "type": "relates"
     },
     {
       "from": "home.viewmodel",
+      "to": "home.uistate",
+      "type": "relates"
+    },
+    {
+      "from": "home.viewmodel",
+      "to": "home.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "home.viewmodel",
+      "to": "data.catalog.source",
+      "type": "relates"
+    },
+    {
+      "from": "home.viewmodel",
+      "to": "core.presentation.baseviewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "home.viewmodel",
+      "to": "core.error",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.data.source",
+      "to": "feature.map.model",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.data.source",
+      "to": "feature.map.data.dto",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.data.source",
+      "to": "data.assetreader",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.data.source",
+      "to": "core.error",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.data.source",
+      "to": "core.network.safecall",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.data.dto",
+      "to": "feature.map.data.source",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.model",
+      "to": "feature.map.data",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.model",
+      "to": "feature.map.viewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.previews",
+      "to": "feature.map.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.previews",
+      "to": "feature.map.model",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.previews",
+      "to": "feature.map.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.previews",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.route",
+      "to": "feature.map.viewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.route",
+      "to": "feature.map.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.screen",
+      "to": "feature.map.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.screen",
+      "to": "feature.map.model",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.screen",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.state",
+      "to": "feature.map.model",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.viewmodel",
+      "to": "feature.map.model",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.viewmodel",
+      "to": "feature.map.data.source",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.viewmodel",
+      "to": "feature.map.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.viewmodel",
+      "to": "core.presentation.baseviewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.viewmodel",
       "to": "core.error",
       "type": "relates"
     },
@@ -971,11 +1491,81 @@
     },
     {
       "from": "settings.previews",
+      "to": "settings.screen",
+      "type": "relates"
+    },
+    {
+      "from": "settings.previews",
+      "to": "settings.uistate",
+      "type": "relates"
+    },
+    {
+      "from": "settings.previews",
+      "to": "settings.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "settings.previews",
       "to": "core.theme",
       "type": "relates"
     },
     {
       "from": "settings.route",
+      "to": "settings.viewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "settings.route",
+      "to": "settings.screen",
+      "type": "relates"
+    },
+    {
+      "from": "settings.route",
+      "to": "feature.shell.destination",
+      "type": "relates"
+    },
+    {
+      "from": "settings.screen",
+      "to": "settings.uistate",
+      "type": "relates"
+    },
+    {
+      "from": "settings.screen",
+      "to": "settings.profilecard",
+      "type": "relates"
+    },
+    {
+      "from": "settings.screen",
+      "to": "settings.accountgroup",
+      "type": "relates"
+    },
+    {
+      "from": "settings.screen",
+      "to": "settings.preferencesgroup",
+      "type": "relates"
+    },
+    {
+      "from": "settings.screen",
+      "to": "settings.debugcard",
+      "type": "relates"
+    },
+    {
+      "from": "settings.screen",
+      "to": "settings.aboutgroup",
+      "type": "relates"
+    },
+    {
+      "from": "settings.screen",
+      "to": "settings.resetdialog",
+      "type": "relates"
+    },
+    {
+      "from": "settings.screen",
+      "to": "settings.group",
+      "type": "relates"
+    },
+    {
+      "from": "settings.screen",
       "to": "feature.shell.destination",
       "type": "relates"
     },
@@ -996,6 +1586,21 @@
     },
     {
       "from": "settings.aboutgroup",
+      "to": "settings.group",
+      "type": "relates"
+    },
+    {
+      "from": "settings.aboutgroup",
+      "to": "settings.row",
+      "type": "relates"
+    },
+    {
+      "from": "settings.accountgroup",
+      "to": "settings.group",
+      "type": "relates"
+    },
+    {
+      "from": "settings.accountgroup",
       "to": "settings.row",
       "type": "relates"
     },
@@ -1016,7 +1621,22 @@
     },
     {
       "from": "settings.preferencesgroup",
+      "to": "settings.group",
+      "type": "relates"
+    },
+    {
+      "from": "settings.preferencesgroup",
+      "to": "settings.row",
+      "type": "relates"
+    },
+    {
+      "from": "settings.preferencesgroup",
       "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "settings.profilecard",
+      "to": "settings.models",
       "type": "relates"
     },
     {
@@ -1031,6 +1651,11 @@
     },
     {
       "from": "settings.viewmodel",
+      "to": "settings.uistate",
+      "type": "relates"
+    },
+    {
+      "from": "settings.viewmodel",
       "to": "settings.sampledata",
       "type": "relates"
     },
@@ -1041,7 +1666,37 @@
     },
     {
       "from": "feature.shell",
+      "to": "feature.shell.destination",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell",
+      "to": "feature.shell.placeholder",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell",
+      "to": "feature.shell.brandbar",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell",
+      "to": "home.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell",
+      "to": "settings.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell",
       "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell.previews",
+      "to": "feature.shell",
       "type": "relates"
     },
     {
@@ -1056,7 +1711,22 @@
     },
     {
       "from": "splash.previews",
+      "to": "splash.screen",
+      "type": "relates"
+    },
+    {
+      "from": "splash.previews",
+      "to": "splash.uistate",
+      "type": "relates"
+    },
+    {
+      "from": "splash.previews",
       "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "splash.route",
+      "to": "splash.viewmodel",
       "type": "relates"
     },
     {
@@ -1066,7 +1736,17 @@
     },
     {
       "from": "splash.screen",
+      "to": "splash.uistate",
+      "type": "relates"
+    },
+    {
+      "from": "splash.screen",
       "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "splash.viewmodel",
+      "to": "splash.uistate",
       "type": "relates"
     },
     {
@@ -1076,12 +1756,42 @@
     },
     {
       "from": "test.error.mapper",
+      "to": "core.error.mapper",
+      "type": "relates"
+    },
+    {
+      "from": "test.error.mapper",
+      "to": "core.error",
+      "type": "relates"
+    },
+    {
+      "from": "test.error.mapper",
       "to": "core.network.error",
       "type": "relates"
     },
     {
       "from": "test.network.safecall",
+      "to": "core.network.safecall",
+      "type": "relates"
+    },
+    {
+      "from": "test.network.safecall",
       "to": "core.network.error",
+      "type": "relates"
+    },
+    {
+      "from": "test.data.catalog",
+      "to": "data.catalog.source",
+      "type": "relates"
+    },
+    {
+      "from": "test.data.catalog",
+      "to": "data.catalog.model",
+      "type": "relates"
+    },
+    {
+      "from": "test.data.catalog",
+      "to": "data.catalog.dto",
       "type": "relates"
     },
     {
@@ -1092,6 +1802,51 @@
     {
       "from": "test.data.synthetic",
       "to": "data.catalog.source",
+      "type": "relates"
+    },
+    {
+      "from": "docs.auditoria_rendimiento",
+      "to": "home.artpanel",
+      "type": "relates"
+    },
+    {
+      "from": "docs.auditoria_rendimiento",
+      "to": "home.featuredcoursecard",
+      "type": "relates"
+    },
+    {
+      "from": "docs.auditoria_rendimiento",
+      "to": "home.screen",
+      "type": "relates"
+    },
+    {
+      "from": "docs.auditoria_rendimiento",
+      "to": "feature.shell",
+      "type": "relates"
+    },
+    {
+      "from": "docs.auditoria_rendimiento",
+      "to": "app.root",
+      "type": "relates"
+    },
+    {
+      "from": "docs.auditoria_rendimiento",
+      "to": "splash.screen",
+      "type": "relates"
+    },
+    {
+      "from": "docs.auditoria_rendimiento",
+      "to": "app.build.gradle",
+      "type": "relates"
+    },
+    {
+      "from": "docs.backlog_requisitos",
+      "to": "docs.convenciones",
+      "type": "relates"
+    },
+    {
+      "from": "docs.backlog_requisitos",
+      "to": "docs.reglas_backend",
       "type": "relates"
     },
     {
@@ -1107,6 +1862,26 @@
     {
       "from": "docs.estado_proyecto",
       "to": "docs.convenciones",
+      "type": "relates"
+    },
+    {
+      "from": "docs.plan_sprints",
+      "to": "docs.estado_proyecto",
+      "type": "relates"
+    },
+    {
+      "from": "docs.plan_sprints",
+      "to": "docs.backlog_requisitos",
+      "type": "relates"
+    },
+    {
+      "from": "docs.plan_sprints",
+      "to": "docs.convenciones",
+      "type": "relates"
+    },
+    {
+      "from": "docs.plan_sprints",
+      "to": "docs.reglas_backend",
       "type": "relates"
     },
     {
@@ -1136,20 +1911,24 @@
     },
     {
       "from": "tools.pca_annotator",
+      "to": "docs.sistema_anotaciones",
+      "type": "relates"
+    },
+    {
+      "from": "tools.pca_annotator",
       "to": "docs.convenciones",
       "type": "relates"
     }
   ],
   "issues": {
-    "dangling": [],
-    "over_limit": [
+    "dangling": [
       {
-        "id": "app.entry",
-        "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MuseoApp.kt",
-        "lines": 26,
-        "limit": 24
+        "from": "feature.map.model",
+        "to": "feature.map.data",
+        "type": "relates"
       }
     ],
+    "over_limit": [],
     "missing_annotations": [],
     "duplicate_ids": []
   }

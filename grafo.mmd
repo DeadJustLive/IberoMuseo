@@ -1,4 +1,5 @@
 graph LR
+    app_build_gradle["app.build.gradle (config)"]
     app_entry["app.entry (component)"]
     app_main["app.main (component)"]
     app_root["app.root (component)"]
@@ -17,6 +18,7 @@ graph LR
     data_catalog_dto["data.catalog.dto (model)"]
     data_catalog_model["data.catalog.model (model)"]
     data_catalog_source["data.catalog.source (service)"]
+    docs_auditoria_rendimiento["docs.auditoria_rendimiento (doc)"]
     docs_backlog_requisitos["docs.backlog_requisitos (doc)"]
     docs_convenciones["docs.convenciones (doc)"]
     docs_estado_proyecto["docs.estado_proyecto (doc)"]
@@ -24,6 +26,14 @@ graph LR
     docs_reglas_backend["docs.reglas_backend (doc)"]
     docs_reglas_ui["docs.reglas_ui (doc)"]
     docs_sistema_anotaciones["docs.sistema_anotaciones (doc)"]
+    feature_map_data_dto["feature.map.data.dto (dto)"]
+    feature_map_data_source["feature.map.data.source (data)"]
+    feature_map_model["feature.map.model (model)"]
+    feature_map_previews["feature.map.previews (preview)"]
+    feature_map_route["feature.map.route (component)"]
+    feature_map_screen["feature.map.screen (component)"]
+    feature_map_state["feature.map.state (state)"]
+    feature_map_viewmodel["feature.map.viewmodel (viewmodel)"]
     feature_shell["feature.shell (component)"]
     feature_shell_brandbar["feature.shell.brandbar (component)"]
     feature_shell_destination["feature.shell.destination (component)"]
@@ -66,60 +76,170 @@ graph LR
     test_network_safecall["test.network.safecall (test)"]
     tools_pca_annotator["tools.pca_annotator (service)"]
     tools_readme["tools.readme (doc)"]
+    app_build_gradle --> core_theme
+    app_main --> app_entry
+    app_main --> core_theme
     app_main --> app_root
     app_entry --> core_error_crashhandler
+    app_root --> app_main
+    app_root --> feature_shell
+    app_root --> splash_route
     app_root --> core_theme
+    core_error_mapper --> core_error
     core_error_mapper --> core_network_error
+    core_error_crashhandler --> core_error
     core_error_crashhandler --> core_error_mapper
     core_network_error --> core_error
+    core_network_safecall --> core_network_error
     core_network_safecall --> core_error_mapper
+    core_presentation_baseviewmodel --> core_error
     core_presentation_baseviewmodel --> core_error_mapper
+    core_theme --> core_theme_color
+    core_theme --> core_theme_type
+    core_theme --> core_theme_shape
     core_theme --> core_theme_spacing
     data_assetreader --> core_error
+    data_catalog_source --> data_assetreader
+    data_catalog_source --> data_catalog_dto
     data_catalog_source --> data_catalog_model
     data_catalog_dto --> data_catalog_model
+    home_sampledata --> home_models
     home_sampledata --> feature_shell_destination
     home_models --> feature_shell_destination
+    home_previews --> home_screen
+    home_previews --> home_uistate
+    home_previews --> home_sampledata
+    home_previews --> home_models
     home_previews --> core_theme
+    home_route --> home_viewmodel
+    home_route --> home_screen
     home_route --> core_theme
+    home_screen --> home_uistate
+    home_screen --> home_models
+    home_screen --> home_artpanel
+    home_screen --> home_activeordercard
+    home_screen --> home_featuredcoursecard
+    home_screen --> feature_shell_destination
     home_screen --> core_theme
     home_uistate --> home_models
+    home_activeordercard --> home_models
     home_activeordercard --> core_theme
+    home_artpanel --> home_models
     home_artpanel --> core_theme
+    home_featuredcoursecard --> home_models
     home_featuredcoursecard --> core_theme
+    home_viewmodel --> home_uistate
+    home_viewmodel --> home_sampledata
+    home_viewmodel --> data_catalog_source
+    home_viewmodel --> core_presentation_baseviewmodel
     home_viewmodel --> core_error
+    feature_map_data_source --> feature_map_model
+    feature_map_data_source --> feature_map_data_dto
+    feature_map_data_source --> data_assetreader
+    feature_map_data_source --> core_error
+    feature_map_data_source --> core_network_safecall
+    feature_map_data_dto --> feature_map_data_source
+    feature_map_model --> feature_map_data
+    feature_map_model --> feature_map_viewmodel
+    feature_map_previews --> feature_map_state
+    feature_map_previews --> feature_map_model
+    feature_map_previews --> feature_map_screen
+    feature_map_previews --> core_theme
+    feature_map_route --> feature_map_viewmodel
+    feature_map_route --> feature_map_screen
+    feature_map_screen --> feature_map_state
+    feature_map_screen --> feature_map_model
+    feature_map_screen --> core_theme
+    feature_map_state --> feature_map_model
+    feature_map_viewmodel --> feature_map_model
+    feature_map_viewmodel --> feature_map_data_source
+    feature_map_viewmodel --> feature_map_state
+    feature_map_viewmodel --> core_presentation_baseviewmodel
+    feature_map_viewmodel --> core_error
     settings_sampledata --> settings_models
+    settings_previews --> settings_screen
+    settings_previews --> settings_uistate
+    settings_previews --> settings_sampledata
     settings_previews --> core_theme
+    settings_route --> settings_viewmodel
+    settings_route --> settings_screen
     settings_route --> feature_shell_destination
+    settings_screen --> settings_uistate
+    settings_screen --> settings_profilecard
+    settings_screen --> settings_accountgroup
+    settings_screen --> settings_preferencesgroup
+    settings_screen --> settings_debugcard
+    settings_screen --> settings_aboutgroup
+    settings_screen --> settings_resetdialog
+    settings_screen --> settings_group
+    settings_screen --> feature_shell_destination
     settings_screen --> core_theme
     settings_uistate --> settings_models
     settings_resetdialog --> core_theme
+    settings_aboutgroup --> settings_group
     settings_aboutgroup --> settings_row
+    settings_accountgroup --> settings_group
+    settings_accountgroup --> settings_row
     settings_accountgroup --> feature_shell_destination
     settings_debugcard --> core_theme
     settings_group --> core_theme
+    settings_preferencesgroup --> settings_group
+    settings_preferencesgroup --> settings_row
     settings_preferencesgroup --> core_theme
+    settings_profilecard --> settings_models
     settings_profilecard --> core_theme
     settings_row --> core_theme
+    settings_viewmodel --> settings_uistate
     settings_viewmodel --> settings_sampledata
     feature_shell_brandbar --> core_theme
+    feature_shell --> feature_shell_destination
+    feature_shell --> feature_shell_placeholder
+    feature_shell --> feature_shell_brandbar
+    feature_shell --> home_route
+    feature_shell --> settings_route
     feature_shell --> core_theme
+    feature_shell_previews --> feature_shell
     feature_shell_previews --> core_theme
     feature_shell_placeholder --> core_theme
+    splash_previews --> splash_screen
+    splash_previews --> splash_uistate
     splash_previews --> core_theme
+    splash_route --> splash_viewmodel
     splash_route --> splash_screen
+    splash_screen --> splash_uistate
     splash_screen --> core_theme
+    splash_viewmodel --> splash_uistate
     splash_viewmodel --> splash_sampledata
+    test_error_mapper --> core_error_mapper
+    test_error_mapper --> core_error
     test_error_mapper --> core_network_error
+    test_network_safecall --> core_network_safecall
     test_network_safecall --> core_network_error
+    test_data_catalog --> data_catalog_source
+    test_data_catalog --> data_catalog_model
+    test_data_catalog --> data_catalog_dto
     test_data_catalog --> data_assetreader
     test_data_synthetic --> data_catalog_source
+    docs_auditoria_rendimiento --> home_artpanel
+    docs_auditoria_rendimiento --> home_featuredcoursecard
+    docs_auditoria_rendimiento --> home_screen
+    docs_auditoria_rendimiento --> feature_shell
+    docs_auditoria_rendimiento --> app_root
+    docs_auditoria_rendimiento --> splash_screen
+    docs_auditoria_rendimiento --> app_build_gradle
+    docs_backlog_requisitos --> docs_convenciones
+    docs_backlog_requisitos --> docs_reglas_backend
     docs_backlog_requisitos --> docs_reglas_ui
     docs_convenciones --> docs_sistema_anotaciones
     docs_estado_proyecto --> docs_convenciones
+    docs_plan_sprints --> docs_estado_proyecto
+    docs_plan_sprints --> docs_backlog_requisitos
+    docs_plan_sprints --> docs_convenciones
+    docs_plan_sprints --> docs_reglas_backend
     docs_plan_sprints --> docs_reglas_ui
     docs_reglas_backend --> docs_convenciones
     docs_reglas_ui --> docs_convenciones
     docs_sistema_anotaciones --> tools_pca_annotator
     tools_readme --> tools_pca_annotator
+    tools_pca_annotator --> docs_sistema_anotaciones
     tools_pca_annotator --> docs_convenciones

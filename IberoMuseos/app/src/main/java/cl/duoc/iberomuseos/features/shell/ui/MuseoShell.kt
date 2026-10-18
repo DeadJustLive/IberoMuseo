@@ -37,6 +37,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.features.home.ui.HomeRoute
+import cl.duoc.iberomuseos.features.map.ui.MapRoute
 import cl.duoc.iberomuseos.features.settings.ui.SettingsRoute
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
@@ -120,6 +121,9 @@ fun MuseoShell(modifier: Modifier = Modifier) {
             composable(Destination.HOME.route) {
                 HomeRoute(onNavigateTo = { destination -> navController.navigateToTab(destination) })
             }
+            composable(Destination.MAP.route) {
+                MapRoute()
+            }
             composable(Destination.SETTINGS.route) {
                 SettingsRoute(
                     onNavigateTo = { destination -> navController.navigateToTab(destination) },
@@ -128,7 +132,7 @@ fun MuseoShell(modifier: Modifier = Modifier) {
                 )
             }
             Destination.entries
-                .filterNot { it == Destination.HOME || it == Destination.SETTINGS }
+                .filterNot { it == Destination.HOME || it == Destination.SETTINGS || it == Destination.MAP }
                 .forEach { destination ->
                     composable(destination.route) {
                         PlaceholderScreen(title = stringResource(destination.labelRes))

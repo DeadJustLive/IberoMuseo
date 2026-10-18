@@ -44,6 +44,13 @@
     <string name="settings_title">Configuración y Perfil</string>
     <string name="nav_back">Volver</string>
 
+    <!-- Map -->
+    <string name="map_loading">Cargando museos virtuales...</string>
+    <string name="map_empty">No hay museos virtuales disponibles</string>
+    <string name="map_filter_all">Todos</string>
+    <string name="map_visit_virtual">Visitar virtualmente</string>
+    <string name="map_share">Compartir</string>
+
     <!-- Ajustes: secciones -->
     <string name="settings_group_account">Gestión de Cuenta</string>
     <string name="settings_group_preferences">Preferencias</string>
