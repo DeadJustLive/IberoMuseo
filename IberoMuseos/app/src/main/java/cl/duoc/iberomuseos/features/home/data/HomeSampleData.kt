@@ -1,16 +1,15 @@
 // @pca:start
 // @id(home.sampledata)
 // @kind(util)
-// @limit(lines: 100)
-// @contract(data: panels, activeOrder, featuredCourse)
+// @limit(lines: 82)
+// @contract(data: panels, activeOrder)
 // @relates(home.models)
 // @relates(feature.shell.destination)
-// @desc(Datos sintéticos locales del Home (paneles, solicitud activa y curso destacado) listos para reemplazar por el repositorio)
+// @desc(Datos sintéticos locales del Home (paneles y solicitud activa) listos para reemplazar por el repositorio)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.data
 
 import cl.duoc.iberomuseos.features.home.model.ActiveOrderSummary
-import cl.duoc.iberomuseos.features.home.model.FeaturedCourse
 import cl.duoc.iberomuseos.features.home.model.HomePanel
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
@@ -19,7 +18,8 @@ import cl.duoc.iberomuseos.features.shell.navigation.Destination
  *
  * Las URLs son obras de dominio público de Wikimedia Commons tomadas de
  * `mockups/home/home_screen.html`. T08/T16 reemplazarán esta fuente por el repositorio real;
- * la UI no cambia porque solo consume [cl.duoc.iberomuseos.features.home.ui.HomeUiState].
+ * la UI no cambia porque solo consume [cl.duoc.iberomuseos.features.home.ui.HomeUiState]. El curso
+ * destacado ya no vive aquí: lo aporta el asset sintético (ver `HomeViewModel`).
  */
 object HomeSampleData {
 
@@ -69,12 +69,5 @@ object HomeSampleData {
         status = "En proceso",
         detail = "Despacho vía Starken (CL) · 2 ítems físicos",
         progress = 0.6f,
-    )
-
-    val featuredCourse: FeaturedCourse = FeaturedCourse(
-        id = "taller-conservacion-preventiva",
-        title = "Taller de Conservación Preventiva",
-        subtitle = "Modalidad online · Inicia el 4 de noviembre",
-        imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hampisch_Interior_of_a_gallery_of_paintings.jpg/960px-Hampisch_Interior_of_a_gallery_of_paintings.jpg",
     )
 }

@@ -1,0 +1,139 @@
+{
+  "metadata": {
+    "schemaVersion": "1.0.0",
+    "synthetic": true,
+    "generatedFor": "Entorno de laboratorio académico IberoMuseos",
+    "compliance": [
+      "Ley N.º 21.719 (protección de datos personales, Chile)",
+      "Ley N.º 19.628 (vida privada, Chile)"
+    ],
+    "notice": "Datos 100 % sintéticos. No contienen información personal real ni de terceros.",
+    "lastUpdated": "2026-10-17",
+    "coverageRule": "Un courier cubre un destino si su coverage coincide con la zone del destino, o si su coverage es IBEROAMERICA (la más amplia). Un destino IBEROAMERICA no puede ser despachado por un courier de coverage CHILE."
+  },
+  "couriers": [
+    {
+      "id": "STARKEN",
+      "name": "Starken",
+      "basePrice": 3500,
+      "pricePerKg": 200,
+      "maxWeightKg": 30,
+      "coverage": "CHILE",
+      "estimatedDelivery": "2-4 días hábiles",
+      "coverageLabel": "Cobertura nacional (Chile)"
+    },
+    {
+      "id": "CHILEXPRESS",
+      "name": "Chilexpress",
+      "basePrice": 4200,
+      "pricePerKg": 350,
+      "maxWeightKg": 15,
+      "coverage": "CHILE",
+      "estimatedDelivery": "1-3 días hábiles",
+      "coverageLabel": "Cobertura nacional (Chile)"
+    },
+    {
+      "id": "DHL",
+      "name": "DHL",
+      "basePrice": 12000,
+      "pricePerKg": 800,
+      "maxWeightKg": 50,
+      "coverage": "IBEROAMERICA",
+      "estimatedDelivery": "5-8 días hábiles",
+      "coverageLabel": "Cobertura Iberoamérica"
+    }
+  ],
+  "destinations": [
+    {
+      "id": "CL-RM",
+      "name": "Región Metropolitana de Santiago",
+      "country": "Chile",
+      "countryCode": "CL",
+      "zone": "CHILE"
+    },
+    {
+      "id": "CL-VS",
+      "name": "Región de Valparaíso",
+      "country": "Chile",
+      "countryCode": "CL",
+      "zone": "CHILE"
+    },
+    {
+      "id": "CL-BI",
+      "name": "Región del Biobío",
+      "country": "Chile",
+      "countryCode": "CL",
+      "zone": "CHILE"
+    },
+    {
+      "id": "CL-AN",
+      "name": "Región de Antofagasta",
+      "country": "Chile",
+      "countryCode": "CL",
+      "zone": "CHILE"
+    },
+    {
+      "id": "CL-AR",
+      "name": "Región de La Araucanía",
+      "country": "Chile",
+      "countryCode": "CL",
+      "zone": "CHILE"
+    },
+    {
+      "id": "CL-LL",
+      "name": "Región de Los Lagos",
+      "country": "Chile",
+      "countryCode": "CL",
+      "zone": "CHILE"
+    },
+    {
+      "id": "CL-CO",
+      "name": "Región de Coquimbo",
+      "country": "Chile",
+      "countryCode": "CL",
+      "zone": "CHILE"
+    },
+    {
+      "id": "CL-ML",
+      "name": "Región del Maule",
+      "country": "Chile",
+      "countryCode": "CL",
+      "zone": "CHILE"
+    },
+    {
+      "id": "AR",
+      "name": "Argentina",
+      "country": "Argentina",
+      "countryCode": "AR",
+      "zone": "IBEROAMERICA"
+    },
+    {
+      "id": "MX",
+      "name": "México",
+      "country": "México",
+      "countryCode": "MX",
+      "zone": "IBEROAMERICA"
+    },
+    {
+      "id": "ES",
+      "name": "España",
+      "country": "España",
+      "countryCode": "ES",
+      "zone": "IBEROAMERICA"
+    },
+    {
+      "id": "PE",
+      "name": "Perú",
+      "country": "Perú",
+      "countryCode": "PE",
+      "zone": "IBEROAMERICA"
+    },
+    {
+      "id": "CO",
+      "name": "Colombia",
+      "country": "Colombia",
+      "countryCode": "CO",
+      "zone": "IBEROAMERICA"
+    }
+  ]
+}

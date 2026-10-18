@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.route)
 // @kind(component)
-// @limit(lines: 60)
+// @limit(lines: 46)
 // @contract(composable: HomeRoute(onNavigateTo, modifier, viewModel))
 // @relates(home.viewmodel)
 // @relates(home.screen)
@@ -13,6 +13,7 @@ package cl.duoc.iberomuseos.features.home.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.iberomuseos.features.home.viewmodel.HomeViewModel
@@ -27,7 +28,7 @@ import cl.duoc.iberomuseos.features.shell.navigation.Destination
 fun HomeRoute(
     onNavigateTo: (Destination) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = viewModel(),
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory(LocalContext.current)),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

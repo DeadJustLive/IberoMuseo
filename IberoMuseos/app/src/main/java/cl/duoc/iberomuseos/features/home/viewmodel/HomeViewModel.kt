@@ -1,29 +1,49 @@
 // @pca:start
 // @id(home.viewmodel)
 // @kind(view)
-// @limit(lines: 70)
-// @contract(viewmodel: uiState: StateFlow<HomeUiState>, loadHome())
+// @limit(lines: 96)
+// @contract(viewmodel: uiState: StateFlow<HomeUiState>, loadHome(), factory(context))
 // @relates(home.uistate)
 // @relates(home.sampledata)
-// @desc(ViewModel del Home que expone el estado como StateFlow sembrado con datos sintéticos)
+// @relates(data.catalog.source)
+// @relates(core.presentation.baseviewmodel)
+// @relates(core.error)
+// @desc(ViewModel del Home que carga el curso destacado desde el asset sintético y degrada a estado Error ante fallo)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.content.Context
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import cl.duoc.iberomuseos.core.error.AppError
+import cl.duoc.iberomuseos.core.error.ErrorMapper
+import cl.duoc.iberomuseos.core.presentation.BaseViewModel
+import cl.duoc.iberomuseos.data.assets.AndroidJsonAssetReader
+import cl.duoc.iberomuseos.data.catalog.AssetCatalogSource
+import cl.duoc.iberomuseos.data.catalog.CatalogItem
 import cl.duoc.iberomuseos.features.home.data.HomeSampleData
+import cl.duoc.iberomuseos.features.home.model.FeaturedCourse
 import cl.duoc.iberomuseos.features.home.ui.HomeUiState
+import com.google.gson.Gson
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /**
- * ViewModel del Home. Expone el estado de la pantalla como [StateFlow] y lo siembra con datos
- * sintéticos locales ([HomeSampleData]).
+ * ViewModel del Home. Expone el estado de la pantalla como [StateFlow] y obtiene el curso destacado
+ * desde el asset sintético a través de [AssetCatalogSource] (T05). Los paneles y la solicitud activa
+ * siguen siendo locales ([HomeSampleData]).
  *
- * T08/T16 reemplazan la fuente de datos por el repositorio/API real dentro de [loadHome] sin
- * tocar la UI. Sin dependencias del framework de Android, por lo que es testeable en JVM.
+ * Si la carga falla, publica [HomeUiState.Error] con el mensaje de [AppError]; la corrutina viaja con
+ * [exceptionHandler] de [BaseViewModel] como red de seguridad. No depende del SDK salvo en la
+ * [factory], por lo que la clase es testeable en JVM.
  */
-class HomeViewModel : ViewModel() {
+class HomeViewModel(
+    private val catalogSource: AssetCatalogSource,
+) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
 
@@ -34,12 +54,43 @@ class HomeViewModel : ViewModel() {
         loadHome()
     }
 
-    /** Publica el contenido del Home. Punto de enganche de la futura fuente de datos. */
+    /** Publica Loading y carga el contenido; degrada a [HomeUiState.Error] ante cualquier fallo. */
     fun loadHome() {
-        _uiState.value = HomeUiState.Success(
-            panels = HomeSampleData.panels,
-            activeOrder = HomeSampleData.activeOrder,
-            featuredCourse = HomeSampleData.featuredCourse,
-        )
+        _uiState.value = HomeUiState.Loading
+        viewModelScope.launch(exceptionHandler) {
+            catalogSource.loadFeaturedItem()
+                .onSuccess { item ->
+                    _uiState.value = HomeUiState.Success(
+                        panels = HomeSampleData.panels,
+                        activeOrder = HomeSampleData.activeOrder,
+                        featuredCourse = item.toFeaturedCourse(),
+                    )
+                }
+                .onFailure { throwable ->
+                    _uiState.value = HomeUiState.Error(ErrorMapper.map(throwable).userMessage)
+                }
+        }
+    }
+
+    override fun handleErrorState(error: AppError) {
+        _uiState.value = HomeUiState.Error(error.userMessage)
+    }
+
+    /** Transforma el ítem de dominio en el modelo de presentación del Home (reglas §1). */
+    private fun CatalogItem.toFeaturedCourse(): FeaturedCourse = FeaturedCourse(
+        id = id,
+        title = name,
+        subtitle = meta,
+        imageUrl = imageUrl,
+    )
+
+    companion object {
+        /** Crea el ViewModel con sus dependencias reales sin necesidad de un contenedor de DI. */
+        fun factory(context: Context): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val reader = AndroidJsonAssetReader(context.applicationContext)
+                HomeViewModel(AssetCatalogSource(reader, Gson()))
+            }
+        }
     }
 }
