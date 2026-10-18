@@ -45,3 +45,19 @@
 // actual='Solo sobrevivía la última relación de cada bloque: el grafo mostraba 67 aristas en lugar de 167 y `impact <id>` devolvía vacío para nodos con dependientes reales'
 // fix='Acumular en _assign (append + dedupe preservando orden). Lección: tras cambiar el parser del anotador, comparar el conteo de nodos/aristas del grafo y probar `impact` sobre un nodo conocido.'
 ```
+
+```markdown
+// @learn-error id='KB-005'
+// input='Marcar T09-01/T09-02 como "Hecho" sin ejecutar compileDebugKotlin'
+// expected='Todo ticket "Hecho" compila y pasa pca_annotator check (Definition of Done)'
+// actual='El código nunca compiló: (1) CatalogUiState redeclarado (sealed interface en CatalogUiState.kt vs data class en CatalogScreen.kt), (2) tokens de espaciado inexistentes (spacing.medium/small/extraSmall cuando Spacing solo expone xxs/xs/sm/md/lg/xl/xxl), (3) stub duplicado en CatalogRoute.kt, (4) estructura plana inconsistente con el patrón ui/viewmodel/data/model/ de home/splash/settings/map'
+// fix='Nunca marcar "Hecho" sin compilar. Verificar los tokens reales del tema (core/theme/Spacing.kt) antes de usarlos. Mantener la estructura por subcarpetas (ui/, viewmodel/, data/, model/, ui/components/) coherente entre features.'
+```
+
+```markdown
+// @learn-error id='KB-006'
+// input='Importar Dialog y DialogProperties desde androidx.compose.material3 en FilterFullScreenDialog'
+// expected='Compilar: Dialog y DialogProperties se importan de androidx.compose.ui.window (material3 solo ofrece AlertDialog)'
+// actual='Unresolved reference Dialog / DialogProperties y cascada de "@Composable invocations can only happen from the context of a @Composable function"'
+// fix='Usar import androidx.compose.ui.window.Dialog y import androidx.compose.ui.window.DialogProperties. El patrón CMP-PAT-01 de docs/reglas_ui.md omite los imports: verificarlos contra el material3 real del proyecto (1.4.0) antes de copiar el snippet.'
+```

@@ -8,8 +8,10 @@
 // @relates(feature.shell.brandbar)
 // @relates(home.route)
 // @relates(settings.route)
+// @relates(feature.catalog.route)
+// @relates(feature.map.route)
 // @relates(core.theme)
-// @desc(Shell de navegación: encabezado de marca, título o flecha atrás según el destino, barra inferior y NavHost con Home, Ajustes y placeholders)
+// @desc(Shell de navegación: encabezado de marca, título o flecha atrás según el destino, barra inferior y NavHost con Home, Catálogo, Mapa, Ajustes y placeholders)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
@@ -39,6 +41,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cl.duoc.iberomuseos.R
+import cl.duoc.iberomuseos.features.catalog.ui.CatalogRoute
 import cl.duoc.iberomuseos.features.home.ui.HomeRoute
 import cl.duoc.iberomuseos.features.map.ui.MapRoute
 import cl.duoc.iberomuseos.features.settings.ui.SettingsRoute
@@ -128,6 +131,9 @@ fun MuseoShell(modifier: Modifier = Modifier) {
             composable(Destination.HOME.route) {
                 HomeRoute(onNavigateTo = { destination -> navController.navigateToTab(destination) })
             }
+            composable(Destination.CATALOG.route) {
+                CatalogRoute()
+            }
             composable(Destination.MAP.route) {
                 MapRoute()
             }
@@ -139,7 +145,7 @@ fun MuseoShell(modifier: Modifier = Modifier) {
                 )
             }
             Destination.entries
-                .filterNot { it == Destination.HOME || it == Destination.SETTINGS || it == Destination.MAP }
+                .filterNot { it == Destination.HOME || it == Destination.SETTINGS || it == Destination.MAP || it == Destination.CATALOG }
                 .forEach { destination ->
                     composable(destination.route) {
                         PlaceholderScreen(title = stringResource(destination.labelRes))

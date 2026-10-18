@@ -26,11 +26,28 @@ graph LR
     docs_reglas_backend["docs.reglas_backend (doc)"]
     docs_reglas_ui["docs.reglas_ui (doc)"]
     docs_sistema_anotaciones["docs.sistema_anotaciones (doc)"]
+    feature_catalog_detail_body["feature.catalog.detail.body (component)"]
+    feature_catalog_detail_previews["feature.catalog.detail.previews (preview)"]
+    feature_catalog_detail_route["feature.catalog.detail.route (component)"]
+    feature_catalog_detail_screen["feature.catalog.detail.screen (component)"]
+    feature_catalog_detail_state["feature.catalog.detail.state (model)"]
+    feature_catalog_detail_viewmodel["feature.catalog.detail.viewmodel (component)"]
+    feature_catalog_filterdialog["feature.catalog.filterdialog (component)"]
+    feature_catalog_itemcard["feature.catalog.itemcard (component)"]
+    feature_catalog_model["feature.catalog.model (model)"]
+    feature_catalog_previews["feature.catalog.previews (preview)"]
+    feature_catalog_route["feature.catalog.route (component)"]
+    feature_catalog_sampledata["feature.catalog.sampledata (util)"]
+    feature_catalog_screen["feature.catalog.screen (component)"]
+    feature_catalog_state["feature.catalog.state (model)"]
+    feature_catalog_statecontent["feature.catalog.statecontent (component)"]
+    feature_catalog_viewmodel["feature.catalog.viewmodel (component)"]
     feature_map_data_dto["feature.map.data.dto (dto)"]
     feature_map_data_source["feature.map.data.source (data)"]
     feature_map_model["feature.map.model (model)"]
     feature_map_previews["feature.map.previews (preview)"]
     feature_map_route["feature.map.route (component)"]
+    feature_map_sampledata["feature.map.sampledata (util)"]
     feature_map_screen["feature.map.screen (component)"]
     feature_map_state["feature.map.state (state)"]
     feature_map_viewmodel["feature.map.viewmodel (viewmodel)"]
@@ -105,6 +122,57 @@ graph LR
     data_catalog_source --> data_catalog_dto
     data_catalog_source --> data_catalog_model
     data_catalog_dto --> data_catalog_model
+    feature_catalog_sampledata --> feature_catalog_state
+    feature_catalog_sampledata --> feature_catalog_viewmodel
+    feature_catalog_sampledata --> feature_catalog_model
+    feature_catalog_model --> feature_catalog_state
+    feature_catalog_model --> feature_catalog_sampledata
+    feature_catalog_model --> feature_catalog_route
+    feature_catalog_previews --> feature_catalog_screen
+    feature_catalog_previews --> feature_catalog_state
+    feature_catalog_previews --> feature_catalog_itemcard
+    feature_catalog_previews --> core_theme
+    feature_catalog_route --> feature_catalog_state
+    feature_catalog_route --> feature_catalog_viewmodel
+    feature_catalog_route --> feature_catalog_screen
+    feature_catalog_route --> feature_catalog_model
+    feature_catalog_screen --> feature_catalog_route
+    feature_catalog_screen --> feature_catalog_state
+    feature_catalog_screen --> core_theme
+    feature_catalog_screen --> feature_catalog_itemcard
+    feature_catalog_state --> feature_catalog_model
+    feature_catalog_state --> feature_catalog_route
+    feature_catalog_state --> feature_catalog_viewmodel
+    feature_catalog_itemcard --> feature_catalog_screen
+    feature_catalog_itemcard --> core_theme
+    feature_catalog_statecontent --> feature_catalog_screen
+    feature_catalog_statecontent --> feature_catalog_state
+    feature_catalog_statecontent --> feature_catalog_itemcard
+    feature_catalog_statecontent --> core_theme
+    feature_catalog_filterdialog --> feature_catalog_screen
+    feature_catalog_filterdialog --> core_theme
+    feature_catalog_detail_previews --> feature_catalog_detail_screen
+    feature_catalog_detail_previews --> feature_catalog_detail_state
+    feature_catalog_detail_previews --> core_theme
+    feature_catalog_detail_route --> feature_catalog_detail_state
+    feature_catalog_detail_route --> feature_catalog_detail_viewmodel
+    feature_catalog_detail_route --> feature_catalog_detail_screen
+    feature_catalog_detail_screen --> feature_catalog_detail_route
+    feature_catalog_detail_screen --> feature_catalog_detail_state
+    feature_catalog_detail_screen --> feature_catalog_detail_body
+    feature_catalog_detail_screen --> feature_catalog_screen
+    feature_catalog_detail_screen --> core_theme
+    feature_catalog_detail_state --> feature_catalog_detail_viewmodel
+    feature_catalog_detail_state --> feature_catalog_detail_route
+    feature_catalog_detail_body --> feature_catalog_detail_screen
+    feature_catalog_detail_body --> feature_catalog_detail_state
+    feature_catalog_detail_body --> core_theme
+    feature_catalog_viewmodel --> feature_catalog_state
+    feature_catalog_viewmodel --> feature_catalog_sampledata
+    feature_catalog_viewmodel --> feature_catalog_route
+    feature_catalog_detail_viewmodel --> feature_catalog_detail_state
+    feature_catalog_detail_viewmodel --> feature_catalog_detail_route
+    feature_catalog_detail_viewmodel --> feature_catalog_sampledata
     home_sampledata --> home_models
     home_sampledata --> feature_shell_destination
     home_models --> feature_shell_destination
@@ -140,6 +208,8 @@ graph LR
     feature_map_data_source --> data_assetreader
     feature_map_data_source --> core_error
     feature_map_data_source --> core_network_safecall
+    feature_map_sampledata --> feature_map_model
+    feature_map_sampledata --> feature_map_viewmodel
     feature_map_data_dto --> feature_map_data_source
     feature_map_model --> feature_map_data_source
     feature_map_model --> feature_map_viewmodel
@@ -155,6 +225,7 @@ graph LR
     feature_map_state --> feature_map_model
     feature_map_viewmodel --> feature_map_model
     feature_map_viewmodel --> feature_map_data_source
+    feature_map_viewmodel --> feature_map_sampledata
     feature_map_viewmodel --> feature_map_state
     feature_map_viewmodel --> core_presentation_baseviewmodel
     feature_map_viewmodel --> core_error
@@ -199,6 +270,8 @@ graph LR
     feature_shell --> feature_shell_brandbar
     feature_shell --> home_route
     feature_shell --> settings_route
+    feature_shell --> feature_catalog_route
+    feature_shell --> feature_map_route
     feature_shell --> core_theme
     feature_shell_previews --> feature_shell
     feature_shell_previews --> core_theme

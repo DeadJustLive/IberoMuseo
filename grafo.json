@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-18T02:02:23",
+  "generated_at": "2026-10-18T17:09:51",
   "nodes": [
     {
       "id": "app.build.gradle",
@@ -324,8 +324,8 @@
       "path": "docs/estado_proyecto.md",
       "kind": "doc",
       "limit": null,
-      "lines": 123,
-      "total_lines": 129,
+      "lines": 132,
+      "total_lines": 138,
       "over_limit": false,
       "contract": null,
       "desc": "Tablero de control y memoria del proyecto Anti-Amnesia",
@@ -391,6 +391,265 @@
       "desc": "Diccionario de anotaciones PCA y cómo usarlas",
       "relations": [
         "tools.pca_annotator"
+      ]
+    },
+    {
+      "id": "feature.catalog.detail.body",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/components/ItemDetailBody.kt",
+      "kind": "component",
+      "limit": 90,
+      "lines": 87,
+      "total_lines": 97,
+      "over_limit": false,
+      "contract": "composable: ItemDetailBody(item, modifier",
+      "desc": "Cuerpo visual del detalle (imagen, título, precio, descripción",
+      "relations": [
+        "feature.catalog.detail.screen",
+        "feature.catalog.detail.state",
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.catalog.detail.previews",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/ItemDetailPreviews.kt",
+      "kind": "preview",
+      "limit": 80,
+      "lines": 57,
+      "total_lines": 66,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Previews de Android Studio para los estados del detalle de ítem",
+      "relations": [
+        "feature.catalog.detail.screen",
+        "feature.catalog.detail.state",
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.catalog.detail.route",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/ItemDetailRoute.kt",
+      "kind": "component",
+      "limit": 60,
+      "lines": 25,
+      "total_lines": 34,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Route stateful del detalle de ítem: conecta el ViewModel con la Screen stateless",
+      "relations": [
+        "feature.catalog.detail.state",
+        "feature.catalog.detail.viewmodel",
+        "feature.catalog.detail.screen"
+      ]
+    },
+    {
+      "id": "feature.catalog.detail.screen",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/ItemDetailScreen.kt",
+      "kind": "component",
+      "limit": 120,
+      "lines": 108,
+      "total_lines": 120,
+      "over_limit": false,
+      "contract": "composable: ItemDetailScreen(uiState, onBack, onToggleFavorite, onAddToCart, onRetry, modifier",
+      "desc": "ItemDetailScreen stateless: TopAppBar con volver/favorito y render de estados del ítem",
+      "relations": [
+        "feature.catalog.detail.route",
+        "feature.catalog.detail.state",
+        "feature.catalog.detail.body",
+        "feature.catalog.screen",
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.catalog.detail.state",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/ItemDetailUiState.kt",
+      "kind": "model",
+      "limit": 40,
+      "lines": 19,
+      "total_lines": 27,
+      "over_limit": false,
+      "contract": null,
+      "desc": "UiState del detalle de ítem con estados explícitos Loading/Success/Error",
+      "relations": [
+        "feature.catalog.detail.viewmodel",
+        "feature.catalog.detail.route"
+      ]
+    },
+    {
+      "id": "feature.catalog.detail.viewmodel",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/viewmodel/ItemDetailViewModel.kt",
+      "kind": "component",
+      "limit": 80,
+      "lines": 66,
+      "total_lines": 75,
+      "over_limit": false,
+      "contract": null,
+      "desc": "ViewModel del detalle de ítem: StateFlow con ítem de muestra y favorito en memoria",
+      "relations": [
+        "feature.catalog.detail.state",
+        "feature.catalog.detail.route",
+        "feature.catalog.sampledata"
+      ]
+    },
+    {
+      "id": "feature.catalog.filterdialog",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/components/FilterFullScreenDialog.kt",
+      "kind": "component",
+      "limit": 140,
+      "lines": 140,
+      "total_lines": 149,
+      "over_limit": false,
+      "contract": "composable: FilterFullScreenDialog(isOpen, onDismiss, onApply, onClearAll, modifier, content",
+      "desc": "Dialogo de filtros full-screen con footer fijo",
+      "relations": [
+        "feature.catalog.screen",
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.catalog.itemcard",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/components/CatalogItemCard.kt",
+      "kind": "component",
+      "limit": 110,
+      "lines": 110,
+      "total_lines": 119,
+      "over_limit": false,
+      "contract": "composable: CatalogItemCard(id, type, title, imageUrl, metadata, priceLabel, isFavorite, onItemClick, onToggleFavorite, onAddToCart, modifier",
+      "desc": "Tarjeta de ítem catálogo",
+      "relations": [
+        "feature.catalog.screen",
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.catalog.model",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/model/CatalogModels.kt",
+      "kind": "model",
+      "limit": 60,
+      "lines": 32,
+      "total_lines": 41,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Modelos de dominio puros del Catálogo (cursos, materiales, publicaciones",
+      "relations": [
+        "feature.catalog.state",
+        "feature.catalog.sampledata",
+        "feature.catalog.route"
+      ]
+    },
+    {
+      "id": "feature.catalog.previews",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogPreviews.kt",
+      "kind": "preview",
+      "limit": 110,
+      "lines": 95,
+      "total_lines": 105,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Previews de Android Studio para las pantallas del Catálogo",
+      "relations": [
+        "feature.catalog.screen",
+        "feature.catalog.state",
+        "feature.catalog.itemcard",
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.catalog.route",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogRoute.kt",
+      "kind": "component",
+      "limit": 90,
+      "lines": 68,
+      "total_lines": 78,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Route stateful del Catálogo: conecta ViewModel con Screen y mapea dominio a tarjetas",
+      "relations": [
+        "feature.catalog.state",
+        "feature.catalog.viewmodel",
+        "feature.catalog.screen",
+        "feature.catalog.model"
+      ]
+    },
+    {
+      "id": "feature.catalog.sampledata",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/data/CatalogSampleData.kt",
+      "kind": "util",
+      "limit": 140,
+      "lines": 100,
+      "total_lines": 109,
+      "over_limit": false,
+      "contract": null,
+      "desc": "Datos sintéticos para pestañas Cursos/Materiales/Publicaciones",
+      "relations": [
+        "feature.catalog.state",
+        "feature.catalog.viewmodel",
+        "feature.catalog.model"
+      ]
+    },
+    {
+      "id": "feature.catalog.screen",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogScreen.kt",
+      "kind": "component",
+      "limit": 150,
+      "lines": 130,
+      "total_lines": 141,
+      "over_limit": false,
+      "contract": "composable: CatalogScreen(uiState, cards, query, selectedTab, onTabSelected, onQueryChanged, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry",
+      "desc": "CatalogScreen stateless con tabs, buscador y tarjetas de ítem",
+      "relations": [
+        "feature.catalog.route",
+        "feature.catalog.state",
+        "core.theme",
+        "feature.catalog.itemcard"
+      ]
+    },
+    {
+      "id": "feature.catalog.state",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogUiState.kt",
+      "kind": "model",
+      "limit": 40,
+      "lines": 20,
+      "total_lines": 29,
+      "over_limit": false,
+      "contract": null,
+      "desc": "UiState del feature Catálogo con 4 estados explícitos",
+      "relations": [
+        "feature.catalog.model",
+        "feature.catalog.route",
+        "feature.catalog.viewmodel"
+      ]
+    },
+    {
+      "id": "feature.catalog.statecontent",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/components/CatalogStateContent.kt",
+      "kind": "component",
+      "limit": 120,
+      "lines": 102,
+      "total_lines": 113,
+      "over_limit": false,
+      "contract": "composable: CatalogStateContent(uiState, cards, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier",
+      "desc": "Render de estados del catálogo (carga, vacío, error, lista de tarjetas",
+      "relations": [
+        "feature.catalog.screen",
+        "feature.catalog.state",
+        "feature.catalog.itemcard",
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.catalog.viewmodel",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/viewmodel/CatalogViewModel.kt",
+      "kind": "component",
+      "limit": 100,
+      "lines": 37,
+      "total_lines": 46,
+      "over_limit": false,
+      "contract": null,
+      "desc": "ViewModel del Catálogo expone StateFlow y carga samples en init",
+      "relations": [
+        "feature.catalog.state",
+        "feature.catalog.sampledata",
+        "feature.catalog.route"
       ]
     },
     {
@@ -461,15 +720,30 @@
       "id": "feature.map.route",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/MapRoute.kt",
       "kind": "component",
-      "limit": 90,
-      "lines": 35,
-      "total_lines": 44,
+      "limit": 60,
+      "lines": 30,
+      "total_lines": 39,
       "over_limit": false,
       "contract": "composable: MapRoute(modifier",
-      "desc": "Stateful wrapper para Map: carga JSON, gestiona selección, abre URL/compartir",
+      "desc": "Route stateful de Map: conecta el ViewModel (carga en init",
       "relations": [
         "feature.map.viewmodel",
         "feature.map.screen"
+      ]
+    },
+    {
+      "id": "feature.map.sampledata",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/data/MapSampleData.kt",
+      "kind": "util",
+      "limit": 100,
+      "lines": 91,
+      "total_lines": 100,
+      "over_limit": false,
+      "contract": "data: museums",
+      "desc": "Muestra sintética de museos iberoamericanos con coordenadas válidas, alineada con virtual_museums.json",
+      "relations": [
+        "feature.map.model",
+        "feature.map.viewmodel"
       ]
     },
     {
@@ -507,14 +781,15 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/viewmodel/MapViewModel.kt",
       "kind": "viewmodel",
       "limit": 140,
-      "lines": 105,
-      "total_lines": 117,
+      "lines": 117,
+      "total_lines": 130,
       "over_limit": false,
-      "contract": "viewmodel: loadMuseums, selectMuseum, setFilterCountry, openVirtualVisit, shareMuseum, factory(context",
-      "desc": "ViewModel que consume assets, filtra por país y gestiona selección (BaseViewModel",
+      "contract": "viewmodel: init(carga con delay",
+      "desc": "ViewModel que carga en init desde assets con muestra sintética de respaldo, filtra por país y gestiona selección (BaseViewModel",
       "relations": [
         "feature.map.model",
         "feature.map.data.source",
+        "feature.map.sampledata",
         "feature.map.state",
         "core.presentation.baseviewmodel",
         "core.error"
@@ -525,17 +800,19 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "kind": "component",
       "limit": 160,
-      "lines": 149,
-      "total_lines": 162,
+      "lines": 153,
+      "total_lines": 168,
       "over_limit": false,
       "contract": "composable: MuseoShell(modifier",
-      "desc": "Shell de navegación: encabezado de marca, título o flecha atrás según el destino, barra inferior y NavHost con Home, Ajustes y placeholders",
+      "desc": "Shell de navegación: encabezado de marca, título o flecha atrás según el destino, barra inferior y NavHost con Home, Catálogo, Mapa, Ajustes y placeholders",
       "relations": [
         "feature.shell.destination",
         "feature.shell.placeholder",
         "feature.shell.brandbar",
         "home.route",
         "settings.route",
+        "feature.catalog.route",
+        "feature.map.route",
         "core.theme"
       ]
     },
@@ -1330,6 +1607,261 @@
       "type": "relates"
     },
     {
+      "from": "feature.catalog.sampledata",
+      "to": "feature.catalog.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.sampledata",
+      "to": "feature.catalog.viewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.sampledata",
+      "to": "feature.catalog.model",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.model",
+      "to": "feature.catalog.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.model",
+      "to": "feature.catalog.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.model",
+      "to": "feature.catalog.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.previews",
+      "to": "feature.catalog.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.previews",
+      "to": "feature.catalog.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.previews",
+      "to": "feature.catalog.itemcard",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.previews",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.route",
+      "to": "feature.catalog.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.route",
+      "to": "feature.catalog.viewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.route",
+      "to": "feature.catalog.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.route",
+      "to": "feature.catalog.model",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.screen",
+      "to": "feature.catalog.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.screen",
+      "to": "feature.catalog.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.screen",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.screen",
+      "to": "feature.catalog.itemcard",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.state",
+      "to": "feature.catalog.model",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.state",
+      "to": "feature.catalog.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.state",
+      "to": "feature.catalog.viewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.itemcard",
+      "to": "feature.catalog.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.itemcard",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.statecontent",
+      "to": "feature.catalog.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.statecontent",
+      "to": "feature.catalog.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.statecontent",
+      "to": "feature.catalog.itemcard",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.statecontent",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.filterdialog",
+      "to": "feature.catalog.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.filterdialog",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.previews",
+      "to": "feature.catalog.detail.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.previews",
+      "to": "feature.catalog.detail.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.previews",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.route",
+      "to": "feature.catalog.detail.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.route",
+      "to": "feature.catalog.detail.viewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.route",
+      "to": "feature.catalog.detail.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.screen",
+      "to": "feature.catalog.detail.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.screen",
+      "to": "feature.catalog.detail.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.screen",
+      "to": "feature.catalog.detail.body",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.screen",
+      "to": "feature.catalog.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.screen",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.state",
+      "to": "feature.catalog.detail.viewmodel",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.state",
+      "to": "feature.catalog.detail.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.body",
+      "to": "feature.catalog.detail.screen",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.body",
+      "to": "feature.catalog.detail.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.body",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.viewmodel",
+      "to": "feature.catalog.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.viewmodel",
+      "to": "feature.catalog.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.viewmodel",
+      "to": "feature.catalog.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.viewmodel",
+      "to": "feature.catalog.detail.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.viewmodel",
+      "to": "feature.catalog.detail.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.catalog.detail.viewmodel",
+      "to": "feature.catalog.sampledata",
+      "type": "relates"
+    },
+    {
       "from": "home.sampledata",
       "to": "home.models",
       "type": "relates"
@@ -1505,6 +2037,16 @@
       "type": "relates"
     },
     {
+      "from": "feature.map.sampledata",
+      "to": "feature.map.model",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.sampledata",
+      "to": "feature.map.viewmodel",
+      "type": "relates"
+    },
+    {
       "from": "feature.map.data.dto",
       "to": "feature.map.data.source",
       "type": "relates"
@@ -1577,6 +2119,11 @@
     {
       "from": "feature.map.viewmodel",
       "to": "feature.map.data.source",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.viewmodel",
+      "to": "feature.map.sampledata",
       "type": "relates"
     },
     {
@@ -1797,6 +2344,16 @@
     {
       "from": "feature.shell",
       "to": "settings.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell",
+      "to": "feature.catalog.route",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell",
+      "to": "feature.map.route",
       "type": "relates"
     },
     {

@@ -2,13 +2,14 @@
 // @id(feature.map.viewmodel)
 // @kind(viewmodel)
 // @limit(lines: 140)
-// @contract(viewmodel: loadMuseums, selectMuseum, setFilterCountry, openVirtualVisit, shareMuseum, factory(context))
+// @contract(viewmodel: init(carga con delay), loadMuseums, selectMuseum, setFilterCountry, openVirtualVisit, shareMuseum, factory(context))
 // @relates(feature.map.model)
 // @relates(feature.map.data.source)
+// @relates(feature.map.sampledata)
 // @relates(feature.map.state)
 // @relates(core.presentation.baseviewmodel)
 // @relates(core.error)
-// @desc(ViewModel que consume assets, filtra por país y gestiona selección (BaseViewModel))
+// @desc(ViewModel que carga en init desde assets con muestra sintética de respaldo, filtra por país y gestiona selección (BaseViewModel))
 // @pca:end
 package cl.duoc.iberomuseos.features.map.viewmodel
 
@@ -22,9 +23,11 @@ import cl.duoc.iberomuseos.core.error.AppError
 import cl.duoc.iberomuseos.core.presentation.BaseViewModel
 import cl.duoc.iberomuseos.data.assets.AndroidJsonAssetReader
 import cl.duoc.iberomuseos.features.map.data.AssetVirtualMuseumSource
+import cl.duoc.iberomuseos.features.map.data.MapSampleData
 import cl.duoc.iberomuseos.features.map.model.VirtualMuseum
 import cl.duoc.iberomuseos.features.map.ui.MapUiState
 import com.google.gson.Gson
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,12 +45,18 @@ class MapViewModel(
     private val _uiState = MutableStateFlow<MapUiState>(MapUiState.Loading)
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
+    init {
+        loadMuseums()
+    }
+
     fun loadMuseums() {
         viewModelScope.launch(exceptionHandler) {
             _uiState.update { MapUiState.Loading }
+            delay(LOAD_DELAY_MS)
             source.getVirtualMuseums().onSuccess { museums ->
+                val effective = museums.ifEmpty { MapSampleData.museums }
                 _uiState.update {
-                    if (museums.isEmpty()) MapUiState.Empty else MapUiState.Success(museums = museums)
+                    if (effective.isEmpty()) MapUiState.Empty else MapUiState.Success(museums = effective)
                 }
             }.onFailure { error ->
                 handleErrorState(cl.duoc.iberomuseos.core.error.ErrorMapper.map(error))
@@ -113,5 +122,9 @@ class MapViewModel(
             val source = AssetVirtualMuseumSource(reader, Gson())
             return MapViewModel(source, context.applicationContext) as T
         }
+    }
+
+    private companion object {
+        const val LOAD_DELAY_MS = 200L
     }
 }

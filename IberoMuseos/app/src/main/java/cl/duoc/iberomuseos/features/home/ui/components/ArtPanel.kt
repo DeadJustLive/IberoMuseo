@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.artpanel)
 // @kind(component)
-// @limit(lines: 200)
+// @limit(lines: 165)
 // @contract(composable: ArtPanel(panel, onClick, panelHeight, modifier, compact))
 // @relates(home.models)
 // @relates(core.theme)
