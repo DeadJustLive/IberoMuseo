@@ -8,6 +8,27 @@
     <string name="nav_shipping">Envíos</string>
     <string name="nav_orders">Solicitudes</string>
 
-    <!-- Navegación: ruta secundaria de Ajustes (engranaje del TopAppBar) -->
+    <!-- Navegación: rutas secundarias (engranaje del TopAppBar y carrito del encabezado de marca) -->
     <string name="nav_settings">Ajustes</string>
+    <string name="nav_cart">Carrito</string>
+
+    <!-- Encabezado de marca del Inicio (BrandTopBar) -->
+    <string name="home_brand_name">Museo de los Museos</string>
+    <string name="home_logo_content_description">Logotipo de Museo de los Museos</string>
+    <string name="home_cart_content_description">Carrito de compras</string>
+    <string name="home_settings_content_description">Configuración y perfil</string>
+    <plurals name="home_cart_items">
+        <item quantity="one">Carrito, %1$d ítem</item>
+        <item quantity="other">Carrito, %1$d ítems</item>
+    </plurals>
+
+    <!-- Inicio: estados y acciones -->
+    <string name="home_empty_message">No hay contenido disponible por ahora.</string>
+    <string name="home_retry">Reintentar</string>
+
+    <!-- Inicio: widget de trazabilidad y card de destacado -->
+    <string name="home_active_order_action">Ver el seguimiento de la solicitud</string>
+    <string name="home_featured_eyebrow">Próximo inicio</string>
+    <string name="home_featured_cta">Ver programa</string>
+    <string name="home_featured_action">Ver el programa del curso destacado</string>
 </resources>

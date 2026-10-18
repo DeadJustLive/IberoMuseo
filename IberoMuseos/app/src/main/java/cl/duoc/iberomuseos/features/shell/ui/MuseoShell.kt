@@ -5,8 +5,10 @@
 // @contract(composable: MuseoShell(modifier))
 // @relates(feature.shell.destination)
 // @relates(feature.shell.placeholder)
+// @relates(feature.shell.brandbar)
+// @relates(home.route)
 // @relates(core.theme)
-// @desc(Shell de navegación: TopAppBar con engranaje, barra inferior de cinco destinos y NavHost de placeholders)
+// @desc(Shell de navegación: encabezado de marca o título según el destino, barra inferior de cinco pestañas y NavHost con el Home real y placeholders)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
@@ -32,12 +34,18 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cl.duoc.iberomuseos.R
+import cl.duoc.iberomuseos.features.home.ui.HomeRoute
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
+/** Conteo del carrito para el badge del encabezado. Se mantiene en 0 (badge oculto) hasta que
+ *  T14/T15 conecten el carrito real de Room; no debe mostrar un valor ficticio. */
+private const val SAMPLE_CART_ITEM_COUNT = 0
+
 /**
- * Shell central de IberoMuseos: titula el destino actual, expone la barra de navegación inferior
- * con las cinco pestañas y ofrece la ruta secundaria de Ajustes mediante un engranaje.
- * Cada ruta monta por ahora un [PlaceholderScreen]; las pantallas reales llegan en sus tickets.
+ * Shell central de IberoMuseos: en Inicio muestra el encabezado de marca y en los demás destinos
+ * el `TopAppBar` de título. Expone la barra inferior con las cinco pestañas y las rutas
+ * secundarias de Ajustes y Carrito. El Home ya monta su pantalla real ([HomeRoute]); el resto
+ * sigue en [PlaceholderScreen] hasta sus tickets.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,17 +58,25 @@ fun MuseoShell(modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(currentDestination.labelRes)) },
-                actions = {
-                    IconButton(onClick = { navController.navigate(Destination.SETTINGS.route) }) {
-                        Icon(
-                            imageVector = Icons.Filled.Settings,
-                            contentDescription = stringResource(R.string.nav_settings),
-                        )
-                    }
-                },
-            )
+            if (currentDestination == Destination.HOME) {
+                BrandTopBar(
+                    cartCount = SAMPLE_CART_ITEM_COUNT,
+                    onCartClick = { navController.navigate(Destination.CART.route) },
+                    onSettingsClick = { navController.navigate(Destination.SETTINGS.route) },
+                )
+            } else {
+                TopAppBar(
+                    title = { Text(text = stringResource(currentDestination.labelRes)) },
+                    actions = {
+                        IconButton(onClick = { navController.navigate(Destination.SETTINGS.route) }) {
+                            Icon(
+                                imageVector = Icons.Filled.Settings,
+                                contentDescription = stringResource(R.string.nav_settings),
+                            )
+                        }
+                    },
+                )
+            }
         },
         bottomBar = {
             NavigationBar {
@@ -86,11 +102,16 @@ fun MuseoShell(modifier: Modifier = Modifier) {
             startDestination = Destination.startDestination.route,
             modifier = Modifier.padding(innerPadding),
         ) {
-            Destination.entries.forEach { destination ->
-                composable(destination.route) {
-                    PlaceholderScreen(title = stringResource(destination.labelRes))
-                }
+            composable(Destination.HOME.route) {
+                HomeRoute(onNavigateTo = { destination -> navController.navigateToTab(destination) })
             }
+            Destination.entries
+                .filterNot { it == Destination.HOME }
+                .forEach { destination ->
+                    composable(destination.route) {
+                        PlaceholderScreen(title = stringResource(destination.labelRes))
+                    }
+                }
         }
     }
 }

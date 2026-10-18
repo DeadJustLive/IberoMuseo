@@ -136,8 +136,8 @@
       "id": "feature.shell.destination",
       "kind": "component",
       "limit": 80,
-      "contract": "routes: home, catalog, map, shipping, orders, settings",
-      "desc": "Modelo de destinos de navegación: las cinco pestañas principales y la ruta secundaria de Ajustes"
+      "contract": "routes: home, catalog, map, shipping, orders, settings, cart",
+      "desc": "Modelo de destinos de navegación: las cinco pestañas principales y las rutas secundarias de Ajustes y Carrito"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
@@ -145,8 +145,98 @@
       "kind": "component",
       "limit": 140,
       "contract": "composable: MuseoShell(modifier)",
-      "desc": "Shell de navegación: TopAppBar con engranaje, barra inferior de cinco destinos y NavHost de placeholders",
-      "relates": ["feature.shell.destination", "feature.shell.placeholder", "core.theme"]
+      "desc": "Shell de navegación: encabezado de marca o título según el destino, barra inferior de cinco pestañas y NavHost con el Home real y placeholders",
+      "relates": ["feature.shell.destination", "feature.shell.placeholder", "feature.shell.brandbar", "home.route", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/BrandTopBar.kt",
+      "id": "feature.shell.brandbar",
+      "kind": "component",
+      "limit": 120,
+      "contract": "composable: BrandTopBar(cartCount, onCartClick, onSettingsClick, modifier)",
+      "desc": "Encabezado de marca del Inicio con logo, nombre, carrito con badge y acceso a Ajustes",
+      "relates": ["core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/model/HomeModels.kt",
+      "id": "home.models",
+      "kind": "model",
+      "limit": 70,
+      "contract": "models: HomePanel, ActiveOrderSummary, FeaturedCourse",
+      "desc": "Modelos de presentación del Home: panel visual, resumen de solicitud activa y curso destacado",
+      "relates": ["feature.shell.destination"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeUiState.kt",
+      "id": "home.uistate",
+      "kind": "model",
+      "limit": 60,
+      "contract": "states: Loading, Success(panels, activeOrder, featuredCourse), Empty, Error(message)",
+      "desc": "Estado inmutable del Home con los cuatro estados de UI y el slot de solicitud activa o destacado",
+      "relates": ["home.models"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/data/HomeSampleData.kt",
+      "id": "home.sampledata",
+      "kind": "util",
+      "limit": 100,
+      "contract": "data: panels, activeOrder, featuredCourse",
+      "desc": "Datos sintéticos locales del Home (paneles, solicitud activa y curso destacado) listos para reemplazar por el repositorio",
+      "relates": ["home.models", "feature.shell.destination"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/viewmodel/HomeViewModel.kt",
+      "id": "home.viewmodel",
+      "kind": "view",
+      "limit": 70,
+      "contract": "viewmodel: uiState: StateFlow<HomeUiState>, loadHome()",
+      "desc": "ViewModel del Home que expone el estado como StateFlow sembrado con datos sintéticos",
+      "relates": ["home.uistate", "home.sampledata"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeRoute.kt",
+      "id": "home.route",
+      "kind": "component",
+      "limit": 60,
+      "contract": "composable: HomeRoute(onNavigateTo, modifier, viewModel)",
+      "desc": "Composable stateful del Home: conecta el ViewModel, observa su estado y delega en HomeScreen",
+      "relates": ["home.viewmodel", "home.screen", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeScreen.kt",
+      "id": "home.screen",
+      "kind": "component",
+      "limit": 190,
+      "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier)",
+      "desc": "Pantalla de inicio stateless: cuatro paneles de acceso, slot de solicitud o destacado y estados Loading/Empty/Error",
+      "relates": ["home.uistate", "home.models", "home.artpanel", "home.activeordercard", "home.featuredcoursecard", "feature.shell.destination", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/ArtPanel.kt",
+      "id": "home.artpanel",
+      "kind": "component",
+      "limit": 165,
+      "contract": "composable: ArtPanel(panel, onClick, panelHeight, modifier, compact)",
+      "desc": "Panel reutilizable con imagen de obra, overlay degradado, kicker, título, subtítulo y fila CTA, accesible y clickable",
+      "relates": ["home.models", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/ActiveOrderCard.kt",
+      "id": "home.activeordercard",
+      "kind": "component",
+      "limit": 130,
+      "contract": "composable: ActiveOrderCard(order, onClick, modifier)",
+      "desc": "Tarjeta de trazabilidad de la solicitud activa con estado y barra de progreso",
+      "relates": ["home.models", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/FeaturedCourseCard.kt",
+      "id": "home.featuredcoursecard",
+      "kind": "component",
+      "limit": 120,
+      "contract": "composable: FeaturedCourseCard(course, onClick, modifier)",
+      "desc": "Card destacada de curso con imagen, textos y llamada a la acción al catálogo",
+      "relates": ["home.models", "core.theme"]
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/PlaceholderScreen.kt",
@@ -156,6 +246,24 @@
       "contract": "composable: PlaceholderScreen(title, modifier)",
       "desc": "Pantalla provisional que centra el nombre del destino mientras las features reales no existen",
       "relates": ["core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomePreviews.kt",
+      "id": "home.previews",
+      "kind": "preview",
+      "limit": 100,
+      "contract": "previews: HomeScreen(Success con/sin solicitud, Loading, Empty, Error)",
+      "desc": "Previews de Android Studio para inspeccionar los estados y variantes del Home sin ejecutar la app",
+      "relates": ["home.screen", "home.uistate", "home.sampledata", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShellPreviews.kt",
+      "id": "feature.shell.previews",
+      "kind": "preview",
+      "limit": 40,
+      "contract": "previews: MuseoShell",
+      "desc": "Preview de Android Studio del Shell completo: encabezado de marca, barra inferior y Home",
+      "relates": ["feature.shell", "core.theme"]
     }
   ],
   "options": {

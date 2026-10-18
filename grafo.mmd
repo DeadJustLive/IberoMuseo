@@ -14,13 +14,37 @@ graph LR
     docs_reglas_ui["docs.reglas_ui (doc)"]
     docs_sistema_anotaciones["docs.sistema_anotaciones (doc)"]
     feature_shell["feature.shell (component)"]
+    feature_shell_brandbar["feature.shell.brandbar (component)"]
     feature_shell_destination["feature.shell.destination (component)"]
     feature_shell_placeholder["feature.shell.placeholder (component)"]
+    feature_shell_previews["feature.shell.previews (preview)"]
+    home_activeordercard["home.activeordercard (component)"]
+    home_artpanel["home.artpanel (component)"]
+    home_featuredcoursecard["home.featuredcoursecard (component)"]
+    home_models["home.models (model)"]
+    home_previews["home.previews (preview)"]
+    home_route["home.route (component)"]
+    home_sampledata["home.sampledata (util)"]
+    home_screen["home.screen (component)"]
+    home_uistate["home.uistate (model)"]
+    home_viewmodel["home.viewmodel (view)"]
     tools_pca_annotator["tools.pca_annotator (service)"]
     tools_readme["tools.readme (doc)"]
     app_main --> feature_shell
     core_theme --> core_theme_spacing
+    home_sampledata --> feature_shell_destination
+    home_models --> feature_shell_destination
+    home_previews --> core_theme
+    home_route --> core_theme
+    home_screen --> core_theme
+    home_uistate --> home_models
+    home_activeordercard --> core_theme
+    home_artpanel --> core_theme
+    home_featuredcoursecard --> core_theme
+    home_viewmodel --> home_sampledata
+    feature_shell_brandbar --> core_theme
     feature_shell --> core_theme
+    feature_shell_previews --> core_theme
     feature_shell_placeholder --> core_theme
     docs_backlog_requisitos --> docs_estado_proyecto
     docs_backlog_requisitos --> docs_convenciones

@@ -61,6 +61,8 @@ osmdroid-android = { group = "org.osmdroid", name = "osmdroid-android", version.
 
 # Imágenes
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+# Fetcher de red para Coil 3 (OkHttp): imprescindible para cargar URLs remotas
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 
 # Corrutinas
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }

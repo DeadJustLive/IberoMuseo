@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-17T20:51:47",
+  "generated_at": "2026-10-17T22:44:43",
   "nodes": [
     {
       "id": "app.entry",
@@ -116,7 +116,7 @@
       "path": "docs/estado_proyecto.md",
       "kind": "doc",
       "limit": null,
-      "lines": 123,
+      "lines": 124,
       "over_limit": false,
       "contract": null,
       "desc": "Tablero de control y memoria del proyecto Anti-Amnesia",
@@ -129,7 +129,7 @@
       "path": "docs/plan_sprints.md",
       "kind": "doc",
       "limit": null,
-      "lines": 371,
+      "lines": 372,
       "over_limit": false,
       "contract": null,
       "desc": "Plan maestro de sprints y tablero de tickets atómicos para el desarrollo del MVP",
@@ -185,10 +185,23 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "kind": "component",
       "limit": 140,
-      "lines": 108,
+      "lines": 129,
       "over_limit": false,
       "contract": "composable: MuseoShell(modifier",
-      "desc": "Shell de navegación: TopAppBar con engranaje, barra inferior de cinco destinos y NavHost de placeholders",
+      "desc": "Shell de navegación: encabezado de marca o título según el destino, barra inferior de cinco pestañas y NavHost con el Home real y placeholders",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "feature.shell.brandbar",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/BrandTopBar.kt",
+      "kind": "component",
+      "limit": 120,
+      "lines": 106,
+      "over_limit": false,
+      "contract": "composable: BrandTopBar(cartCount, onCartClick, onSettingsClick, modifier",
+      "desc": "Encabezado de marca del Inicio con logo, nombre, carrito con badge y acceso a Ajustes",
       "relations": [
         "core.theme"
       ]
@@ -198,10 +211,10 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/navigation/Destination.kt",
       "kind": "component",
       "limit": 80,
-      "lines": 52,
+      "lines": 54,
       "over_limit": false,
-      "contract": "routes: home, catalog, map, shipping, orders, settings",
-      "desc": "Modelo de destinos de navegación: las cinco pestañas principales y la ruta secundaria de Ajustes",
+      "contract": "routes: home, catalog, map, shipping, orders, settings, cart",
+      "desc": "Modelo de destinos de navegación: las cinco pestañas principales y las rutas secundarias de Ajustes y Carrito",
       "relations": []
     },
     {
@@ -215,6 +228,149 @@
       "desc": "Pantalla provisional que centra el nombre del destino mientras las features reales no existen",
       "relations": [
         "core.theme"
+      ]
+    },
+    {
+      "id": "feature.shell.previews",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShellPreviews.kt",
+      "kind": "preview",
+      "limit": 40,
+      "lines": 22,
+      "over_limit": false,
+      "contract": "previews: MuseoShell",
+      "desc": "Preview de Android Studio del Shell completo: encabezado de marca, barra inferior y Home",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "home.activeordercard",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/ActiveOrderCard.kt",
+      "kind": "component",
+      "limit": 130,
+      "lines": 111,
+      "over_limit": false,
+      "contract": "composable: ActiveOrderCard(order, onClick, modifier",
+      "desc": "Tarjeta de trazabilidad de la solicitud activa con estado y barra de progreso",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "home.artpanel",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/ArtPanel.kt",
+      "kind": "component",
+      "limit": 165,
+      "lines": 155,
+      "over_limit": false,
+      "contract": "composable: ArtPanel(panel, onClick, panelHeight, modifier, compact",
+      "desc": "Panel reutilizable con imagen de obra, overlay degradado, kicker, título, subtítulo y fila CTA, accesible y clickable",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "home.featuredcoursecard",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/FeaturedCourseCard.kt",
+      "kind": "component",
+      "limit": 120,
+      "lines": 91,
+      "over_limit": false,
+      "contract": "composable: FeaturedCourseCard(course, onClick, modifier",
+      "desc": "Card destacada de curso con imagen, textos y llamada a la acción al catálogo",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "home.models",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/model/HomeModels.kt",
+      "kind": "model",
+      "limit": 70,
+      "lines": 46,
+      "over_limit": false,
+      "contract": "models: HomePanel, ActiveOrderSummary, FeaturedCourse",
+      "desc": "Modelos de presentación del Home: panel visual, resumen de solicitud activa y curso destacado",
+      "relations": [
+        "feature.shell.destination"
+      ]
+    },
+    {
+      "id": "home.previews",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomePreviews.kt",
+      "kind": "preview",
+      "limit": 100,
+      "lines": 69,
+      "over_limit": false,
+      "contract": "previews: HomeScreen(Success con/sin solicitud, Loading, Empty, Error",
+      "desc": "Previews de Android Studio para inspeccionar los estados y variantes del Home sin ejecutar la app",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "home.route",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeRoute.kt",
+      "kind": "component",
+      "limit": 60,
+      "lines": 40,
+      "over_limit": false,
+      "contract": "composable: HomeRoute(onNavigateTo, modifier, viewModel",
+      "desc": "Composable stateful del Home: conecta el ViewModel, observa su estado y delega en HomeScreen",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "home.sampledata",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/data/HomeSampleData.kt",
+      "kind": "util",
+      "limit": 100,
+      "lines": 80,
+      "over_limit": false,
+      "contract": "data: panels, activeOrder, featuredCourse",
+      "desc": "Datos sintéticos locales del Home (paneles, solicitud activa y curso destacado",
+      "relations": [
+        "feature.shell.destination"
+      ]
+    },
+    {
+      "id": "home.screen",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeScreen.kt",
+      "kind": "component",
+      "limit": 190,
+      "lines": 183,
+      "over_limit": false,
+      "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier",
+      "desc": "Pantalla de inicio stateless: cuatro paneles de acceso, slot de solicitud o destacado y estados Loading/Empty/Error",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "home.uistate",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeUiState.kt",
+      "kind": "model",
+      "limit": 60,
+      "lines": 35,
+      "over_limit": false,
+      "contract": "states: Loading, Success(panels, activeOrder, featuredCourse",
+      "desc": "Estado inmutable del Home con los cuatro estados de UI y el slot de solicitud activa o destacado",
+      "relations": [
+        "home.models"
+      ]
+    },
+    {
+      "id": "home.viewmodel",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/viewmodel/HomeViewModel.kt",
+      "kind": "view",
+      "limit": 70,
+      "lines": 45,
+      "over_limit": false,
+      "contract": "viewmodel: uiState: StateFlow<HomeUiState>, loadHome(",
+      "desc": "ViewModel del Home que expone el estado como StateFlow sembrado con datos sintéticos",
+      "relations": [
+        "home.sampledata"
       ]
     },
     {
@@ -256,7 +412,67 @@
       "type": "relates"
     },
     {
+      "from": "home.sampledata",
+      "to": "feature.shell.destination",
+      "type": "relates"
+    },
+    {
+      "from": "home.models",
+      "to": "feature.shell.destination",
+      "type": "relates"
+    },
+    {
+      "from": "home.previews",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "home.route",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "home.screen",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "home.uistate",
+      "to": "home.models",
+      "type": "relates"
+    },
+    {
+      "from": "home.activeordercard",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "home.artpanel",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "home.featuredcoursecard",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "home.viewmodel",
+      "to": "home.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell.brandbar",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
       "from": "feature.shell",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell.previews",
       "to": "core.theme",
       "type": "relates"
     },

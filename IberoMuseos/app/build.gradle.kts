@@ -80,6 +80,7 @@ dependencies {
 
     // Imágenes
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     // Corrutinas
     implementation(libs.kotlinx.coroutines.android)
