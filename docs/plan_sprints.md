@@ -324,6 +324,7 @@
 - **Alcance:**
   - Ejecutar todas las pruebas unitarias y verificar 100% de éxito.
   - Limpieza de código muerto, logs y cumplimiento de `@limit`.
+  - Pulido de íconos de la barra inferior (Catálogo/Mapa/Envíos/Solicitudes): reemplazar las aproximaciones de `material-icons-core` por vectores fieles al mockup.
   - Generación de APK firmado para pruebas de laboratorio.
   - Verificación de ausencia de datos reales (Leyes 21.719 y 19.628).
   - Preparación del archivo ZIP final y documentación de defensa académica.
