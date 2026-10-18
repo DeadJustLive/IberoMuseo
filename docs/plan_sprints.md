@@ -87,6 +87,7 @@
 - **Historias de Usuario:** `US-17` (acceso al panel de simulaciones).
 - **Convenciones:** [`CONV-UI-02`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/convenciones.md), `CMP-MOD-01`.
 - **Acceso (✅ definido):** ícono de engranaje en el `TopAppBar` del Shell (ruta secundaria, no ocupa tab).
+- **Comportamiento (✅ definido):** `SettingsUiState` es una `data class` única (excepción justificada a `CONV-UI-02`); el switch de notificaciones funciona en memoria (sin persistencia hasta T18/T14); "Mis Solicitudes" y "Mis Favoritos" navegan a sus pestañas; "Restablecer datos locales" pide confirmación; la sección de debug solo se renderiza con `BuildConfig.DEBUG = true` y su botón delega en T19.
 - **Definition of Done:** La UI renderiza todas las secciones; las acciones de debug/reset invocan sus callbacks.
 
 #### `T-UI-01` — Pantalla de Inicio (Hub Visual de Paneles)
@@ -323,7 +324,7 @@
 - **Rama:** `feature/T21-release-qa-audit`
 - **Alcance:**
   - Ejecutar todas las pruebas unitarias y verificar 100% de éxito.
-  - Limpieza de código muerto, logs y cumplimiento de `@limit`.
+  - Limpieza de código muerto, logs y cumplimiento y ajuste de `@limit` (holgura razonable, ≤ ~20 % sobre el tamaño real; ver KB-003).
   - Pulido de íconos de la barra inferior (Catálogo/Mapa/Envíos/Solicitudes): reemplazar las aproximaciones de `material-icons-core` por vectores fieles al mockup.
   - Generación de APK firmado para pruebas de laboratorio.
   - Verificación de ausencia de datos reales (Leyes 21.719 y 19.628).
