@@ -1,19 +1,21 @@
 // @pca:start
 // @id(feature.shell)
 // @kind(component)
-// @limit(lines: 140)
+// @limit(lines: 160)
 // @contract(composable: MuseoShell(modifier))
 // @relates(feature.shell.destination)
 // @relates(feature.shell.placeholder)
 // @relates(feature.shell.brandbar)
 // @relates(home.route)
+// @relates(settings.route)
 // @relates(core.theme)
-// @desc(Shell de navegación: encabezado de marca o título según el destino, barra inferior de cinco pestañas y NavHost con el Home real y placeholders)
+// @desc(Shell de navegación: encabezado de marca, título o flecha atrás según el destino, barra inferior y NavHost con Home, Ajustes y placeholders)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,6 +37,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.features.home.ui.HomeRoute
+import cl.duoc.iberomuseos.features.settings.ui.SettingsRoute
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
 /** Conteo del carrito para el badge del encabezado. Se mantiene en 0 (badge oculto) hasta que
@@ -42,10 +45,10 @@ import cl.duoc.iberomuseos.features.shell.navigation.Destination
 private const val SAMPLE_CART_ITEM_COUNT = 0
 
 /**
- * Shell central de IberoMuseos: en Inicio muestra el encabezado de marca y en los demás destinos
- * el `TopAppBar` de título. Expone la barra inferior con las cinco pestañas y las rutas
- * secundarias de Ajustes y Carrito. El Home ya monta su pantalla real ([HomeRoute]); el resto
- * sigue en [PlaceholderScreen] hasta sus tickets.
+ * Shell central de IberoMuseos: en Inicio muestra el encabezado de marca; en las pestañas, el
+ * `TopAppBar` con su título y el acceso a Ajustes; y en las rutas secundarias, el título con una
+ * flecha atrás. Expone la barra inferior con las cinco pestañas. El Home monta [HomeRoute] y
+ * Ajustes [SettingsRoute]; el resto sigue en [PlaceholderScreen] hasta sus tickets.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,15 +61,27 @@ fun MuseoShell(modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         topBar = {
-            if (currentDestination == Destination.HOME) {
-                BrandTopBar(
+            when {
+                currentDestination == Destination.HOME -> BrandTopBar(
                     cartCount = SAMPLE_CART_ITEM_COUNT,
                     onCartClick = { navController.navigate(Destination.CART.route) },
                     onSettingsClick = { navController.navigate(Destination.SETTINGS.route) },
                 )
-            } else {
-                TopAppBar(
-                    title = { Text(text = stringResource(currentDestination.labelRes)) },
+
+                !currentDestination.isTopLevel -> TopAppBar(
+                    title = { Text(text = stringResource(currentDestination.titleRes)) },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.nav_back),
+                            )
+                        }
+                    },
+                )
+
+                else -> TopAppBar(
+                    title = { Text(text = stringResource(currentDestination.titleRes)) },
                     actions = {
                         IconButton(onClick = { navController.navigate(Destination.SETTINGS.route) }) {
                             Icon(
@@ -105,8 +120,15 @@ fun MuseoShell(modifier: Modifier = Modifier) {
             composable(Destination.HOME.route) {
                 HomeRoute(onNavigateTo = { destination -> navController.navigateToTab(destination) })
             }
+            composable(Destination.SETTINGS.route) {
+                SettingsRoute(
+                    onNavigateTo = { destination -> navController.navigateToTab(destination) },
+                    // TODO(T19): conectar el panel compartido de simulaciones de US-17.
+                    onOpenDebugPanel = {},
+                )
+            }
             Destination.entries
-                .filterNot { it == Destination.HOME }
+                .filterNot { it == Destination.HOME || it == Destination.SETTINGS }
                 .forEach { destination ->
                     composable(destination.route) {
                         PlaceholderScreen(title = stringResource(destination.labelRes))

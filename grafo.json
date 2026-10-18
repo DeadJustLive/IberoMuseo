@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-17T22:54:38",
+  "generated_at": "2026-10-17T23:34:42",
   "nodes": [
     {
       "id": "app.entry",
@@ -129,7 +129,7 @@
       "path": "docs/estado_proyecto.md",
       "kind": "doc",
       "limit": null,
-      "lines": 125,
+      "lines": 126,
       "over_limit": false,
       "contract": null,
       "desc": "Tablero de control y memoria del proyecto Anti-Amnesia",
@@ -142,7 +142,7 @@
       "path": "docs/plan_sprints.md",
       "kind": "doc",
       "limit": null,
-      "lines": 372,
+      "lines": 373,
       "over_limit": false,
       "contract": null,
       "desc": "Plan maestro de sprints y tablero de tickets atómicos para el desarrollo del MVP",
@@ -197,11 +197,11 @@
       "id": "feature.shell",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "kind": "component",
-      "limit": 140,
-      "lines": 129,
+      "limit": 160,
+      "lines": 151,
       "over_limit": false,
       "contract": "composable: MuseoShell(modifier",
-      "desc": "Shell de navegación: encabezado de marca o título según el destino, barra inferior de cinco pestañas y NavHost con el Home real y placeholders",
+      "desc": "Shell de navegación: encabezado de marca, título o flecha atrás según el destino, barra inferior y NavHost con Home, Ajustes y placeholders",
       "relations": [
         "core.theme"
       ]
@@ -224,10 +224,10 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/navigation/Destination.kt",
       "kind": "component",
       "limit": 80,
-      "lines": 54,
+      "lines": 65,
       "over_limit": false,
-      "contract": "routes: home, catalog, map, shipping, orders, settings, cart",
-      "desc": "Modelo de destinos de navegación: las cinco pestañas principales y las rutas secundarias de Ajustes y Carrito",
+      "contract": "routes: home, catalog, map, shipping, orders, settings, cart; titleRes, isTopLevel",
+      "desc": "Modelo de destinos de navegación: las cinco pestañas principales, las rutas secundarias y el título del encabezado",
       "relations": []
     },
     {
@@ -384,6 +384,199 @@
       "desc": "ViewModel del Home que expone el estado como StateFlow sembrado con datos sintéticos",
       "relations": [
         "home.sampledata"
+      ]
+    },
+    {
+      "id": "settings.aboutgroup",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsAboutGroup.kt",
+      "kind": "component",
+      "limit": 105,
+      "lines": 49,
+      "over_limit": false,
+      "contract": "composable: SettingsAboutGroup(buildLabel, appVersion, modifier",
+      "desc": "Grupo Acerca de la Aplicación: privacidad normativa y versión del sistema con su build",
+      "relations": [
+        "settings.row"
+      ]
+    },
+    {
+      "id": "settings.accountgroup",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsAccountGroup.kt",
+      "kind": "component",
+      "limit": 115,
+      "lines": 57,
+      "over_limit": false,
+      "contract": "composable: SettingsAccountGroup(onNavigateTo, modifier",
+      "desc": "Grupo Gestión de Cuenta: datos personales informativos, mis solicitudes y favoritos con navegación",
+      "relations": [
+        "feature.shell.destination"
+      ]
+    },
+    {
+      "id": "settings.debugcard",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsDebugCard.kt",
+      "kind": "component",
+      "limit": 115,
+      "lines": 86,
+      "over_limit": false,
+      "contract": "composable: SettingsDebugCard(onOpenDebugPanel, modifier",
+      "desc": "Tarjeta del modo simulación y pruebas visible solo en builds DEBUG, con acceso al panel de US-17",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "settings.group",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsGroup.kt",
+      "kind": "component",
+      "limit": 80,
+      "lines": 63,
+      "over_limit": false,
+      "contract": "composable: SettingsGroup(title, modifier, content",
+      "desc": "Contenedor de grupo de ajustes con título y divisor sutil reutilizable entre filas",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "settings.models",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/model/SettingsModels.kt",
+      "kind": "model",
+      "limit": 40,
+      "lines": 24,
+      "over_limit": false,
+      "contract": "models: UserProfile",
+      "desc": "Modelo del perfil sintético que encabeza la pantalla de Configuración y Perfil",
+      "relations": []
+    },
+    {
+      "id": "settings.preferencesgroup",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsPreferencesGroup.kt",
+      "kind": "component",
+      "limit": 130,
+      "lines": 78,
+      "over_limit": false,
+      "contract": "composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier",
+      "desc": "Grupo de preferencias: switch de notificaciones, sincronización de Room y sistema de medidas",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "settings.previews",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsPreviews.kt",
+      "kind": "preview",
+      "limit": 70,
+      "lines": 62,
+      "over_limit": false,
+      "contract": "previews: SettingsScreen(build release, build debug, diálogo de reset",
+      "desc": "Previews de Android Studio de la pantalla de Ajustes en build release, build debug y con el diálogo de reset",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "settings.profilecard",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsProfileCard.kt",
+      "kind": "component",
+      "limit": 120,
+      "lines": 108,
+      "over_limit": false,
+      "contract": "composable: SettingsProfileCard(profile, onEditProfile, modifier",
+      "desc": "Tarjeta de perfil sintético con avatar de iniciales, nombre, rol, correo y acceso a edición",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "settings.resetdialog",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/ResetDataDialog.kt",
+      "kind": "component",
+      "limit": 80,
+      "lines": 52,
+      "over_limit": false,
+      "contract": "composable: ResetDataDialog(onConfirm, onDismiss, modifier",
+      "desc": "Diálogo de confirmación para restablecer los datos locales de prueba, con acción en color error",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "settings.route",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsRoute.kt",
+      "kind": "component",
+      "limit": 80,
+      "lines": 57,
+      "over_limit": false,
+      "contract": "composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, modifier, viewModel",
+      "desc": "Composable stateful de Ajustes: conecta el ViewModel, gobierna el diálogo de reset y delega en SettingsScreen",
+      "relations": [
+        "feature.shell.destination"
+      ]
+    },
+    {
+      "id": "settings.row",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsRow.kt",
+      "kind": "component",
+      "limit": 135,
+      "lines": 121,
+      "over_limit": false,
+      "contract": "composable: SettingsRow(icon, title, description, modifier, trailing, onClick",
+      "desc": "Fila reutilizable de ajustes con ícono, título, descripción, valor y click opcional",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "settings.sampledata",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/data/SettingsSampleData.kt",
+      "kind": "util",
+      "limit": 50,
+      "lines": 33,
+      "over_limit": false,
+      "contract": "data: profile, BUILD_LABEL, NOTIFICATIONS_ENABLED_DEFAULT",
+      "desc": "Datos sintéticos del perfil y etiquetas de laboratorio para la pantalla de Configuración y Perfil",
+      "relations": [
+        "settings.models"
+      ]
+    },
+    {
+      "id": "settings.screen",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsScreen.kt",
+      "kind": "component",
+      "limit": 180,
+      "lines": 148,
+      "over_limit": false,
+      "contract": "composable: SettingsScreen(uiState, actions, showResetDialog, modifier",
+      "desc": "Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias, debug, legal, reset y pie",
+      "relations": [
+        "core.theme"
+      ]
+    },
+    {
+      "id": "settings.uistate",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsUiState.kt",
+      "kind": "model",
+      "limit": 50,
+      "lines": 30,
+      "over_limit": false,
+      "contract": "state: SettingsUiState(profile, notificationsEnabled, isDebugBuild, appVersion, buildLabel",
+      "desc": "Estado inmutable de la pantalla de Configuración y Perfil",
+      "relations": [
+        "settings.models"
+      ]
+    },
+    {
+      "id": "settings.viewmodel",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/viewmodel/SettingsViewModel.kt",
+      "kind": "component",
+      "limit": 70,
+      "lines": 43,
+      "over_limit": false,
+      "contract": "state: StateFlow<SettingsUiState>",
+      "desc": "ViewModel de Configuración y Perfil: expone el estado y la preferencia de notificaciones en memoria",
+      "relations": [
+        "settings.sampledata"
       ]
     },
     {
@@ -551,6 +744,76 @@
     {
       "from": "home.viewmodel",
       "to": "home.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "settings.sampledata",
+      "to": "settings.models",
+      "type": "relates"
+    },
+    {
+      "from": "settings.previews",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "settings.route",
+      "to": "feature.shell.destination",
+      "type": "relates"
+    },
+    {
+      "from": "settings.screen",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "settings.uistate",
+      "to": "settings.models",
+      "type": "relates"
+    },
+    {
+      "from": "settings.resetdialog",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "settings.aboutgroup",
+      "to": "settings.row",
+      "type": "relates"
+    },
+    {
+      "from": "settings.accountgroup",
+      "to": "feature.shell.destination",
+      "type": "relates"
+    },
+    {
+      "from": "settings.debugcard",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "settings.group",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "settings.preferencesgroup",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "settings.profilecard",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "settings.row",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "settings.viewmodel",
+      "to": "settings.sampledata",
       "type": "relates"
     },
     {

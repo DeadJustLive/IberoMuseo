@@ -38,6 +38,8 @@ android {
 
     buildFeatures {
         compose = true
+        // US-17 exige leer BuildConfig.DEBUG y BuildConfig.VERSION_NAME en la pantalla de Ajustes.
+        buildConfig = true
     }
 }
 

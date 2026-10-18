@@ -29,6 +29,21 @@ graph LR
     home_screen["home.screen (component)"]
     home_uistate["home.uistate (model)"]
     home_viewmodel["home.viewmodel (view)"]
+    settings_aboutgroup["settings.aboutgroup (component)"]
+    settings_accountgroup["settings.accountgroup (component)"]
+    settings_debugcard["settings.debugcard (component)"]
+    settings_group["settings.group (component)"]
+    settings_models["settings.models (model)"]
+    settings_preferencesgroup["settings.preferencesgroup (component)"]
+    settings_previews["settings.previews (preview)"]
+    settings_profilecard["settings.profilecard (component)"]
+    settings_resetdialog["settings.resetdialog (component)"]
+    settings_route["settings.route (component)"]
+    settings_row["settings.row (component)"]
+    settings_sampledata["settings.sampledata (util)"]
+    settings_screen["settings.screen (component)"]
+    settings_uistate["settings.uistate (model)"]
+    settings_viewmodel["settings.viewmodel (component)"]
     splash_previews["splash.previews (preview)"]
     splash_route["splash.route (component)"]
     splash_sampledata["splash.sampledata (util)"]
@@ -50,6 +65,20 @@ graph LR
     home_artpanel --> core_theme
     home_featuredcoursecard --> core_theme
     home_viewmodel --> home_sampledata
+    settings_sampledata --> settings_models
+    settings_previews --> core_theme
+    settings_route --> feature_shell_destination
+    settings_screen --> core_theme
+    settings_uistate --> settings_models
+    settings_resetdialog --> core_theme
+    settings_aboutgroup --> settings_row
+    settings_accountgroup --> feature_shell_destination
+    settings_debugcard --> core_theme
+    settings_group --> core_theme
+    settings_preferencesgroup --> core_theme
+    settings_profilecard --> core_theme
+    settings_row --> core_theme
+    settings_viewmodel --> settings_sampledata
     feature_shell_brandbar --> core_theme
     feature_shell --> core_theme
     feature_shell_previews --> core_theme

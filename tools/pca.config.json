@@ -145,17 +145,17 @@
       "id": "feature.shell.destination",
       "kind": "component",
       "limit": 80,
-      "contract": "routes: home, catalog, map, shipping, orders, settings, cart",
-      "desc": "Modelo de destinos de navegación: las cinco pestañas principales y las rutas secundarias de Ajustes y Carrito"
+      "contract": "routes: home, catalog, map, shipping, orders, settings, cart; titleRes, isTopLevel",
+      "desc": "Modelo de destinos de navegación: las cinco pestañas principales, las rutas secundarias y el título del encabezado"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "id": "feature.shell",
       "kind": "component",
-      "limit": 140,
+      "limit": 160,
       "contract": "composable: MuseoShell(modifier)",
-      "desc": "Shell de navegación: encabezado de marca o título según el destino, barra inferior de cinco pestañas y NavHost con el Home real y placeholders",
-      "relates": ["feature.shell.destination", "feature.shell.placeholder", "feature.shell.brandbar", "home.route", "core.theme"]
+      "desc": "Shell de navegación: encabezado de marca, título o flecha atrás según el destino, barra inferior y NavHost con Home, Ajustes y placeholders",
+      "relates": ["feature.shell.destination", "feature.shell.placeholder", "feature.shell.brandbar", "home.route", "settings.route", "core.theme"]
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/BrandTopBar.kt",
@@ -325,6 +325,140 @@
       "contract": "previews: MuseoShell",
       "desc": "Preview de Android Studio del Shell completo: encabezado de marca, barra inferior y Home",
       "relates": ["feature.shell", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/model/SettingsModels.kt",
+      "id": "settings.models",
+      "kind": "model",
+      "limit": 40,
+      "contract": "models: UserProfile",
+      "desc": "Modelo del perfil sintético que encabeza la pantalla de Configuración y Perfil"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsUiState.kt",
+      "id": "settings.uistate",
+      "kind": "model",
+      "limit": 50,
+      "contract": "state: SettingsUiState(profile, notificationsEnabled, isDebugBuild, appVersion, buildLabel)",
+      "desc": "Estado inmutable de la pantalla de Configuración y Perfil",
+      "relates": ["settings.models"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/data/SettingsSampleData.kt",
+      "id": "settings.sampledata",
+      "kind": "util",
+      "limit": 50,
+      "contract": "data: profile, BUILD_LABEL, NOTIFICATIONS_ENABLED_DEFAULT",
+      "desc": "Datos sintéticos del perfil y etiquetas de laboratorio para la pantalla de Configuración y Perfil",
+      "relates": ["settings.models"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/viewmodel/SettingsViewModel.kt",
+      "id": "settings.viewmodel",
+      "kind": "component",
+      "limit": 70,
+      "contract": "state: StateFlow<SettingsUiState>",
+      "desc": "ViewModel de Configuración y Perfil: expone el estado y la preferencia de notificaciones en memoria",
+      "relates": ["settings.uistate", "settings.sampledata"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsRoute.kt",
+      "id": "settings.route",
+      "kind": "component",
+      "limit": 80,
+      "contract": "composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, modifier, viewModel)",
+      "desc": "Composable stateful de Ajustes: conecta el ViewModel, gobierna el diálogo de reset y delega en SettingsScreen",
+      "relates": ["settings.viewmodel", "settings.screen", "feature.shell.destination"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsScreen.kt",
+      "id": "settings.screen",
+      "kind": "component",
+      "limit": 180,
+      "contract": "composable: SettingsScreen(uiState, actions, showResetDialog, modifier)",
+      "desc": "Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias, debug, legal, reset y pie",
+      "relates": ["settings.uistate", "settings.profilecard", "settings.accountgroup", "settings.preferencesgroup", "settings.debugcard", "settings.aboutgroup", "settings.resetdialog", "settings.group", "feature.shell.destination", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsProfileCard.kt",
+      "id": "settings.profilecard",
+      "kind": "component",
+      "limit": 120,
+      "contract": "composable: SettingsProfileCard(profile, onEditProfile, modifier)",
+      "desc": "Tarjeta de perfil sintético con avatar de iniciales, nombre, rol, correo y acceso a edición",
+      "relates": ["settings.models", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsGroup.kt",
+      "id": "settings.group",
+      "kind": "component",
+      "limit": 80,
+      "contract": "composable: SettingsGroup(title, modifier, content); SettingsDivider(modifier)",
+      "desc": "Contenedor de grupo de ajustes con título y divisor sutil reutilizable entre filas",
+      "relates": ["core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsRow.kt",
+      "id": "settings.row",
+      "kind": "component",
+      "limit": 135,
+      "contract": "composable: SettingsRow(icon, title, description, modifier, trailing, onClick); SettingsRowValue(text, modifier, color)",
+      "desc": "Fila reutilizable de ajustes con ícono, título, descripción, valor y click opcional",
+      "relates": ["core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsAccountGroup.kt",
+      "id": "settings.accountgroup",
+      "kind": "component",
+      "limit": 115,
+      "contract": "composable: SettingsAccountGroup(onNavigateTo, modifier)",
+      "desc": "Grupo Gestión de Cuenta: datos personales informativos, mis solicitudes y favoritos con navegación",
+      "relates": ["settings.group", "settings.row", "feature.shell.destination"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsPreferencesGroup.kt",
+      "id": "settings.preferencesgroup",
+      "kind": "component",
+      "limit": 130,
+      "contract": "composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier)",
+      "desc": "Grupo de preferencias: switch de notificaciones, sincronización de Room y sistema de medidas",
+      "relates": ["settings.group", "settings.row", "core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsAboutGroup.kt",
+      "id": "settings.aboutgroup",
+      "kind": "component",
+      "limit": 105,
+      "contract": "composable: SettingsAboutGroup(buildLabel, appVersion, modifier)",
+      "desc": "Grupo Acerca de la Aplicación: privacidad normativa y versión del sistema con su build",
+      "relates": ["settings.group", "settings.row"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsDebugCard.kt",
+      "id": "settings.debugcard",
+      "kind": "component",
+      "limit": 115,
+      "contract": "composable: SettingsDebugCard(onOpenDebugPanel, modifier)",
+      "desc": "Tarjeta del modo simulación y pruebas visible solo en builds DEBUG, con acceso al panel de US-17",
+      "relates": ["core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/ResetDataDialog.kt",
+      "id": "settings.resetdialog",
+      "kind": "component",
+      "limit": 80,
+      "contract": "composable: ResetDataDialog(onConfirm, onDismiss, modifier)",
+      "desc": "Diálogo de confirmación para restablecer los datos locales de prueba, con acción en color error",
+      "relates": ["core.theme"]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsPreviews.kt",
+      "id": "settings.previews",
+      "kind": "preview",
+      "limit": 70,
+      "contract": "previews: SettingsScreen(build release, build debug, diálogo de reset)",
+      "desc": "Previews de Android Studio de la pantalla de Ajustes en build release, build debug y con el diálogo de reset",
+      "relates": ["settings.screen", "settings.uistate", "settings.sampledata", "core.theme"]
     }
   ],
   "options": {
