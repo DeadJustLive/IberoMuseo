@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.featuredcoursecard)
 // @kind(component)
-// @limit(lines: 120)
+// @limit(lines: 110)
 // @contract(composable: FeaturedCourseCard(course, onClick, modifier))
 // @relates(home.models)
 // @relates(core.theme)
@@ -28,7 +28,13 @@ import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.home.model.FeaturedCourse
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import coil3.size.Size
 
 private val FEATURED_IMAGE_HEIGHT = 120.dp
 
@@ -50,8 +56,18 @@ fun FeaturedCourseCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column {
+            val density = LocalDensity.current
+            val context = LocalContext.current
+            val heightPx = remember { with(density) { FEATURED_IMAGE_HEIGHT.roundToPx() } }
+            val imageRequest = remember(course.imageUrl, heightPx) {
+                ImageRequest.Builder(context)
+                    .data(course.imageUrl)
+                    .size(Int.MAX_VALUE, heightPx)
+                    .allowHardware(false)
+                    .build()
+            }
             AsyncImage(
-                model = course.imageUrl,
+                model = imageRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),

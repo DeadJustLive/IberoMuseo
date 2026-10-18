@@ -335,6 +335,47 @@
   - Preparación del archivo ZIP final y documentación de defensa académica.
 - **Definition of Done:** APK instalado y probado en dispositivo Android físico; documentación actualizada y proyecto listo para evaluación.
 
+#### `T-TOOL-01` — Resiliencia de la Herramienta de Anotaciones (`selftest`, deriva y `check` automático)
+- **Rol de IA:** Ingeniero de Herramientas (owner de `tools/`)
+- **Responsable:** Compartido (Anais & Matías)
+- **Rama:** `feature/T-TOOL-01-anotador-resiliencia`
+- **Tipo:** refactor + test + chore · **Prioridad:** media
+- **Contexto:** la auditoría `docs/auditoria_rendimiento.md` expuso que `pca_annotator.py` se
+  valida con el mismo parser que puede fallar: el bug KB-004 perdió 100 de 167 aristas del grafo
+  en silencio durante semanas. Fuente: §2 de `docs/auditoria_rendimiento.md` y opinión de la IA
+  sobre `tools/`.
+- **Convenciones aplicables:** `CONV-GEN-01`, `CONV-GEN-03`, `CONV-GEN-05`, `CONV-TIP-03`,
+  `CONV-TIP-04`, `CONV-ERR-01`, `CONV-DOC-01`, `CONV-DOC-05`.
+- **Alcance:**
+  - **SÍ:** (1) comando `selftest` con fixtures dorados que cubran el parser, la inyección, el
+    grafo y `impact` (regresión KB-004 incluida); (2) detección de deriva `annotate --check-drift`
+    (config ↔ archivo, sin escribir); (3) `check --strict` con código de salida + hook de git
+    versionado en `tools/hooks/`; (4) arreglos menores: `@limit` medido **sin** contar el bloque de
+    anotación, preservación de fin de línea CRLF, mensaje claro de `impact` sin dependientes;
+    (5) división del archivo por `@limit` (`pca_core.py` + `pca_annotator.py` + `pca_selftest.py`).
+  - **NO:** cambiar la semántica de `match_any`, añadir subcomando inverso de `impact`, tocar
+    código Kotlin de features, ni relajar `@limit` de terceros (`MapPreviews.kt` sigue siendo de T06).
+- **Criterios de aceptación:**
+  - [ ] `python tools/pca_annotator.py selftest` sale con código 0 y reporta los casos PASS.
+  - [ ] El selftest cubre la regresión KB-004 (varias líneas `@relates` se acumulan).
+  - [ ] `annotate --check-drift` detecta un bloque desactualizado sin modificar el archivo y sale con 1.
+  - [ ] `check --strict` sale con 1 ante FK huérfana / ID duplicado / archivo sin anotar; el sobre-límite sigue siendo solo advertencia.
+  - [ ] Hook `tools/hooks/pre-commit` versionado + instalación documentada en `tools/README.md`.
+  - [ ] Ningún archivo de `tools/` supera su `@limit` y `check` queda limpio de FK huérfanas.
+- **Archivos afectados (previstos):**
+  | Archivo | @kind | @limit |
+  | :--- | :--- | :--- |
+  | `tools/pca_core.py` | service | ~360 |
+  | `tools/pca_annotator.py` | service | ~300 |
+  | `tools/pca_selftest.py` | test | ~320 |
+  | `tools/hooks/pre-commit` | service | ~40 |
+  | `tools/README.md`, `docs/sistema_anotaciones.md` | doc | — |
+- **Casos límite:** sin `python3` en el hook (no debe bloquear el commit); archivo con bloque
+  corrupto (marcadores desbalanceados); archivo sin bloque (deriva "faltante"); CRLF vs LF.
+- **Definition of Done:** criterios cumplidos; `annotate && graph && check` limpios; README y
+  diccionario actualizados (`CONV-DOC-05`); `docs/estado_proyecto.md` actualizado; cicatriz KB-004
+  verificada por el selftest; commit propuesto (no ejecutado).
+
 ---
 
 ## 3. Matriz de Dependencias e Impacto

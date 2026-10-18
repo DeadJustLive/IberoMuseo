@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.artpanel)
 // @kind(component)
-// @limit(lines: 165)
+// @limit(lines: 200)
 // @contract(composable: ArtPanel(panel, onClick, panelHeight, modifier, compact))
 // @relates(home.models)
 // @relates(core.theme)
@@ -40,7 +40,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.home.model.HomePanel
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import coil3.size.Size
 
 /**
  * Panel reutilizable del Home: imagen de obra con overlay cinemático, kicker, título y subtítulo.
@@ -66,8 +72,23 @@ fun ArtPanel(
             .clickable(onClickLabel = panel.onClickLabel) { onClick() }
             .semantics { contentDescription = panel.onClickLabel },
     ) {
+        val density = LocalDensity.current
+        val context = LocalContext.current
+        val widthPx = remember(panelHeight) {
+            with(density) { (panelHeight * 1.5f).toPx().toInt().coerceAtLeast(1) }
+        }
+        val heightPx = remember(panelHeight) {
+            with(density) { panelHeight.roundToPx() }
+        }
+        val imageRequest = remember(panel.imageUrl, widthPx, heightPx) {
+            ImageRequest.Builder(context)
+                .data(panel.imageUrl)
+                .size(widthPx, heightPx)
+                .allowHardware(false)
+                .build()
+        }
         AsyncImage(
-            model = panel.imageUrl,
+            model = imageRequest,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             placeholder = ColorPainter(fallbackColor),

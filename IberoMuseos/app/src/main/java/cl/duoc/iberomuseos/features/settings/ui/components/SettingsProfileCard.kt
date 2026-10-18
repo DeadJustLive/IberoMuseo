@@ -1,7 +1,7 @@
 // @pca:start
 // @id(settings.profilecard)
 // @kind(component)
-// @limit(lines: 120)
+// @limit(lines: 110)
 // @contract(composable: SettingsProfileCard(profile, onEditProfile, modifier))
 // @relates(settings.models)
 // @relates(core.theme)

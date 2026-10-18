@@ -33,12 +33,39 @@
       "path": "tools/pca_annotator.py",
       "id": "tools.pca_annotator",
       "kind": "service",
-      "limit": 500,
-      "contract": "cli: annotate|graph|impact|check",
-      "desc": "CLI para inyectar anotaciones PCA y generar el grafo de impacto del proyecto",
+      "limit": 250,
+      "contract": "cli: annotate|graph|impact|check|selftest",
+      "desc": "CLI para inyectar anotaciones PCA, generar el grafo de impacto, detectar deriva y autoevaluarse",
       "relates": [
+        "tools.pca_core",
+        "tools.pca_selftest",
+        "tools.readme",
         "docs.sistema_anotaciones",
         "docs.convenciones"
+      ]
+    },
+    {
+      "path": "tools/pca_core.py",
+      "id": "tools.pca_core",
+      "kind": "service",
+      "limit": 430,
+      "contract": "core: load_config, annotate_file, build_graph, compute_impact, find_drift",
+      "desc": "Núcleo puro del anotador PCA: manifiesto, bloques, grafo e impacto sin CLI",
+      "relates": [
+        "tools.pca_annotator",
+        "tools.pca_selftest"
+      ]
+    },
+    {
+      "path": "tools/pca_selftest.py",
+      "id": "tools.pca_selftest",
+      "kind": "test",
+      "limit": 380,
+      "contract": "run_selftest(): (passed, failures)",
+      "desc": "Pruebas doradas del anotador PCA: parser, inyección, grafo, impacto, deriva y códigos de salida",
+      "relates": [
+        "tools.pca_core",
+        "tools.pca_annotator"
       ]
     },
     {

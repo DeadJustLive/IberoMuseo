@@ -76,6 +76,8 @@ El programa inserta y ordena las etiquetas automáticamente con `annotate`. Tamb
 - **Dónde va:** dentro del bloque.
 - **Consume:** el programa (`check` avisa si se supera) y la IA.
 - **Regla (CONV-TIP-04):** si el archivo supera su límite, refactoriza antes de seguir.
+- **Alcance del conteo:** se miden **solo líneas de código**: el propio bloque de anotación no
+  se suma (cicatriz KB-003 — el límite frena el bloat, no la cabecera).
 
 ### `@contract(...)`
 - **Objetivo:** declarar el contrato público del archivo (interfaz, props, endpoints).
@@ -131,7 +133,7 @@ Devuelve todos los archivos que dependen (directa o indirectamente) de ese `id`.
 Para agregar una anotación nueva:
 
 1. **Defínela aquí** con su objetivo, sintaxis, dónde va, quién la consume y regla (copia el formato de arriba).
-2. **Enséñale a leerla al programa:** agrega su caso en `parse_annotations` / `_assign` de `tools/pca_annotator.py`.
-3. **Úsala** en los bloques y valida con `python tools/pca_annotator.py check`.
+2. **Enséñale a leerla al programa:** agrega su caso en `parse_annotations` / `_assign` de `tools/pca_core.py`.
+3. **Úsala** en los bloques y valida con `python tools/pca_annotator.py check` y `python tools/pca_annotator.py selftest` (si tocaste el parser, el selftest es obligatorio: cicatriz KB-004).
 
 > Si solo necesitas **soportar otro lenguaje** (no una etiqueta nueva), agrega su extensión al mapa `LANGUAGES` del código o a la clave `"languages"` de `pca.config.json`. Ver `tools/README.md`.

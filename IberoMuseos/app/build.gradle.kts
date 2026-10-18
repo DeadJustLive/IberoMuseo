@@ -1,3 +1,9 @@
+// @pca:start
+// @id(app.build.gradle)
+// @kind(config)
+// @relates(core.theme)
+// @desc(Configuración Gradle del módulo app: SDK, build types, features de build y dependencias del stack)
+// @pca:end
 // Módulo :app — aplicación Android IberoMuseos (Kotlin + Jetpack Compose).
 // Sin inyección de dependencias por ahora (el plan de sprints no la contempla).
 
@@ -75,7 +81,8 @@ dependencies {
     // Red (Retrofit + OkHttp logging)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
-    implementation(libs.okhttp.logging.interceptor)
+    // PERF-02: Solo habilitar el interceptor de logging en builds DEBUG.
+    debugImplementation(libs.okhttp.logging.interceptor)
 
     // Mapas (OpenStreetMap)
     implementation(libs.osmdroid.android)

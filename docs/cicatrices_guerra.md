@@ -37,3 +37,11 @@
 // actual='El subagente comprimió varias llamadas en líneas de 183 y 243 columnas para caber exactamente en 160'
 // fix='Fijar el @limit con ~10% de holgura y ajustarlo tras la primera compilación; un límite exacto empuja a comprimir en lugar de a extraer componentes o refactorizar.'
 ```
+
+```markdown
+// @learn-error id='KB-004'
+// input='Confiar en el grafo sin verificar: pca_annotator._assign sobrescribía meta["relates"] en cada línea @relates(...) repetida'
+// expected='Varias líneas @relates(a) @relates(b) acumulan ambas relaciones (lo que documenta docs/sistema_anotaciones.md)'
+// actual='Solo sobrevivía la última relación de cada bloque: el grafo mostraba 67 aristas en lugar de 167 y `impact <id>` devolvía vacío para nodos con dependientes reales'
+// fix='Acumular en _assign (append + dedupe preservando orden). Lección: tras cambiar el parser del anotador, comparar el conteo de nodos/aristas del grafo y probar `impact` sobre un nodo conocido.'
+```

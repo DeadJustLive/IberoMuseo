@@ -8,7 +8,7 @@
 
 > **Instrucción para la IA:** Lee este archivo al iniciar **cada** sesión, antes de proponer cualquier cambio. Al cerrar la sesión, actualízalo. Este documento es la memoria del proyecto: si no está actualizado, el alumno pierde el contexto y aparece la **amnesia de contexto**.
 
-**Última actualización:** 17 de octubre de 2026
+**Última actualización:** 18 de octubre de 2026
 
 ---
 
@@ -87,6 +87,7 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T19 | Panel Flotante de Depuración / Simulaciones DEBUG (`US-17`) | Matías | Sprint 4 | Pendiente | `CONV-UI-01`, `CONV-GEN-02` |
 | T20 | Escáner Simulado (`US-14`) y Banner de Modo Offline (`US-15`) | Matías | Sprint 4 | Pendiente | `CONV-UI-02`, `KOT-ERR-02` |
 | T21 | Auditoría de Calidad, Generación de APK y Cierre de Entrega | Ambos | Sprint 4 | Pendiente | `CONV-GEN-01`, `RNF-03` |
+| T-TOOL-01 | Resiliencia de la Herramienta de Anotaciones (`selftest`, deriva y `check` automático) | Ambos | Sprint 4 | En curso | `CONV-TIP-03`, `CONV-TIP-04`, `CONV-DOC-05` |
 
 Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
@@ -95,6 +96,8 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 ## 6. Próximo paso
 
 **F3 en curso.** `T01`, `T02`, `T03`, `T-UI-01`, `T-SPLASH-01` y `T-SETTINGS-01` están **completados y compilando**: la UI transversal de Sprint 1 queda cerrada (Inicio, Splash y Ajustes). Siguiente paso: los tickets de datos y resiliencia (`T05` JSON sintéticos, `T04` errores y red) o abrir Sprint 2 (`T08` catálogo con Retrofit + Room), a elección del alumno. **Pendientes de revisión visual del alumno:** la `FeaturedCourseCard` del Inicio (imagen actual vs solo texto) y los íconos aproximados; hay previews en Android Studio (`HomePreviews.kt`, `SplashPreviews.kt`, `SettingsPreviews.kt`).
+
+**Nuevo (18-10-2026):** se creó `docs/auditoria_rendimiento.md` (nodo `docs.auditoria_rendimiento`) con la auditoría de rendimiento de movimiento/transiciones solicitada por el alumno: 10 hallazgos PERF-01…PERF-10, protocolo de medición y propuesta de ticket `T-PERF-01` (pendiente de aprobación; nada aplicado aún). Se registró `app/build.gradle.kts` en el grafo (`app.build.gradle`, extensión `.kts` soportada vía `languages`). **Corregido en `tools/pca_annotator.py`:** `_assign` sobrescribía `@relates` repetidos (grafo pasó de 67 a 167 aristas reales; cicatriz KB-004). **Aviso al equipo de T06 (mapa):** `VirtualMuseum.kt` declara `@relates(feature.map.data)` pero el id real es `feature.map.data.dto` (FK huérfana en `check`); además `MapPreviews.kt` está sobre su límite (143/120).
 
 
 ---

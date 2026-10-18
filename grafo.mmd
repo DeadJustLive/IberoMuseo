@@ -75,6 +75,8 @@ graph LR
     test_error_mapper["test.error.mapper (test)"]
     test_network_safecall["test.network.safecall (test)"]
     tools_pca_annotator["tools.pca_annotator (service)"]
+    tools_pca_core["tools.pca_core (service)"]
+    tools_pca_selftest["tools.pca_selftest (test)"]
     tools_readme["tools.readme (doc)"]
     app_build_gradle --> core_theme
     app_main --> app_entry
@@ -139,7 +141,7 @@ graph LR
     feature_map_data_source --> core_error
     feature_map_data_source --> core_network_safecall
     feature_map_data_dto --> feature_map_data_source
-    feature_map_model --> feature_map_data
+    feature_map_model --> feature_map_data_source
     feature_map_model --> feature_map_viewmodel
     feature_map_previews --> feature_map_state
     feature_map_previews --> feature_map_model
@@ -241,5 +243,12 @@ graph LR
     docs_reglas_ui --> docs_convenciones
     docs_sistema_anotaciones --> tools_pca_annotator
     tools_readme --> tools_pca_annotator
+    tools_pca_annotator --> tools_pca_core
+    tools_pca_annotator --> tools_pca_selftest
+    tools_pca_annotator --> tools_readme
     tools_pca_annotator --> docs_sistema_anotaciones
     tools_pca_annotator --> docs_convenciones
+    tools_pca_core --> tools_pca_annotator
+    tools_pca_core --> tools_pca_selftest
+    tools_pca_selftest --> tools_pca_core
+    tools_pca_selftest --> tools_pca_annotator

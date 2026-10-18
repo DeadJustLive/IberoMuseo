@@ -13,6 +13,9 @@
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -116,6 +119,10 @@ fun MuseoShell(modifier: Modifier = Modifier) {
         NavHost(
             navController = navController,
             startDestination = Destination.startDestination.route,
+            enterTransition = { fadeIn(tween(220)) },
+            exitTransition = { fadeOut(tween(180)) },
+            popEnterTransition = { fadeIn(tween(220)) },
+            popExitTransition = { fadeOut(tween(180)) },
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(Destination.HOME.route) {
