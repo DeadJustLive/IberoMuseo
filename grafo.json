@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-20T18:01:14",
+  "generated_at": "2026-10-20T18:29:40",
   "nodes": [
     {
       "id": "app.build.gradle",
@@ -1104,9 +1104,9 @@
       "id": "feature.catalog.screen",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogScreen.kt",
       "kind": "component",
-      "limit": 165,
-      "lines": 149,
-      "total_lines": 161,
+      "limit": 180,
+      "lines": 159,
+      "total_lines": 171,
       "over_limit": false,
       "contract": "composable: CatalogScreen(uiState, cards, query, selectedTab, onTabSelected, onQueryChanged, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier, isCategoryHomeMode, countsByCategory, selectedCategory, onSelectCategory, onShowAllProducts, onBackToCategories, onOpenFavorites, onOpenScanner, hasActiveFilters",
       "desc": "CatalogScreen stateless sin TopAppBar duplicado, con fila de buscador + Filtro/Favoritos/Escáner vectoriales y flujo de 2 niveles",
@@ -1591,8 +1591,8 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/viewmodel/MapViewModel.kt",
       "kind": "viewmodel",
       "limit": 140,
-      "lines": 112,
-      "total_lines": 125,
+      "lines": 123,
+      "total_lines": 138,
       "over_limit": false,
       "contract": "viewmodel: init(carga con delay",
       "desc": "ViewModel que carga en init desde assets con muestra sintética de respaldo, filtra por país y gestiona selección (BaseViewModel",
@@ -1601,6 +1601,8 @@
         "feature.map.data.source",
         "feature.map.sampledata",
         "feature.map.state",
+        "home.sampledata",
+        "home.models",
         "core.presentation.baseviewmodel",
         "core.error"
       ]
@@ -1747,9 +1749,9 @@
       "id": "feature.shell",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "kind": "component",
-      "limit": 180,
-      "lines": 171,
-      "total_lines": 188,
+      "limit": 190,
+      "lines": 172,
+      "total_lines": 189,
       "over_limit": false,
       "contract": "composable: MuseoShell(modifier",
       "desc": "Shell central con reinicio directo de pestañas, icono Offline junto al carrito, notificacion Offline, FAB exclusivo en Catalogo y modales QA",
@@ -1800,8 +1802,8 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShellNavHost.kt",
       "kind": "component",
       "limit": 180,
-      "lines": 136,
-      "total_lines": 156,
+      "lines": 159,
+      "total_lines": 181,
       "over_limit": false,
       "contract": "composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier",
       "desc": "NavHost del Shell central conectado con CartSessionStore Room, reinicio de Catalogo y todas las rutas de la app",
@@ -1809,6 +1811,8 @@
         "feature.shell.destination",
         "data.local.sync",
         "feature.catalog.sampledata",
+        "home.sampledata",
+        "home.models",
         "home.route",
         "feature.catalog.route",
         "feature.catalog.detail.route",
@@ -2026,10 +2030,10 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/model/HomeModels.kt",
       "kind": "model",
       "limit": 70,
-      "lines": 38,
-      "total_lines": 46,
+      "lines": 42,
+      "total_lines": 50,
       "over_limit": false,
-      "contract": "models: HomePanel, ActiveOrderSummary, FeaturedCourse",
+      "contract": "models: HomePanel, ActiveOrderSummary, FeaturedCourse, RecentItemKind, RecentlyViewedItem",
       "desc": "Modelos de presentación del Home: panel visual, resumen de solicitud activa y curso destacado",
       "relations": [
         "feature.shell.destination"
@@ -2054,18 +2058,35 @@
       ]
     },
     {
+      "id": "home.recentlyviewed",
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/RecentlyViewedSection.kt",
+      "kind": "component",
+      "limit": 160,
+      "lines": 160,
+      "total_lines": 170,
+      "over_limit": false,
+      "contract": "composable: RecentlyViewedSection(items, onItemClick, modifier",
+      "desc": "Carrusel horizontal centralizado Vistos recientemente en Inicio con cursos, productos y museos visitados",
+      "relations": [
+        "home.models",
+        "core.ui.icons",
+        "core.theme"
+      ]
+    },
+    {
       "id": "home.route",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeRoute.kt",
       "kind": "component",
-      "limit": 46,
+      "limit": 50,
       "lines": 31,
-      "total_lines": 41,
+      "total_lines": 42,
       "over_limit": false,
       "contract": "composable: HomeRoute(onNavigateTo, modifier, viewModel",
       "desc": "Composable stateful del Home: conecta el ViewModel, observa su estado y delega en HomeScreen",
       "relations": [
         "home.viewmodel",
         "home.screen",
+        "home.sampledata",
         "core.theme"
       ]
     },
@@ -2073,11 +2094,11 @@
       "id": "home.sampledata",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/data/HomeSampleData.kt",
       "kind": "util",
-      "limit": 82,
-      "lines": 60,
-      "total_lines": 69,
+      "limit": 110,
+      "lines": 94,
+      "total_lines": 103,
       "over_limit": false,
-      "contract": "data: panels, activeOrder",
+      "contract": "data: panels, activeOrder, recentlyViewedFlow, recordViewed(item",
       "desc": "Datos sintéticos locales del Home (paneles con fotografías de museo y arte, y pedido activo",
       "relations": [
         "home.models",
@@ -2089,17 +2110,19 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeScreen.kt",
       "kind": "component",
       "limit": 190,
-      "lines": 169,
-      "total_lines": 183,
+      "lines": 180,
+      "total_lines": 196,
       "over_limit": false,
       "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier",
       "desc": "Pantalla de inicio stateless: cuatro paneles de acceso, slot de solicitud o destacado y estados Loading/Empty/Error",
       "relations": [
         "home.uistate",
         "home.models",
+        "home.sampledata",
         "home.artpanel",
         "home.activeordercard",
         "home.featuredcoursecard",
+        "home.recentlyviewed",
         "feature.shell.destination",
         "core.theme"
       ]
@@ -3633,6 +3656,11 @@
     },
     {
       "from": "home.route",
+      "to": "home.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "home.route",
       "to": "core.theme",
       "type": "relates"
     },
@@ -3648,6 +3676,11 @@
     },
     {
       "from": "home.screen",
+      "to": "home.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "home.screen",
       "to": "home.artpanel",
       "type": "relates"
     },
@@ -3659,6 +3692,11 @@
     {
       "from": "home.screen",
       "to": "home.featuredcoursecard",
+      "type": "relates"
+    },
+    {
+      "from": "home.screen",
+      "to": "home.recentlyviewed",
       "type": "relates"
     },
     {
@@ -3703,6 +3741,21 @@
     },
     {
       "from": "home.featuredcoursecard",
+      "to": "core.theme",
+      "type": "relates"
+    },
+    {
+      "from": "home.recentlyviewed",
+      "to": "home.models",
+      "type": "relates"
+    },
+    {
+      "from": "home.recentlyviewed",
+      "to": "core.ui.icons",
+      "type": "relates"
+    },
+    {
+      "from": "home.recentlyviewed",
       "to": "core.theme",
       "type": "relates"
     },
@@ -4034,6 +4087,16 @@
     {
       "from": "feature.map.viewmodel",
       "to": "feature.map.state",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.viewmodel",
+      "to": "home.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "feature.map.viewmodel",
+      "to": "home.models",
       "type": "relates"
     },
     {
@@ -4429,6 +4492,16 @@
     {
       "from": "feature.shell.navhost",
       "to": "feature.catalog.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell.navhost",
+      "to": "home.sampledata",
+      "type": "relates"
+    },
+    {
+      "from": "feature.shell.navhost",
+      "to": "home.models",
       "type": "relates"
     },
     {

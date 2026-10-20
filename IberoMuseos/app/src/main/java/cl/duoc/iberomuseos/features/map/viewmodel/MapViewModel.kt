@@ -7,6 +7,8 @@
 // @relates(feature.map.data.source)
 // @relates(feature.map.sampledata)
 // @relates(feature.map.state)
+// @relates(home.sampledata)
+// @relates(home.models)
 // @relates(core.presentation.baseviewmodel)
 // @relates(core.error)
 // @desc(ViewModel que carga en init desde assets con muestra sintética de respaldo, filtra por país y gestiona selección (BaseViewModel)
@@ -22,6 +24,9 @@ import androidx.lifecycle.viewModelScope
 import cl.duoc.iberomuseos.core.error.AppError
 import cl.duoc.iberomuseos.core.presentation.BaseViewModel
 import cl.duoc.iberomuseos.data.assets.AndroidJsonAssetReader
+import cl.duoc.iberomuseos.features.home.data.HomeSampleData
+import cl.duoc.iberomuseos.features.home.model.RecentItemKind
+import cl.duoc.iberomuseos.features.home.model.RecentlyViewedItem
 import cl.duoc.iberomuseos.features.map.data.AssetVirtualMuseumSource
 import cl.duoc.iberomuseos.features.map.data.MapSampleData
 import cl.duoc.iberomuseos.features.map.model.VirtualMuseum
@@ -34,9 +39,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * MapViewModel (T06): extiende BaseViewModel para error handling.
- */
 class MapViewModel(
     private val source: AssetVirtualMuseumSource,
     private val openContext: Context? = null,
@@ -66,6 +68,17 @@ class MapViewModel(
 
     fun selectMuseum(museum: VirtualMuseum?) {
         _uiState.update { if (it is MapUiState.Success) it.copy(selectedMuseum = museum) else it }
+        if (museum != null) {
+            HomeSampleData.recordViewed(
+                RecentlyViewedItem(
+                    id = museum.id,
+                    kind = RecentItemKind.MUSEUM,
+                    title = museum.name,
+                    subtitle = "${museum.city}, ${museum.country} · ${museum.typology}",
+                    imageUrl = museum.imageUrl ?: "https://images.unsplash.com/photo-1554907984-15263bfd63bd?auto=format&fit=crop&w=900&q=80",
+                )
+            )
+        }
     }
 
     fun setFilterCountry(country: String?) {

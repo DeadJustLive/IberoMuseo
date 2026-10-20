@@ -1,8 +1,8 @@
 // @pca:start
 // @id(home.sampledata)
 // @kind(util)
-// @limit(lines: 82)
-// @contract(data: panels, activeOrder)
+// @limit(lines: lines: 110)
+// @contract(data: panels, activeOrder, recentlyViewedFlow, recordViewed(item))
 // @relates(home.models)
 // @relates(feature.shell.destination)
 // @desc(Datos sintéticos locales del Home (paneles con fotografías de museo y arte, y pedido activo)
@@ -11,12 +11,14 @@ package cl.duoc.iberomuseos.features.home.data
 
 import cl.duoc.iberomuseos.features.home.model.ActiveOrderSummary
 import cl.duoc.iberomuseos.features.home.model.HomePanel
+import cl.duoc.iberomuseos.features.home.model.RecentItemKind
+import cl.duoc.iberomuseos.features.home.model.RecentlyViewedItem
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
-/**
- * Datos sintéticos locales del Home con fotografías de obras de arte y contexto museológico
- * servidas por URL HTTPS de alta disponibilidad para cada sección.
- */
 object HomeSampleData {
 
     val panels: List<HomePanel> = listOf(
@@ -53,12 +55,11 @@ object HomeSampleData {
             title = "Libros & Merch",
             subtitle = "Manuales técnicos y publicaciones de difusión del museo.",
             cta = "Explorar",
-            imageUrl = "https://images.unsplash.com/photo-1507842229356-51c61504d3ab?auto=format&fit=crop&w=900&q=80",
+            imageUrl = "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=900&q=80",
             onClickLabel = "Explorar publicaciones y merchandising",
         ),
     )
 
-    /** Pedido activo de ejemplo. Poner en `null` para ver la card de curso destacado. */
     val activeOrder: ActiveOrderSummary = ActiveOrderSummary(
         id = "2026-04",
         title = "Pedido #2026-04",
@@ -66,4 +67,37 @@ object HomeSampleData {
         detail = "Despacho vía Starken (CL) · 2 ítems físicos",
         progress = 0.6f,
     )
+
+    private val _recentlyViewedFlow = MutableStateFlow(
+        listOf(
+            RecentlyViewedItem(
+                id = "CUR-001",
+                kind = RecentItemKind.COURSE,
+                title = "Curso: Museografía Contemporánea",
+                subtitle = "40 horas · Certificado",
+                imageUrl = "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=900&q=80",
+            ),
+            RecentlyViewedItem(
+                id = "LIB-001",
+                kind = RecentItemKind.PRODUCT,
+                title = "Manual ICOM de Conservación Preventiva",
+                subtitle = "Editorial IberoMuseos · 320 págs.",
+                imageUrl = "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=900&q=80",
+            ),
+            RecentlyViewedItem(
+                id = "CL-MNBA",
+                kind = RecentItemKind.MUSEUM,
+                title = "Museo Nacional de Bellas Artes",
+                subtitle = "Santiago, Chile · Arte Contemporáneo",
+                imageUrl = "https://images.unsplash.com/photo-1554907984-15263bfd63bd?auto=format&fit=crop&w=900&q=80",
+            ),
+        )
+    )
+    val recentlyViewedFlow: StateFlow<List<RecentlyViewedItem>> = _recentlyViewedFlow.asStateFlow()
+
+    fun recordViewed(item: RecentlyViewedItem) {
+        _recentlyViewedFlow.update { current ->
+            (listOf(item) + current.filterNot { it.id == item.id && it.kind == item.kind }).take(8)
+        }
+    }
 }

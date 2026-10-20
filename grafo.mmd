@@ -129,6 +129,7 @@ graph LR
     home_featuredcoursecard["home.featuredcoursecard (component)"]
     home_models["home.models (model)"]
     home_previews["home.previews (preview)"]
+    home_recentlyviewed["home.recentlyviewed (component)"]
     home_route["home.route (component)"]
     home_sampledata["home.sampledata (util)"]
     home_screen["home.screen (component)"]
@@ -374,12 +375,15 @@ graph LR
     home_previews --> core_theme
     home_route --> home_viewmodel
     home_route --> home_screen
+    home_route --> home_sampledata
     home_route --> core_theme
     home_screen --> home_uistate
     home_screen --> home_models
+    home_screen --> home_sampledata
     home_screen --> home_artpanel
     home_screen --> home_activeordercard
     home_screen --> home_featuredcoursecard
+    home_screen --> home_recentlyviewed
     home_screen --> feature_shell_destination
     home_screen --> core_theme
     home_uistate --> home_models
@@ -389,6 +393,9 @@ graph LR
     home_artpanel --> core_theme
     home_featuredcoursecard --> home_models
     home_featuredcoursecard --> core_theme
+    home_recentlyviewed --> home_models
+    home_recentlyviewed --> core_ui_icons
+    home_recentlyviewed --> core_theme
     home_viewmodel --> home_uistate
     home_viewmodel --> home_sampledata
     home_viewmodel --> data_catalog_source
@@ -455,6 +462,8 @@ graph LR
     feature_map_viewmodel --> feature_map_data_source
     feature_map_viewmodel --> feature_map_sampledata
     feature_map_viewmodel --> feature_map_state
+    feature_map_viewmodel --> home_sampledata
+    feature_map_viewmodel --> home_models
     feature_map_viewmodel --> core_presentation_baseviewmodel
     feature_map_viewmodel --> core_error
     feature_map_detail_viewmodel --> feature_map_detail_state
@@ -534,6 +543,8 @@ graph LR
     feature_shell_navhost --> feature_shell_destination
     feature_shell_navhost --> data_local_sync
     feature_shell_navhost --> feature_catalog_sampledata
+    feature_shell_navhost --> home_sampledata
+    feature_shell_navhost --> home_models
     feature_shell_navhost --> home_route
     feature_shell_navhost --> feature_catalog_route
     feature_shell_navhost --> feature_catalog_detail_route

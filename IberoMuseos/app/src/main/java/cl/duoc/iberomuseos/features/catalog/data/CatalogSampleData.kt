@@ -41,7 +41,7 @@ object CatalogSampleData {
             durationHours = 40,
             level = "Intermedio",
             price = 45000.0,
-            imageUrl = "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=900&q=80",
+            imageUrl = "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=900&q=80",
             subtitle = "40 horas · Certificado",
             specs = listOf("Duración" to "40 horas cronológicas", "Modalidad" to "Asincrónico + 4 talleres", "Certificación" to "Museo de los Museos", "Cupos" to "Disponibilidad inmediata")
         ),

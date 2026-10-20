@@ -1,13 +1,15 @@
 // @pca:start
 // @id(home.screen)
 // @kind(component)
-// @limit(lines: 190)
+// @limit(lines: lines: 190)
 // @contract(composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier)
 // @relates(home.uistate)
 // @relates(home.models)
+// @relates(home.sampledata)
 // @relates(home.artpanel)
 // @relates(home.activeordercard)
 // @relates(home.featuredcoursecard)
+// @relates(home.recentlyviewed)
 // @relates(feature.shell.destination)
 // @relates(core.theme)
 // @desc(Pantalla de inicio stateless: cuatro paneles de acceso, slot de solicitud o destacado y estados Loading/Empty/Error)
@@ -33,29 +35,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.features.home.data.HomeSampleData
+import cl.duoc.iberomuseos.features.home.model.RecentItemKind
+import cl.duoc.iberomuseos.features.home.model.RecentlyViewedItem
 import cl.duoc.iberomuseos.features.home.ui.components.ActiveOrderCard
 import cl.duoc.iberomuseos.features.home.ui.components.ArtPanel
 import cl.duoc.iberomuseos.features.home.ui.components.FeaturedCourseCard
+import cl.duoc.iberomuseos.features.home.ui.components.RecentlyViewedSection
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
 private val HERO_PANEL_HEIGHT = 190.dp
 private val WIDE_PANEL_HEIGHT = 155.dp
 private val COMPACT_PANEL_HEIGHT = 145.dp
 
-/**
- * Home stateless: renderiza el contenido según [HomeUiState] y emite eventos hacia arriba sin
- * conocer al ViewModel. El padding del `Scaffold` del Shell llega por [modifier] (lo aplica el
- * `NavHost`), y el scroll usa `contentPadding` propio.
- *
- * Orden de [HomeUiState.Success.panels]: 0 = hero, 1 = ancho, 2..3 = fila dual. Se tolera una
- * lista más corta sin fallar.
- */
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
     onNavigateTo: (Destination) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    recentlyViewed: List<RecentlyViewedItem> = HomeSampleData.recentlyViewedFlow.value,
+    onOpenItemDetail: (String) -> Unit = { onNavigateTo(Destination.CATALOG) },
 ) {
     when (uiState) {
         HomeUiState.Loading -> Box(
@@ -78,7 +78,9 @@ fun HomeScreen(
 
         is HomeUiState.Success -> HomeContent(
             state = uiState,
+            recentlyViewed = recentlyViewed,
             onNavigateTo = onNavigateTo,
+            onOpenItemDetail = onOpenItemDetail,
             modifier = modifier,
         )
     }
@@ -87,7 +89,9 @@ fun HomeScreen(
 @Composable
 private fun HomeContent(
     state: HomeUiState.Success,
+    recentlyViewed: List<RecentlyViewedItem>,
     onNavigateTo: (Destination) -> Unit,
+    onOpenItemDetail: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val panels = state.panels
@@ -140,15 +144,26 @@ private fun HomeContent(
                 }
             }
         }
+        if (recentlyViewed.isNotEmpty()) {
+            item(key = "recently_viewed") {
+                RecentlyViewedSection(
+                    items = recentlyViewed,
+                    onItemClick = { recent ->
+                        when (recent.kind) {
+                            RecentItemKind.MUSEUM -> onNavigateTo(Destination.MAP)
+                            RecentItemKind.COURSE, RecentItemKind.PRODUCT -> onOpenItemDetail(recent.id)
+                        }
+                    },
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun HomeMessage(message: String, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(spacing.lg),
+        modifier = modifier.fillMaxSize().padding(spacing.lg),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -162,9 +177,7 @@ private fun HomeMessage(message: String, modifier: Modifier = Modifier) {
 @Composable
 private fun HomeError(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(spacing.lg),
+        modifier = modifier.fillMaxSize().padding(spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

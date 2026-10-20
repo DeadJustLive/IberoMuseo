@@ -6,6 +6,8 @@
 // @relates(feature.shell.destination)
 // @relates(data.local.sync)
 // @relates(feature.catalog.sampledata)
+// @relates(home.sampledata)
+// @relates(home.models)
 // @relates(home.route)
 // @relates(feature.catalog.route)
 // @relates(feature.catalog.detail.route)
@@ -24,6 +26,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,10 +41,14 @@ import androidx.navigation.navArgument
 import cl.duoc.iberomuseos.data.local.CartSessionStore
 import cl.duoc.iberomuseos.features.cart.ui.CartRoute
 import cl.duoc.iberomuseos.features.catalog.data.CatalogSampleData
+import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.catalog.ui.CatalogRoute
 import cl.duoc.iberomuseos.features.catalog.ui.detail.ItemDetailRoute
 import cl.duoc.iberomuseos.features.catalog.ui.favorites.FavoritesRoute
 import cl.duoc.iberomuseos.features.checkout.ui.CheckoutRoute
+import cl.duoc.iberomuseos.features.home.data.HomeSampleData
+import cl.duoc.iberomuseos.features.home.model.RecentItemKind
+import cl.duoc.iberomuseos.features.home.model.RecentlyViewedItem
 import cl.duoc.iberomuseos.features.home.ui.HomeRoute
 import cl.duoc.iberomuseos.features.map.ui.MapRoute
 import cl.duoc.iberomuseos.features.orders.ui.OrdersRoute
@@ -89,7 +96,10 @@ fun MuseoShellNavHost(
         modifier = modifier,
     ) {
         composable(Destination.HOME.route) {
-            HomeRoute(onNavigateTo = onNavigateTo)
+            HomeRoute(
+                onNavigateTo = onNavigateTo,
+                onOpenItemDetail = { itemId -> navController.navigate("$ROUTE_ITEM_DETAIL_PREFIX/$itemId") },
+            )
         }
         composable(Destination.CATALOG.route) {
             CatalogRoute(
@@ -146,10 +156,25 @@ fun MuseoShellNavHost(
             route = ROUTE_ITEM_DETAIL_PATTERN,
             arguments = listOf(navArgument("itemId") { type = NavType.StringType }),
         ) { entry ->
+            val itemId = entry.arguments?.getString("itemId")
+            LaunchedEffect(itemId) {
+                if (itemId != null) {
+                    val product = CatalogSampleData.findProductById(itemId)
+                    HomeSampleData.recordViewed(
+                        RecentlyViewedItem(
+                            id = product.id,
+                            kind = if (product.category == CatalogCategory.COURSES) RecentItemKind.COURSE else RecentItemKind.PRODUCT,
+                            title = product.title,
+                            subtitle = product.subtitle,
+                            imageUrl = product.imageUrl,
+                        )
+                    )
+                }
+            }
             ItemDetailRoute(
-                itemId = entry.arguments?.getString("itemId"),
+                itemId = itemId,
                 onBack = { navController.navigateUp() },
-                onAddToCart = { itemId, _ -> handleAddProductToCart(itemId) },
+                onAddToCart = { id, _ -> handleAddProductToCart(id) },
             )
         }
     }

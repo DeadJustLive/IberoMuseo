@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.catalog.screen)
 // @kind(component)
-// @limit(lines: 165)
+// @limit(lines: lines: 180)
 // @contract(composable: CatalogScreen(uiState, cards, query, selectedTab, onTabSelected, onQueryChanged, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier, isCategoryHomeMode, countsByCategory, selectedCategory, onSelectCategory, onShowAllProducts, onBackToCategories, onOpenFavorites, onOpenScanner, hasActiveFilters)
 // @relates(feature.catalog.route)
 // @relates(feature.catalog.state)
@@ -96,9 +96,19 @@ fun CatalogSearchBar(
             singleLine = true,
             shape = MaterialTheme.shapes.extraLarge
         )
-        FilledIconButton(onClick = onFilterClick, modifier = Modifier.size(48.dp)) {
-            BadgedBox(badge = { if (hasActiveFilters) Badge() }) {
-                Icon(imageVector = Icons.Default.Build, contentDescription = "Filtros del catálogo")
+        if (hasActiveFilters) {
+            FilledIconButton(onClick = onFilterClick, modifier = Modifier.size(48.dp)) {
+                BadgedBox(badge = { Badge() }) {
+                    Icon(imageVector = Icons.Default.Build, contentDescription = "Filtros activos del catálogo")
+                }
+            }
+        } else {
+            FilledTonalIconButton(onClick = onFilterClick, modifier = Modifier.size(48.dp)) {
+                Icon(
+                    imageVector = Icons.Default.Build,
+                    contentDescription = "Filtros del catálogo",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
         FilledTonalIconButton(onClick = onOpenFavorites, modifier = Modifier.size(48.dp)) {

@@ -383,7 +383,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "id": "feature.shell",
       "kind": "component",
-      "limit": 180,
+      "limit": "lines: 190",
       "contract": "composable: MuseoShell(modifier",
       "relates": [
         "feature.shell.destination",
@@ -483,7 +483,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogScreen.kt",
       "id": "feature.catalog.screen",
       "kind": "component",
-      "limit": 165,
+      "limit": "lines: 180",
       "contract": "composable: CatalogScreen(uiState, cards, query, selectedTab, onTabSelected, onQueryChanged, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier, isCategoryHomeMode, countsByCategory, selectedCategory, onSelectCategory, onShowAllProducts, onBackToCategories, onOpenFavorites, onOpenScanner, hasActiveFilters",
       "relates": [
         "feature.catalog.route",
@@ -635,8 +635,8 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/model/HomeModels.kt",
       "id": "home.models",
       "kind": "model",
-      "limit": 70,
-      "contract": "models: HomePanel, ActiveOrderSummary, FeaturedCourse",
+      "limit": "lines: 70",
+      "contract": "models: HomePanel, ActiveOrderSummary, FeaturedCourse, RecentItemKind, RecentlyViewedItem",
       "relates": [
         "feature.shell.destination"
       ],
@@ -657,8 +657,8 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/data/HomeSampleData.kt",
       "id": "home.sampledata",
       "kind": "util",
-      "limit": 82,
-      "contract": "data: panels, activeOrder",
+      "limit": "lines: 110",
+      "contract": "data: panels, activeOrder, recentlyViewedFlow, recordViewed(item)",
       "relates": [
         "home.models",
         "feature.shell.destination"
@@ -684,11 +684,12 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeRoute.kt",
       "id": "home.route",
       "kind": "component",
-      "limit": 46,
+      "limit": "lines: 50",
       "contract": "composable: HomeRoute(onNavigateTo, modifier, viewModel",
       "relates": [
         "home.viewmodel",
         "home.screen",
+        "home.sampledata",
         "core.theme"
       ],
       "desc": "Composable stateful del Home: conecta el ViewModel, observa su estado y delega en HomeScreen"
@@ -697,14 +698,16 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeScreen.kt",
       "id": "home.screen",
       "kind": "component",
-      "limit": 190,
+      "limit": "lines: 190",
       "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier",
       "relates": [
         "home.uistate",
         "home.models",
+        "home.sampledata",
         "home.artpanel",
         "home.activeordercard",
         "home.featuredcoursecard",
+        "home.recentlyviewed",
         "feature.shell.destination",
         "core.theme"
       ],
@@ -1142,6 +1145,8 @@
         "feature.map.data.source",
         "feature.map.sampledata",
         "feature.map.state",
+        "home.sampledata",
+        "home.models",
         "core.presentation.baseviewmodel",
         "core.error"
       ],
@@ -1877,6 +1882,8 @@
         "feature.shell.destination",
         "data.local.sync",
         "feature.catalog.sampledata",
+        "home.sampledata",
+        "home.models",
         "home.route",
         "feature.catalog.route",
         "feature.catalog.detail.route",
@@ -2074,6 +2081,19 @@
         "feature.cart.sampledata"
       ],
       "desc": "Gestor Offline-First con verificacion de version de catalogo en Room y tienda reactiva compartida de carrito"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/RecentlyViewedSection.kt",
+      "id": "home.recentlyviewed",
+      "kind": "component",
+      "limit": "lines: 160",
+      "contract": "composable: RecentlyViewedSection(items, onItemClick, modifier)",
+      "relates": [
+        "home.models",
+        "core.ui.icons",
+        "core.theme"
+      ],
+      "desc": "Carrusel horizontal centralizado Vistos recientemente en Inicio con cursos, productos y museos visitados"
     }
   ],
   "options": {

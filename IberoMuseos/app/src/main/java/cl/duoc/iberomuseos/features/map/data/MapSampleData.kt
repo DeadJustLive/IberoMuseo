@@ -54,7 +54,7 @@ object MapSampleData {
             longitude = -99.1860,
             description = "Resguarda la mayor colección de arte prehispánico de México en el emblemático edificio del Bosque de Chapultepec.",
             virtualVisitUrl = "https://www.mna.inah.gob.mx/",
-            imageUrl = "https://images.unsplash.com/photo-1565060169194-19fabf63012c?auto=format&fit=crop&w=900&q=80",
+            imageUrl = "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=900&q=80",
         ),
         VirtualMuseum(
             id = "PE-MALI",
