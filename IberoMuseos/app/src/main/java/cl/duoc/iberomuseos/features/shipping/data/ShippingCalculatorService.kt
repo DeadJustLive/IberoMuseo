@@ -37,7 +37,7 @@ object ShippingCalculatorService {
     private val rules = listOf(
         CourierRule(
             id = "starken",
-            name = "🚚 Starken",
+            name = "Starken Nacional",
             scopeLabel = "Cobertura Nacional · Chile",
             nationalOnly = true,
             maxWeightKg = 30.0,
@@ -47,7 +47,7 @@ object ShippingCalculatorService {
         ),
         CourierRule(
             id = "chilexpress",
-            name = "📦 Chilexpress",
+            name = "Chilexpress",
             scopeLabel = "Express Nacional · Chile",
             nationalOnly = true,
             maxWeightKg = 15.0,
@@ -57,7 +57,7 @@ object ShippingCalculatorService {
         ),
         CourierRule(
             id = "dhl",
-            name = "✈️ DHL Express",
+            name = "DHL Express",
             scopeLabel = "Cobertura Iberoamérica",
             nationalOnly = false,
             maxWeightKg = 50.0,

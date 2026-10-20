@@ -8,7 +8,7 @@
 // @relates(core.theme)
 // @relates(feature.catalog.itemcard)
 // @relates(feature.catalog.statecontent)
-// @desc(CatalogScreen stateless sin TopAppBar duplicado, con fila de buscador + Filtro/Favoritos/Escáner y flujo de 2 niveles)
+// @desc(CatalogScreen stateless sin TopAppBar duplicado, con fila de buscador + Filtro/Favoritos/Escáner vectoriales y flujo de 2 niveles)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui
 
@@ -20,8 +20,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -32,19 +35,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.catalog.ui.components.CatalogStateContent
 
-/** Pestañas de compatibilidad del catálogo. */
 enum class CatalogTabType(val label: String) {
     COURSES("Cursos"),
     MATERIALS("Materiales"),
     PUBLICATIONS("Publicaciones")
 }
 
-/** Modelo de tarjeta ya mapeado para render en la grilla de 2 columnas. */
 data class CatalogCardModel(
     val id: String,
     val type: String,
@@ -53,9 +58,19 @@ data class CatalogCardModel(
     val metadata: String?,
     val priceLabel: String?,
     val isFavorite: Boolean = false,
-    val modalityBadge: String = "💻 Virtual · 0 kg",
-    val emoji: String = "🏛️"
+    val modalityBadge: String = "Virtual · 0 kg"
 )
+
+private val BarcodeScannerIcon: ImageVector by lazy {
+    ImageVector.Builder("BarcodeScanner", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(4f, 6f); horizontalLineTo(6f); verticalLineTo(18f); horizontalLineTo(4f); close()
+            moveTo(8f, 6f); horizontalLineTo(10f); verticalLineTo(18f); horizontalLineTo(8f); close()
+            moveTo(12f, 6f); horizontalLineTo(15f); verticalLineTo(18f); horizontalLineTo(12f); close()
+            moveTo(17f, 6f); horizontalLineTo(20f); verticalLineTo(18f); horizontalLineTo(17f); close()
+        }
+    }.build()
+}
 
 @Composable
 fun CatalogSearchBar(
@@ -81,23 +96,16 @@ fun CatalogSearchBar(
             singleLine = true,
             shape = MaterialTheme.shapes.extraLarge
         )
-        FilledIconButton(
-            onClick = onFilterClick,
-            modifier = Modifier.size(48.dp)
-        ) {
-            Text(text = if (hasActiveFilters) "⚙️•" else "⚙️", style = MaterialTheme.typography.titleMedium)
+        FilledIconButton(onClick = onFilterClick, modifier = Modifier.size(48.dp)) {
+            BadgedBox(badge = { if (hasActiveFilters) Badge() }) {
+                Icon(imageVector = Icons.Default.Build, contentDescription = "Filtros del catálogo")
+            }
         }
-        FilledTonalIconButton(
-            onClick = onOpenFavorites,
-            modifier = Modifier.size(48.dp)
-        ) {
+        FilledTonalIconButton(onClick = onOpenFavorites, modifier = Modifier.size(48.dp)) {
             Icon(imageVector = Icons.Default.Favorite, contentDescription = "Mis Favoritos", tint = MaterialTheme.colorScheme.error)
         }
-        FilledTonalIconButton(
-            onClick = onOpenScanner,
-            modifier = Modifier.size(48.dp)
-        ) {
-            Text(text = "[||]", style = MaterialTheme.typography.labelLarge)
+        FilledTonalIconButton(onClick = onOpenScanner, modifier = Modifier.size(48.dp)) {
+            Icon(imageVector = BarcodeScannerIcon, contentDescription = "Escáner QR / Código de barras")
         }
     }
 }
@@ -128,19 +136,10 @@ fun CatalogScreen(
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = spacing.md, vertical = spacing.sm),
+            modifier = Modifier.fillMaxSize().padding(horizontal = spacing.md, vertical = spacing.sm),
             verticalArrangement = Arrangement.spacedBy(spacing.sm)
         ) {
-            CatalogSearchBar(
-                query = query,
-                onQueryChanged = onQueryChanged,
-                onFilterClick = onFilterClick,
-                onOpenFavorites = onOpenFavorites,
-                onOpenScanner = onOpenScanner,
-                hasActiveFilters = hasActiveFilters
-            )
+            CatalogSearchBar(query, onQueryChanged, onFilterClick, onOpenFavorites, onOpenScanner, hasActiveFilters)
             CatalogStateContent(
                 modifier = Modifier.fillMaxSize().weight(1f),
                 uiState = uiState,

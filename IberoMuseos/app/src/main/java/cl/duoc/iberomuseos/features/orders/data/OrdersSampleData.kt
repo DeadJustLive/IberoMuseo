@@ -4,7 +4,7 @@
 // @limit(lines: 110)
 // @contract(data: ordersFlow: StateFlow<List<OrderSummary>>, addOrder(order)
 // @relates(feature.orders.model)
-// @desc(Estado reactivo compartido de solicitudes con 3 órdenes iniciales y mutaciones para Checkout y simulaciones Debug)
+// @desc(Estado reactivo compartido de pedidos con 3 órdenes iniciales sin emojis y mutaciones para Checkout y simulaciones Debug)
 // @pca:end
 package cl.duoc.iberomuseos.features.orders.data
 
@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Fuente reactiva en memoria de solicitudes (`US-07`). Comparte estado con `CheckoutViewModel`
+ * Fuente reactiva en memoria de pedidos (`US-07`). Comparte estado con `CheckoutViewModel`
  * (al confirmar un pago) y con el panel de simulaciones Debug (`SIM-01`).
  */
 object OrdersSampleData {
@@ -33,9 +33,9 @@ object OrdersSampleData {
             shippingClp = 4070,
             totalClp = 123570,
             items = listOf(
-                OrderLineItem("Curso: Museología y Curaduría", "💻 Virtual · 0 kg", 45000),
-                OrderLineItem("Guía de Conservación Preventiva", "📕 Físico · 0.45 kg", 18500),
-                OrderLineItem("Papel Japón Libre de Ácido (×2)", "📦 Físico · 2.4 kg", 56000),
+                OrderLineItem("Curso: Museología y Curaduría", "Virtual · 0 kg", 45000),
+                OrderLineItem("Guía de Conservación Preventiva", "Físico · 0.45 kg", 18500),
+                OrderLineItem("Papel Japón Libre de Ácido (x2)", "Físico · 2.4 kg", 56000),
             ),
         ),
         OrderSummary(
@@ -48,8 +48,8 @@ object OrdersSampleData {
             shippingClp = 19500,
             totalClp = 68500,
             items = listOf(
-                OrderLineItem("Curso: Curaduría Digital", "💻 Virtual · 0 kg", 35000),
-                OrderLineItem("Catálogo Patrimonial Iberoamericano", "📕 Físico · 1.5 kg", 14000),
+                OrderLineItem("Curso: Curaduría Digital", "Virtual · 0 kg", 35000),
+                OrderLineItem("Catálogo Patrimonial Iberoamericano", "Físico · 1.5 kg", 14000),
             ),
         ),
         OrderSummary(
@@ -62,7 +62,7 @@ object OrdersSampleData {
             shippingClp = 0,
             totalClp = 45000,
             items = listOf(
-                OrderLineItem("Curso: Museografía Contemporánea", "💻 Virtual · 0 kg", 45000),
+                OrderLineItem("Curso: Museografía Contemporánea", "Virtual · 0 kg", 45000),
             ),
         ),
     )
@@ -70,21 +70,21 @@ object OrdersSampleData {
     private val _ordersFlow = MutableStateFlow(initialOrders)
     val ordersFlow: StateFlow<List<OrderSummary>> = _ordersFlow.asStateFlow()
 
-    /** Registra o actualiza una solicitud confirmada desde la pasarela de pagos. */
+    /** Registra o actualiza un pedido confirmado desde la pasarela de pagos. */
     fun addOrder(order: OrderSummary) {
         _ordersFlow.update { current ->
             listOf(order) + current.filterNot { it.code == order.code }
         }
     }
 
-    /** Avanza secuencialmente el estado de las solicitudes activas (`SIM-01`). */
+    /** Avanza secuencialmente el estado de los pedidos activos (`SIM-01`). */
     fun advanceOrderStatuses() {
         _ordersFlow.update { current ->
             current.map { order -> order.copy(status = order.status.next()) }
         }
     }
 
-    /** Restaura las 3 solicitudes iniciales de laboratorio. */
+    /** Restaura los 3 pedidos iniciales de laboratorio. */
     fun resetOrders() {
         _ordersFlow.value = initialOrders
     }

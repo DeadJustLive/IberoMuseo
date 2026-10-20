@@ -57,6 +57,10 @@ class CatalogViewModel : ViewModel() {
         _uiState.value = current.copy(selectedCategory = null, showAllProducts = false)
     }
 
+    fun resetToCategoryHome() {
+        onBackToCategories()
+    }
+
     fun onApplyFilters(category: CatalogCategory?, maxPriceClp: Double?, onlyVirtual: Boolean) {
         val current = _uiState.value as? CatalogUiState.Success ?: defaultSuccessState()
         _uiState.value = current.copy(

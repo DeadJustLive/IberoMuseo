@@ -2,17 +2,18 @@
 // @id(feature.catalog.route)
 // @kind(component)
 // @limit(lines: 160)
-// @contract(composable: CatalogRoute(viewModel, onItemClick, onAddToCart, onOpenFavorites, onOpenScanner, modifier)
+// @contract(composable: CatalogRoute(viewModel, onItemClick, onAddToCart, onOpenFavorites, onOpenScanner, resetTrigger, modifier)
 // @relates(feature.catalog.state)
 // @relates(feature.catalog.viewmodel)
 // @relates(feature.catalog.screen)
 // @relates(feature.catalog.model)
 // @relates(feature.catalog.filterdialog)
-// @desc(Route stateful del Catálogo: conecta ViewModel, abre FilterFullScreenDialog y expone callbacks hacia Detalle, Carrito, Favoritos y Escáner)
+// @desc(Route stateful del Catálogo: conecta ViewModel, soporta resetTrigger de navbar, abre FilterFullScreenDialog y expone callbacks)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,13 +35,21 @@ fun CatalogRoute(
     onItemClick: (String) -> Unit = {},
     onAddToCart: (String) -> Unit = {},
     onOpenFavorites: () -> Unit = {},
-    onOpenScanner: () -> Unit = {}
+    onOpenScanner: () -> Unit = {},
+    resetTrigger: Int = 0,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     var selectedTab by remember { mutableStateOf(CatalogTabType.COURSES) }
     var showFilterDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(resetTrigger) {
+        if (resetTrigger > 0) {
+            query = ""
+            viewModel.resetToCategoryHome()
+        }
+    }
 
     val success = uiState as? CatalogUiState.Success
     var draftCategory by remember(success?.selectedCategory) { mutableStateOf(success?.selectedCategory) }
@@ -85,7 +94,7 @@ fun CatalogRoute(
         },
         onOpenFavorites = onOpenFavorites,
         onOpenScanner = onOpenScanner,
-        hasActiveFilters = success?.hasActiveFilters == true
+        hasActiveFilters = success?.hasActiveFilters == true,
     )
 
     FilterFullScreenDialog(
@@ -107,14 +116,14 @@ fun CatalogRoute(
             draftOnlyVirtual = false
             viewModel.onClearFilters()
             showFilterDialog = false
-        }
+        },
     )
 }
 
 private fun mapProductsToCards(
     uiState: CatalogUiState,
     query: String,
-    favoriteIds: Set<String>
+    favoriteIds: Set<String>,
 ): List<CatalogCardModel> {
     val success = uiState as? CatalogUiState.Success ?: return emptyList()
     val source: List<CatalogProduct> = success.allProducts.ifEmpty { CatalogSampleData.allProducts }
@@ -135,7 +144,6 @@ private fun mapProductsToCards(
                 priceLabel = formatClpPrice(product.price),
                 isFavorite = product.id in favoriteIds,
                 modalityBadge = product.modalityBadge,
-                emoji = product.emoji
             )
         }
 }

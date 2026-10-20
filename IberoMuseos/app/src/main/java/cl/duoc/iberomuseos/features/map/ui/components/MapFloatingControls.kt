@@ -4,8 +4,9 @@
 // @limit(lines: 100)
 // @contract(composable: MapFloatingControls(isExpanded, onToggleExpanded, onCenterMap, onZoomIn, onZoomOut, modifier)
 // @relates(feature.map.screen)
+// @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Controles flotantes colapsables de mapa: centrado en Iberoamérica y zoom + / -)
+// @desc(Controles flotantes colapsables de mapa con iconos SVG personalizados: centrado en Iberoamérica y zoom + / -)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.components
 
@@ -20,16 +21,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 
 @Composable
 fun MapFloatingControls(
@@ -55,7 +57,12 @@ fun MapFloatingControls(
                 modifier = Modifier.size(44.dp),
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                    Text(text = "🎯", fontSize = 20.sp)
+                    Icon(
+                        imageVector = MuseoIcons.TargetCenter,
+                        contentDescription = "Centrar en Iberoamérica",
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
             }
         }
@@ -73,19 +80,15 @@ fun MapFloatingControls(
             ) {
                 if (isExpanded) {
                     IconButton(onClick = onZoomOut, modifier = Modifier.size(38.dp)) {
-                        Text(text = "−", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Icon(imageVector = MuseoIcons.ZoomOut, contentDescription = "Alejar mapa", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
                     }
                 }
                 IconButton(onClick = onToggleExpanded, modifier = Modifier.size(44.dp)) {
-                    Text(
-                        text = if (isExpanded) "✕" else "🧭",
-                        fontSize = 20.sp,
-                        color = if (isExpanded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                    )
+                    Icon(imageVector = if (isExpanded) Icons.Default.Close else MuseoIcons.Compass, contentDescription = "Controles de mapa", tint = if (isExpanded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                 }
                 if (isExpanded) {
                     IconButton(onClick = onZoomIn, modifier = Modifier.size(38.dp)) {
-                        Text(text = "+", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Icon(imageVector = MuseoIcons.ZoomIn, contentDescription = "Acercar mapa", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
                     }
                 }
             }

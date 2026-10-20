@@ -87,7 +87,7 @@ fun FilterFullScreenDialog(
                             FilterChip(
                                 selected = selectedCategory == category,
                                 onClick = { onSelectCategory(category) },
-                                label = { Text("${category.emoji} ${category.shortTitle}") }
+                                label = { Text(category.shortTitle) }
                             )
                         }
                     }

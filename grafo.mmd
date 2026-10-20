@@ -6,18 +6,26 @@ graph LR
     core_error["core.error (model)"]
     core_error_crashhandler["core.error.crashhandler (service)"]
     core_error_mapper["core.error.mapper (util)"]
+    core_network_connectivity["core.network.connectivity (service)"]
     core_network_error["core.network.error (model)"]
     core_network_safecall["core.network.safecall (util)"]
+    core_notification_helper["core.notification.helper (service)"]
     core_presentation_baseviewmodel["core.presentation.baseviewmodel (view)"]
     core_theme["core.theme (theme)"]
     core_theme_color["core.theme.color (theme)"]
     core_theme_shape["core.theme.shape (theme)"]
     core_theme_spacing["core.theme.spacing (theme)"]
     core_theme_type["core.theme.type (theme)"]
+    core_ui_domainicons["core.ui.domainicons (component)"]
+    core_ui_icons["core.ui.icons (component)"]
     data_assetreader["data.assetreader (service)"]
     data_catalog_dto["data.catalog.dto (model)"]
     data_catalog_model["data.catalog.model (model)"]
     data_catalog_source["data.catalog.source (service)"]
+    data_local_daos["data.local.daos (service)"]
+    data_local_db["data.local.db (service)"]
+    data_local_entities["data.local.entities (model)"]
+    data_local_sync["data.local.sync (service)"]
     docs_auditoria_rendimiento["docs.auditoria_rendimiento (doc)"]
     docs_backlog_requisitos["docs.backlog_requisitos (doc)"]
     docs_convenciones["docs.convenciones (doc)"]
@@ -160,6 +168,9 @@ graph LR
     app_main --> core_theme
     app_main --> app_root
     app_entry --> core_error_crashhandler
+    app_entry --> core_network_connectivity
+    app_entry --> core_notification_helper
+    app_entry --> data_local_sync
     app_root --> app_main
     app_root --> feature_shell
     app_root --> splash_route
@@ -178,11 +189,21 @@ graph LR
     core_theme --> core_theme_type
     core_theme --> core_theme_shape
     core_theme --> core_theme_spacing
+    core_ui_domainicons --> core_ui_icons
+    core_ui_icons --> core_ui_domainicons
     data_assetreader --> core_error
     data_catalog_source --> data_assetreader
     data_catalog_source --> data_catalog_dto
     data_catalog_source --> data_catalog_model
     data_catalog_dto --> data_catalog_model
+    data_local_daos --> data_local_entities
+    data_local_db --> data_local_entities
+    data_local_db --> data_local_daos
+    data_local_sync --> data_local_db
+    data_local_sync --> data_local_daos
+    data_local_sync --> data_local_entities
+    data_local_sync --> feature_cart_model
+    data_local_sync --> feature_cart_sampledata
     feature_auth_model --> feature_auth_state
     feature_auth_model --> feature_auth_viewmodel
     feature_auth_previews --> feature_auth_screen
@@ -235,6 +256,7 @@ graph LR
     feature_cart_state --> feature_cart_route
     feature_cart_state --> feature_cart_viewmodel
     feature_cart_itemcard --> feature_cart_model
+    feature_cart_itemcard --> core_ui_icons
     feature_cart_itemcard --> core_theme
     feature_cart_summarycard --> feature_cart_model
     feature_cart_summarycard --> feature_cart_itemcard
@@ -329,15 +351,18 @@ graph LR
     feature_checkout_route --> feature_checkout_screen
     feature_checkout_screen --> feature_checkout_state
     feature_checkout_screen --> feature_checkout_stateviews
+    feature_checkout_screen --> core_ui_icons
     feature_checkout_screen --> core_theme
     feature_checkout_state --> feature_checkout_model
     feature_checkout_stateviews --> feature_checkout_state
+    feature_checkout_stateviews --> core_ui_icons
     feature_checkout_stateviews --> core_theme
     feature_checkout_viewmodel --> feature_checkout_state
     feature_checkout_viewmodel --> feature_checkout_model
     feature_checkout_viewmodel --> feature_orders_sampledata
     feature_checkout_viewmodel --> feature_orders_model
     feature_debug_dialog --> feature_orders_sampledata
+    feature_debug_dialog --> core_notification_helper
     feature_debug_dialog --> core_theme
     home_sampledata --> home_models
     home_sampledata --> feature_shell_destination
@@ -394,12 +419,15 @@ graph LR
     feature_map_screen --> core_theme
     feature_map_state --> feature_map_model
     feature_map_floating_controls --> feature_map_screen
+    feature_map_floating_controls --> core_ui_icons
     feature_map_floating_controls --> core_theme
     feature_map_floating_topbar --> feature_map_screen
     feature_map_floating_topbar --> feature_map_model
+    feature_map_floating_topbar --> core_ui_icons
     feature_map_floating_topbar --> core_theme
     feature_map_peek_card --> feature_map_screen
     feature_map_peek_card --> feature_map_model
+    feature_map_peek_card --> core_ui_icons
     feature_map_peek_card --> core_theme
     feature_map_detail_previews --> feature_map_detail_screen
     feature_map_detail_previews --> feature_map_detail_state
@@ -418,8 +446,10 @@ graph LR
     feature_map_detail_state --> feature_map_model
     feature_map_detail_body --> feature_map_detail_screen
     feature_map_detail_body --> feature_map_detail_state
+    feature_map_detail_body --> core_ui_icons
     feature_map_detail_body --> core_theme
     feature_map_detail_footer --> feature_map_detail_screen
+    feature_map_detail_footer --> core_ui_icons
     feature_map_detail_footer --> core_theme
     feature_map_viewmodel --> feature_map_model
     feature_map_viewmodel --> feature_map_data_source
@@ -442,6 +472,7 @@ graph LR
     feature_orders_screen --> feature_orders_state
     feature_orders_screen --> feature_orders_model
     feature_orders_screen --> feature_orders_detaildialog
+    feature_orders_screen --> core_ui_icons
     feature_orders_screen --> core_theme
     feature_orders_state --> feature_orders_model
     feature_orders_detaildialog --> feature_orders_model
@@ -487,14 +518,22 @@ graph LR
     settings_row --> core_theme
     settings_viewmodel --> settings_uistate
     settings_viewmodel --> settings_sampledata
+    feature_shell_destination --> core_ui_icons
+    feature_shell_brandbar --> core_ui_icons
     feature_shell_brandbar --> core_theme
     feature_shell --> feature_shell_destination
     feature_shell --> feature_shell_brandbar
     feature_shell --> feature_shell_navhost
+    feature_shell --> core_network_connectivity
+    feature_shell --> core_notification_helper
+    feature_shell --> data_local_sync
+    feature_shell --> core_ui_icons
     feature_shell --> feature_debug_dialog
     feature_shell --> feature_scanner_dialog
     feature_shell --> core_theme
     feature_shell_navhost --> feature_shell_destination
+    feature_shell_navhost --> data_local_sync
+    feature_shell_navhost --> feature_catalog_sampledata
     feature_shell_navhost --> home_route
     feature_shell_navhost --> feature_catalog_route
     feature_shell_navhost --> feature_catalog_detail_route
@@ -520,9 +559,11 @@ graph LR
     feature_shipping_screen --> feature_shipping_state
     feature_shipping_screen --> feature_shipping_model
     feature_shipping_screen --> feature_shipping_card
+    feature_shipping_screen --> core_ui_icons
     feature_shipping_screen --> core_theme
     feature_shipping_state --> feature_shipping_model
     feature_shipping_card --> feature_shipping_model
+    feature_shipping_card --> core_ui_icons
     feature_shipping_card --> core_theme
     feature_shipping_viewmodel --> feature_shipping_model
     feature_shipping_viewmodel --> feature_shipping_calculator

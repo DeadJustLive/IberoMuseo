@@ -34,12 +34,7 @@ import kotlinx.coroutines.launch
 
 /**
  * ViewModel del Home. Expone el estado de la pantalla como [StateFlow] y obtiene el curso destacado
- * desde el asset sintético a través de [AssetCatalogSource] (T05). Los paneles y la solicitud activa
- * siguen siendo locales ([HomeSampleData]).
- *
- * Si la carga falla, publica [HomeUiState.Error] con el mensaje de [AppError]; la corrutina viaja con
- * [exceptionHandler] de [BaseViewModel] como red de seguridad. No depende del SDK salvo en la
- * [factory], por lo que la clase es testeable en JVM.
+ * desde el asset sintético a través de [AssetCatalogSource].
  */
 class HomeViewModel(
     private val catalogSource: AssetCatalogSource,
@@ -76,12 +71,12 @@ class HomeViewModel(
         _uiState.value = HomeUiState.Error(error.userMessage)
     }
 
-    /** Transforma el ítem de dominio en el modelo de presentación del Home (reglas §1). */
+    /** Transforma el ítem de dominio en el modelo de presentación del Home con fotografía de obra. */
     private fun CatalogItem.toFeaturedCourse(): FeaturedCourse = FeaturedCourse(
         id = id,
         title = name,
         subtitle = meta,
-        imageUrl = imageUrl,
+        imageUrl = "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=900&q=80",
     )
 
     companion object {

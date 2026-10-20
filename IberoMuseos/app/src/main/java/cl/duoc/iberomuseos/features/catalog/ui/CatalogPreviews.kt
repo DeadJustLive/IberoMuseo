@@ -18,8 +18,26 @@ import cl.duoc.iberomuseos.features.catalog.data.CatalogSampleData
 import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 
 private val sampleCards = listOf(
-    CatalogCardModel("course-001", "COURSES", "Curso: Museografía Contemporánea", "", "40 horas · Certificado", "$45.000", isFavorite = true, modalityBadge = "💻 Virtual · 0 kg", emoji = "🏛️"),
-    CatalogCardModel("publication-001", "PUBLICATIONS", "Guía de Conservación Preventiva", "", "Tapa dura · Edición 2026", "$18.500", isFavorite = false, modalityBadge = "📦 Físico · 0.45 kg", emoji = "📕")
+    CatalogCardModel(
+        id = "course-001",
+        type = "COURSES",
+        title = "Curso: Museografía Contemporánea",
+        imageUrl = "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=900&q=80",
+        metadata = "40 horas · Certificado",
+        priceLabel = "$45.000",
+        isFavorite = true,
+        modalityBadge = "Virtual · 0 kg"
+    ),
+    CatalogCardModel(
+        id = "publication-001",
+        type = "PUBLICATIONS",
+        title = "Guía de Conservación Preventiva",
+        imageUrl = "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=80",
+        metadata = "Tapa dura · Edición 2026",
+        priceLabel = "$18.500",
+        isFavorite = false,
+        modalityBadge = "Físico · 0.45 kg"
+    )
 )
 
 @Preview(showBackground = true, name = "1. Catálogo Home Categorías 2x2")

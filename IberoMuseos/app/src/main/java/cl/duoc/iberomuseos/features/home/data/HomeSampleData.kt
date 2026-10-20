@@ -5,7 +5,7 @@
 // @contract(data: panels, activeOrder)
 // @relates(home.models)
 // @relates(feature.shell.destination)
-// @desc(Datos sintéticos locales del Home (paneles y solicitud activa)
+// @desc(Datos sintéticos locales del Home (paneles con fotografías de museo y arte, y pedido activo)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.data
 
@@ -14,12 +14,8 @@ import cl.duoc.iberomuseos.features.home.model.HomePanel
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
 /**
- * Datos sintéticos locales del Home, coherentes con una respuesta de API real.
- *
- * Las URLs son obras de dominio público de Wikimedia Commons tomadas de
- * `mockups/home/home_screen.html`. T08/T16 reemplazarán esta fuente por el repositorio real;
- * la UI no cambia porque solo consume [cl.duoc.iberomuseos.features.home.ui.HomeUiState]. El curso
- * destacado ya no vive aquí: lo aporta el asset sintético (ver `HomeViewModel`).
+ * Datos sintéticos locales del Home con fotografías de obras de arte y contexto museológico
+ * servidas por URL HTTPS de alta disponibilidad para cada sección.
  */
 object HomeSampleData {
 
@@ -30,7 +26,7 @@ object HomeSampleData {
             title = "Mapa de Museos Virtuales",
             subtitle = "Explora 35 iniciativas museográficas iberoamericanas con coordenadas interactivas y fichas de proyecto.",
             cta = "Abrir Mapa Interactivo",
-            imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Guti%C3%A9rrez%2C_the_Americas%2C_1562.jpg/960px-Guti%C3%A9rrez%2C_the_Americas%2C_1562.jpg",
+            imageUrl = "https://images.unsplash.com/photo-1554907984-15263bfd63bd?auto=format&fit=crop&w=900&q=80",
             onClickLabel = "Abrir el Mapa de Museos Virtuales de Iberoamérica",
         ),
         HomePanel(
@@ -39,7 +35,7 @@ object HomeSampleData {
             title = "Cursos y Formación",
             subtitle = "Especializaciones en museografía contemporánea, conservación preventiva y gestión cultural.",
             cta = "Ver Cursos Disponibles",
-            imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hampisch_Interior_of_a_gallery_of_paintings.jpg/960px-Hampisch_Interior_of_a_gallery_of_paintings.jpg",
+            imageUrl = "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=80",
             onClickLabel = "Ver los cursos y programas de formación",
         ),
         HomePanel(
@@ -48,7 +44,7 @@ object HomeSampleData {
             title = "Materiales",
             subtitle = "Papel Japón, adhesivos y materiales de archivo patrimonial.",
             cta = "Catálogo",
-            imageUrl = "https://upload.wikimedia.org/wikipedia/commons/3/30/Painting_Art_Conservation_%26_Restoration.jpg",
+            imageUrl = "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=900&q=80",
             onClickLabel = "Ver el catálogo de materiales de conservación",
         ),
         HomePanel(
@@ -57,15 +53,15 @@ object HomeSampleData {
             title = "Libros & Merch",
             subtitle = "Manuales técnicos y publicaciones de difusión del museo.",
             cta = "Explorar",
-            imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Closeup_of_old_books_in_the_library.jpg/960px-Closeup_of_old_books_in_the_library.jpg",
+            imageUrl = "https://images.unsplash.com/photo-1507842229356-51c61504d3ab?auto=format&fit=crop&w=900&q=80",
             onClickLabel = "Explorar publicaciones y merchandising",
         ),
     )
 
-    /** Solicitud activa de ejemplo. Poner en `null` para ver la card de curso destacado. */
+    /** Pedido activo de ejemplo. Poner en `null` para ver la card de curso destacado. */
     val activeOrder: ActiveOrderSummary = ActiveOrderSummary(
         id = "2026-04",
-        title = "Solicitud #2026-04",
+        title = "Pedido #2026-04",
         status = "En proceso",
         detail = "Despacho vía Starken (CL) · 2 ítems físicos",
         progress = 0.6f,

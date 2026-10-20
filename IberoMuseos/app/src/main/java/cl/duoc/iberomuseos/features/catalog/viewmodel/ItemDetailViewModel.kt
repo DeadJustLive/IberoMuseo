@@ -81,7 +81,7 @@ class ItemDetailViewModel : ViewModel() {
     fun onAddToCartFeedback() {
         val current = _uiState.value as? ItemDetailUiState.Success ?: return
         _uiState.value = current.copy(
-            addedFeedback = "✓ Añadido al carrito (${current.quantity} ud. · ${current.subtotalLabel})"
+            addedFeedback = "Añadido al carrito (${current.quantity} ud. · ${current.subtotalLabel})"
         )
     }
 

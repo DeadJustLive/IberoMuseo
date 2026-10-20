@@ -5,7 +5,7 @@
 // @contract(composable: OrderDetailDialog(order, onDismiss, modifier)
 // @relates(feature.orders.model)
 // @relates(core.theme)
-// @desc(ModalBottomSheet de detalle de solicitud con línea de tiempo de trazabilidad, ítems adquiridos y desglose financiero)
+// @desc(ModalBottomSheet de detalle de pedido con línea de tiempo de trazabilidad, ítems adquiridos y desglose financiero)
 // @pca:end
 package cl.duoc.iberomuseos.features.orders.ui.components
 
@@ -37,9 +37,6 @@ import cl.duoc.iberomuseos.features.orders.model.OrderSummary
 
 private val STEP_DOT_SIZE = 26.dp
 
-/**
- * BottomSheet de detalle de solicitud (`T17-01`) fiel a `mockups/orders/my_orders.html`.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrderDetailDialog(
@@ -72,7 +69,7 @@ fun OrderDetailContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column {
-                Text(text = "Solicitud ${order.code}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(text = "Pedido ${order.code}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(text = order.dateLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             OrderStatusBadge(status = order.status)
@@ -119,12 +116,12 @@ fun OrderTraceabilityTimeline(currentStatus: OrderStatus, modifier: Modifier = M
                 val dotFg = if (isDone || isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                     Box(modifier = Modifier.size(STEP_DOT_SIZE).clip(CircleShape).background(dotBg), contentAlignment = Alignment.Center) {
-                        Text(text = if (isDone) "✓" else step.stepIndex.toString(), style = MaterialTheme.typography.labelSmall, color = dotFg)
+                        Text(text = step.stepIndex.toString(), style = MaterialTheme.typography.labelSmall, color = dotFg)
                     }
                     Text(text = step.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
                 }
                 if (index < OrderStatus.entries.lastIndex) {
-                    Text(text = "→", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = "—", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -148,7 +145,6 @@ fun OrderStatusBadge(status: OrderStatus, modifier: Modifier = Modifier) {
     }
 }
 
-/** Formatea montos enteros en CLP con separador de miles '.'. */
 fun formatOrderClp(amount: Int): String {
     val grouped = amount.toString().reversed().chunked(3).joinToString(".").reversed()
     return "$$grouped"

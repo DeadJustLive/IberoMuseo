@@ -10,16 +10,16 @@
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.model
 
-/** Las 4 categorías del Catálogo alineadas con catalog_home.html y catalog_products_grid.html. */
+/** Las 4 categorías del Catálogo con fotografías reales de arte y museos. */
 enum class CatalogCategory(
     val title: String,
     val shortTitle: String,
-    val emoji: String
+    val imageUrl: String
 ) {
-    COURSES("Cursos y Programas", "Cursos", "📚"),
-    PUBLICATIONS("Publicaciones Museológicas", "Publicaciones", "📖"),
-    MERCH("Merchandising", "Merch", "🛍️"),
-    MATERIALS("Materiales de Conservación", "Conservación", "🧪")
+    COURSES("Cursos y Programas", "Cursos", "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=800&q=80"),
+    PUBLICATIONS("Publicaciones Museológicas", "Publicaciones", "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80"),
+    MERCH("Merchandising", "Merch", "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80"),
+    MATERIALS("Materiales de Conservación", "Conservación", "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80")
 }
 
 /** Modelo unificado de producto o curso del catálogo con peso y especificaciones 2x2. */
@@ -32,12 +32,11 @@ data class CatalogProduct(
     val price: Double,
     val weightKg: Double,
     val imageUrl: String,
-    val emoji: String = category.emoji,
     val specs: List<Pair<String, String>> = emptyList()
 ) {
     val isVirtual: Boolean get() = weightKg <= 0.0
     val modalityBadge: String
-        get() = if (isVirtual) "💻 Virtual · 0 kg" else "📦 Físico · ${formatBadgeWeight(weightKg)}"
+        get() = if (isVirtual) "Virtual · 0 kg" else "Físico · ${formatBadgeWeight(weightKg)}"
 }
 
 data class CatalogCourse(

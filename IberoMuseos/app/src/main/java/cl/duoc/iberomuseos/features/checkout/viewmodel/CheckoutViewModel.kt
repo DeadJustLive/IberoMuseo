@@ -97,7 +97,7 @@ class CheckoutViewModel : ViewModel() {
                         totalClp = form.totalClp,
                         items = listOf(
                             OrderLineItem(
-                                title = "Solicitud Museológica Confirmada",
+                                title = "Pedido Museológico Confirmado",
                                 modalityLabel = "Patrimonio & Catálogo",
                                 priceClp = form.itemsSubtotalClp,
                             ),

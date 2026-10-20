@@ -5,8 +5,9 @@
 // @contract(composable: MuseumDetailBody(item, modifier)
 // @relates(feature.map.detail.screen)
 // @relates(feature.map.detail.state)
+// @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Cuerpo visual del detalle de museo: hero con badge, datos, coordenadas y especialidades)
+// @desc(Cuerpo visual del detalle de museo con fotografía real AsyncImage e iconos SVG sin emojis)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.detail.components
 
@@ -20,9 +21,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,13 +39,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.LocalSpacing
+import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.map.ui.detail.MuseumDetailUiState
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+
+private const val DEFAULT_MUSEUM_PHOTO =
+    "https://images.unsplash.com/photo-1554907984-15263bfd63bd?auto=format&fit=crop&w=900&q=80"
 
 @Composable
 fun MuseumDetailBody(
@@ -48,47 +56,34 @@ fun MuseumDetailBody(
     modifier: Modifier = Modifier,
 ) {
     val s = LocalSpacing.current
+    val photoUrl = item.imageUrl?.takeIf { it.isNotBlank() } ?: DEFAULT_MUSEUM_PHOTO
+
     Column(
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
     ) {
-        // Hero Image con Badge de País
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
-            if (!item.imageUrl.isNullOrBlank()) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(item.imageUrl)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = item.name,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(text = "🏛️", fontSize = 48.sp)
-                }
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(imageVector = MuseoIcons.Museum, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
             }
-
-            // Badge de país y ciudad
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current).data(photoUrl).crossfade(true).build(),
+                contentDescription = item.name,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(s.sm),
+                modifier = Modifier.align(Alignment.BottomStart).padding(s.sm),
             ) {
-                Text(
-                    text = "${item.city} · ${item.country}",
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                )
+                Text(text = "${item.city} · ${item.country}", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
             }
         }
 
@@ -105,7 +100,6 @@ fun MuseumDetailBody(
                 color = MaterialTheme.colorScheme.primary,
             )
 
-            // Tarjeta de coordenadas geográficas
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant,
@@ -116,7 +110,12 @@ fun MuseumDetailBody(
                     horizontalArrangement = Arrangement.spacedBy(s.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = "📍")
+                    Icon(
+                        imageVector = Icons.Filled.Place,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Text(
                         text = "${stringResource(R.string.museum_detail_coordinates)} ${item.coordinatesLabel}",
                         style = MaterialTheme.typography.bodySmall,
@@ -124,7 +123,6 @@ fun MuseumDetailBody(
                 }
             }
 
-            // Proyecto e Investigación Virtual
             Text(
                 text = stringResource(R.string.museum_detail_virtual_project),
                 style = MaterialTheme.typography.titleMedium,
@@ -136,7 +134,6 @@ fun MuseumDetailBody(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            // Áreas de Especialización
             if (item.specialties.isNotEmpty()) {
                 Text(
                     text = stringResource(R.string.museum_detail_specialties),

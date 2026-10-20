@@ -36,9 +36,9 @@ sealed interface ItemDetailUiState {
         val totalWeightKg: Double get() = weightKg * quantity
         val modalityBannerLabel: String
             get() = if (isVirtual) {
-                "💻 MODALIDAD VIRTUAL · 0.0 KG"
+                "MODALIDAD VIRTUAL · 0.0 KG"
             } else {
-                "📦 PRODUCTO FÍSICO · ${formatBadgeWeight(weightKg).uppercase()}"
+                "PRODUCTO FÍSICO · ${formatBadgeWeight(weightKg).uppercase()}"
             }
         val subtotalLabel: String
             get() = formatClpPrice(unitPrice * quantity)

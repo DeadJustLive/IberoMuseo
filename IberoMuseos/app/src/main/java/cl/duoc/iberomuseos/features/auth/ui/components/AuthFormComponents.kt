@@ -21,9 +21,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -141,7 +145,10 @@ fun AuthStatusBanner(uiState: AuthUiState, onRetry: () -> Unit, modifier: Modifi
         }
         is AuthUiState.Error -> Surface(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.errorContainer) {
             Column(modifier = Modifier.padding(spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                Text("⚠️ ${uiState.errorTitle} (${uiState.errorCode})", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                    Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                    Text("${uiState.errorTitle} (${uiState.errorCode})", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                }
                 Text(uiState.errorMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
                 OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text("Reintentar conexión") }
             }
@@ -154,7 +161,13 @@ fun AuthStatusBanner(uiState: AuthUiState, onRetry: () -> Unit, modifier: Modifi
 fun AuthLabSimulationBar(onNormal: () -> Unit, onDelay: () -> Unit, onError: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         TextButton(onClick = onNormal) { Text("Estado Normal", style = MaterialTheme.typography.labelSmall) }
-        TextButton(onClick = onDelay) { Text("⏳ Demora API", style = MaterialTheme.typography.labelSmall) }
-        TextButton(onClick = onError) { Text("⚠️ Error 504", style = MaterialTheme.typography.labelSmall) }
+        TextButton(onClick = onDelay) {
+            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(14.dp).padding(end = spacing.xxs))
+            Text("Demora API", style = MaterialTheme.typography.labelSmall)
+        }
+        TextButton(onClick = onError) {
+            Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(14.dp).padding(end = spacing.xxs))
+            Text("Error 504", style = MaterialTheme.typography.labelSmall)
+        }
     }
 }

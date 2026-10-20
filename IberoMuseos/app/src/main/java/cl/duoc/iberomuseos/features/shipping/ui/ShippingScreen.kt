@@ -6,8 +6,9 @@
 // @relates(feature.shipping.state)
 // @relates(feature.shipping.model)
 // @relates(feature.shipping.card)
+// @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Pantalla stateless del Cotizador de Envíos: selector de destino, peso, regla Capa 8, couriers, compartir y paso al pago)
+// @desc(Pantalla stateless del Cotizador de Envíos con iconos vectoriales SVG: destino, peso, regla Capa 8, couriers y paso al pago)
 // @pca:end
 package cl.duoc.iberomuseos.features.shipping.ui
 
@@ -16,9 +17,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -26,6 +30,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -36,14 +41,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.shipping.model.ShippingDestination
 import cl.duoc.iberomuseos.features.shipping.ui.components.CourierQuoteCard
 import cl.duoc.iberomuseos.features.shipping.ui.components.formatShippingClp
 
-/**
- * Pantalla stateless del Cotizador de Envíos (`T13-01` / `US-11..13`).
- */
 @Composable
 fun ShippingScreen(
     uiState: ShippingUiState,
@@ -119,16 +123,22 @@ private fun ShippingSuccessContent(
         }
         item(key = "capa8") {
             Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
-                Text(text = "ℹ️ Regla Capa 8: Solo los libros y materiales físicos suman peso (${state.weightKg} kg). Los cursos virtuales pesan 0.0 kg y están exentos de flete.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(spacing.sm))
+                Row(modifier = Modifier.padding(spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                    Icon(imageVector = MuseoIcons.PhysicalPackage, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
+                    Text(text = "Regla Capa 8: Solo los libros y materiales físicos suman peso (${state.weightKg} kg). Los cursos virtuales pesan 0.0 kg y están exentos de flete.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
             }
         }
         if (state.isVirtualOnly) {
             item(key = "virtual_exempt") {
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                        Text(text = "💻 Exento de Envío (EC-SHIP-01 · 0.0 kg)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                            Icon(imageVector = MuseoIcons.VirtualCourse, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp))
+                            Text(text = "Exento de Envío (EC-SHIP-01 · 0.0 kg)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
                         Text(text = "Tu pedido contiene únicamente Cursos Virtuales (0.0 kg). No requiere selección de courier ni genera cobro de despacho ($0 CLP).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Button(onClick = { onProceedToCheckout("Exento · Modalidad Digital (0 kg)", 0) }, modifier = Modifier.fillMaxWidth()) { Text(text = "Pasar directo al pago ($0 Envío) →") }
+                        Button(onClick = { onProceedToCheckout("Exento · Modalidad Digital (0 kg)", 0) }, modifier = Modifier.fillMaxWidth()) { Text(text = "Pasar directo al pago ($0 Envío)") }
                     }
                 }
             }
@@ -139,7 +149,7 @@ private fun ShippingSuccessContent(
             if (state.allRestricted) {
                 item(key = "all_restricted") {
                     Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
-                        Text(text = "⚠️ Ningún courier disponible (EC-SHIP-05): Reduce el peso físico en tu carrito (máx. 50 kg internacional / 30 kg nacional) para habilitar el despacho.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(spacing.sm))
+                        Text(text = "Ningún courier disponible (EC-SHIP-05): Reduce el peso físico en tu carrito (máx. 50 kg internacional / 30 kg nacional) para habilitar el despacho.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(spacing.sm))
                     }
                 }
             }
@@ -151,7 +161,11 @@ private fun ShippingSuccessContent(
                         val label = if (selected != null) "Continuar a pasarela de pago (${formatShippingClp(costClp)} CLP)" else "Continuar al pago (Sin courier viable)"
                         Text(text = label)
                     }
-                    OutlinedButton(onClick = onShareQuote, modifier = Modifier.fillMaxWidth()) { Text(text = "🔗 Compartir cotización") }
+                    OutlinedButton(onClick = onShareQuote, modifier = Modifier.fillMaxWidth()) {
+                        Icon(imageVector = MuseoIcons.ShareNodes, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(text = "Compartir cotización")
+                    }
                 }
             }
         }
@@ -160,14 +174,10 @@ private fun ShippingSuccessContent(
 
 @Composable
 private fun ShippingLoadingView(isDelayed: Boolean, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(spacing.md, Alignment.CenterVertically),
-    ) {
+    Column(modifier = modifier.fillMaxSize().padding(spacing.lg), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.md, Alignment.CenterVertically)) {
         if (isDelayed) {
             Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
-                Text(text = "⏳ Consultando tarifas de couriers... El servicio presenta demora al validar cobertura internacional.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(spacing.sm))
+                Text(text = "Consultando tarifas de couriers... El servicio presenta demora al validar cobertura internacional.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(spacing.sm))
             }
         }
         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
@@ -177,15 +187,11 @@ private fun ShippingLoadingView(isDelayed: Boolean, modifier: Modifier = Modifie
 
 @Composable
 private fun ShippingErrorView(message: String, onRetry: () -> Unit, onUseCachedRates: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(spacing.md, Alignment.CenterVertically),
-    ) {
-        Text(text = "⚠️", style = MaterialTheme.typography.displaySmall)
+    Column(modifier = modifier.fillMaxSize().padding(spacing.lg), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.md, Alignment.CenterVertically)) {
+        Icon(imageVector = MuseoIcons.WarningTriangle, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(44.dp))
         Text(text = "Error al consultar tarifas", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.error)
         Text(text = message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(text = "🔄 Reintentar cálculo") }
-        OutlinedButton(onClick = onUseCachedRates, modifier = Modifier.fillMaxWidth()) { Text(text = "📦 Usar tarifas locales en caché") }
+        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(text = "Reintentar cálculo") }
+        OutlinedButton(onClick = onUseCachedRates, modifier = Modifier.fillMaxWidth()) { Text(text = "Usar tarifas locales en caché") }
     }
 }

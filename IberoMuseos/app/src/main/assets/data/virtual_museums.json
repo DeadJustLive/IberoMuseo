@@ -8,7 +8,7 @@
       "Ley N.º 19.628 (vida privada, Chile)"
     ],
     "notice": "Datos 100 % sintéticos. No contienen información personal real ni de terceros.",
-    "lastUpdated": "2026-10-17"
+    "lastUpdated": "2026-10-20"
   },
   "museums": [
     {
@@ -22,7 +22,7 @@
       "longitude": -70.6432,
       "description": "Principal pinacoteca de Chile, con colecciones de arte chileno, latinoamericano y europeo. Su edificio histórico en el Parque Forestal es un hito del centro de Santiago.",
       "virtualVisitUrl": "https://www.mnba.gob.cl/",
-      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hampisch_Interior_of_a_gallery_of_paintings.jpg/960px-Hampisch_Interior_of_a_gallery_of_paintings.jpg"
+      "imageUrl": "https://images.unsplash.com/photo-1554907984-15263bfd63bd?auto=format&fit=crop&w=900&q=80"
     },
     {
       "id": "AR-MNBA",
@@ -35,7 +35,7 @@
       "longitude": -58.3930,
       "description": "Una de las instituciones de arte más importantes de Argentina, con un acervo que abarca desde el arte argentino del siglo XIX hasta el contemporáneo.",
       "virtualVisitUrl": "https://www.bellasartes.gob.ar/",
-      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Closeup_of_old_books_in_the_library.jpg/960px-Closeup_of_old_books_in_the_library.jpg"
+      "imageUrl": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=900&q=80"
     },
     {
       "id": "MX-MNA",
@@ -48,7 +48,7 @@
       "longitude": -99.1860,
       "description": "Resguarda la mayor colección de arte prehispánico de México, incluida la Piedra del Sol, en el emblemático edificio del Bosque de Chapultepec.",
       "virtualVisitUrl": "https://www.mna.inah.gob.mx/",
-      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Guti%C3%A9rrez%2C_the_Americas%2C_1562.jpg/960px-Guti%C3%A9rrez%2C_the_Americas%2C_1562.jpg"
+      "imageUrl": "https://images.unsplash.com/photo-1565060169194-19fabf63012c?auto=format&fit=crop&w=900&q=80"
     },
     {
       "id": "ES-PRADO",
@@ -61,7 +61,7 @@
       "longitude": -3.6921,
       "description": "Referente universal del arte europeo, con obras maestras de Velázquez, Goya y El Greco en el Paseo del Prado.",
       "virtualVisitUrl": "https://www.museodelprado.es/",
-      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/30/Painting_Art_Conservation_%26_Restoration.jpg"
+      "imageUrl": "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=900&q=80"
     },
     {
       "id": "PE-MALI",
@@ -74,7 +74,7 @@
       "longitude": -77.0368,
       "description": "Museo dedicado al arte peruano desde la época precolombina hasta la contemporánea, emplazado en el Palacio de la Exposición.",
       "virtualVisitUrl": "https://mali.pe/",
-      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hampisch_Interior_of_a_gallery_of_paintings.jpg/960px-Hampisch_Interior_of_a_gallery_of_paintings.jpg"
+      "imageUrl": "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=900&q=80"
     },
     {
       "id": "CO-MNC",
@@ -87,7 +87,7 @@
       "longitude": -74.0705,
       "description": "El museo más antiguo de Colombia, con colecciones de historia, arte y arqueología que recorren la memoria del país.",
       "virtualVisitUrl": "https://museonacional.gov.co/",
-      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Closeup_of_old_books_in_the_library.jpg/960px-Closeup_of_old_books_in_the_library.jpg"
+      "imageUrl": "https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&w=900&q=80"
     }
   ]
 }

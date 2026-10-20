@@ -15,7 +15,6 @@ import cl.duoc.iberomuseos.features.cart.model.CartItem
 /**
  * Carrito de muestra con la mezcla que ejercita la regla de negocio Capa 8:
  * un curso virtual (0 kg, sin despacho) junto a productos físicos con peso real.
- * Los `catalogItemId` apuntan a ítems de `CatalogSampleData` para la coherencia del MVP.
  */
 object CartSampleData {
 
@@ -30,7 +29,7 @@ object CartSampleData {
             quantity = 1,
             weightKg = 0.0,
             isVirtual = true,
-            thumbnailGlyph = "🎓",
+            thumbnailGlyph = "COURSES",
         ),
         CartItem(
             id = "cart-line-002",
@@ -42,7 +41,7 @@ object CartSampleData {
             quantity = 2,
             weightKg = 0.45,
             isVirtual = false,
-            thumbnailGlyph = "🧴",
+            thumbnailGlyph = "MATERIALS",
         ),
         CartItem(
             id = "cart-line-003",
@@ -54,7 +53,7 @@ object CartSampleData {
             quantity = 1,
             weightKg = 0.35,
             isVirtual = false,
-            thumbnailGlyph = "📕",
+            thumbnailGlyph = "PUBLICATIONS",
         ),
     )
 }

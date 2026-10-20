@@ -2,8 +2,10 @@
 // @id(feature.shell.navhost)
 // @kind(component)
 // @limit(lines: 180)
-// @contract(composable: MuseoShellNavHost(navController, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier)
+// @contract(composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier)
 // @relates(feature.shell.destination)
+// @relates(data.local.sync)
+// @relates(feature.catalog.sampledata)
 // @relates(home.route)
 // @relates(feature.catalog.route)
 // @relates(feature.catalog.detail.route)
@@ -14,7 +16,7 @@
 // @relates(feature.orders.route)
 // @relates(feature.cart.route)
 // @relates(settings.route)
-// @desc(NavHost del Shell central que conecta las 5 pestañas principales y las rutas secundarias de Detalle, Favoritos, Carrito, Checkout y Ajustes)
+// @desc(NavHost del Shell central conectado con CartSessionStore Room, reinicio de Catalogo y todas las rutas de la app)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
@@ -33,7 +35,9 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import cl.duoc.iberomuseos.data.local.CartSessionStore
 import cl.duoc.iberomuseos.features.cart.ui.CartRoute
+import cl.duoc.iberomuseos.features.catalog.data.CatalogSampleData
 import cl.duoc.iberomuseos.features.catalog.ui.CatalogRoute
 import cl.duoc.iberomuseos.features.catalog.ui.detail.ItemDetailRoute
 import cl.duoc.iberomuseos.features.catalog.ui.favorites.FavoritesRoute
@@ -51,6 +55,7 @@ private const val ROUTE_ITEM_DETAIL_PATTERN = "$ROUTE_ITEM_DETAIL_PREFIX/{itemId
 @Composable
 fun MuseoShellNavHost(
     navController: NavHostController,
+    catalogResetTrigger: Int,
     onNavigateTo: (Destination) -> Unit,
     onOpenDebugPanel: () -> Unit,
     onOpenScanner: () -> Unit,
@@ -59,6 +64,20 @@ fun MuseoShellNavHost(
 ) {
     var selectedCourier by rememberSaveable { mutableStateOf("Starken Nacional") }
     var selectedShippingCost by rememberSaveable { mutableIntStateOf(4070) }
+
+    val handleAddProductToCart: (String) -> Unit = { itemId ->
+        val product = CatalogSampleData.findProductById(itemId)
+        CartSessionStore.addCatalogItem(
+            catalogItemId = product.id,
+            title = product.title,
+            unitPrice = product.price,
+            weightKg = product.weightKg,
+            isVirtual = product.isVirtual,
+            type = product.category.name,
+            meta = product.subtitle,
+        )
+        onShowMessage("«${product.title}» añadido al carrito")
+    }
 
     NavHost(
         navController = navController,
@@ -74,8 +93,9 @@ fun MuseoShellNavHost(
         }
         composable(Destination.CATALOG.route) {
             CatalogRoute(
+                resetTrigger = catalogResetTrigger,
                 onItemClick = { itemId -> navController.navigate("$ROUTE_ITEM_DETAIL_PREFIX/$itemId") },
-                onAddToCart = { onShowMessage("Ítem añadido al carrito") },
+                onAddToCart = handleAddProductToCart,
                 onOpenFavorites = { onNavigateTo(Destination.FAVORITES) },
                 onOpenScanner = onOpenScanner,
             )
@@ -110,7 +130,7 @@ fun MuseoShellNavHost(
         composable(Destination.FAVORITES.route) {
             FavoritesRoute(
                 onItemClick = { itemId -> navController.navigate("$ROUTE_ITEM_DETAIL_PREFIX/$itemId") },
-                onAddToCart = { onShowMessage("Ítem añadido al carrito") },
+                onAddToCart = handleAddProductToCart,
                 onExploreCatalog = { onNavigateTo(Destination.CATALOG) },
             )
         }
@@ -129,7 +149,7 @@ fun MuseoShellNavHost(
             ItemDetailRoute(
                 itemId = entry.arguments?.getString("itemId"),
                 onBack = { navController.navigateUp() },
-                onAddToCart = { _, _ -> onShowMessage("Ítem añadido al carrito") },
+                onAddToCart = { itemId, _ -> handleAddProductToCart(itemId) },
             )
         }
     }

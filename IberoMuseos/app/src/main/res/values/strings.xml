@@ -6,7 +6,7 @@
     <string name="nav_catalog">Catálogo</string>
     <string name="nav_map">Mapa</string>
     <string name="nav_shipping">Envíos</string>
-    <string name="nav_orders">Solicitudes</string>
+    <string name="nav_orders">Pedidos</string>
 
     <!-- Navegación: rutas secundarias (engranaje del TopAppBar y carrito del encabezado de marca) -->
     <string name="nav_settings">Ajustes</string>
@@ -68,7 +68,7 @@
     <string name="settings_group_about">Acerca de la Aplicación</string>
     <string name="settings_personal_data">Datos Personales y Despacho</string>
     <string name="settings_personal_data_desc">Dirección simulada y teléfono de contacto</string>
-    <string name="settings_orders">Mis Solicitudes y Compras</string>
+    <string name="settings_orders">Mis Pedidos y Compras</string>
     <string name="settings_orders_desc">Historial y trazabilidad de pedidos</string>
     <string name="settings_wishlist">Mis Favoritos (Wishlist)</string>
     <string name="settings_wishlist_desc">Cursos y artículos guardados localmente</string>
@@ -101,8 +101,8 @@
     <string name="cart_loading">Cargando tu carrito…</string>
     <string name="cart_list_header">Productos en el carrito</string>
     <string name="cart_clear_action">Vaciar</string>
-    <string name="cart_modality_virtual">💻 Virtual · 0 kg</string>
-    <string name="cart_modality_physical">📦 Físico · %1$s kg</string>
+    <string name="cart_modality_virtual">Virtual · 0 kg</string>
+    <string name="cart_modality_physical">Físico · %1$s kg</string>
     <string name="cart_decrement_cd">Disminuir cantidad</string>
     <string name="cart_increment_cd">Aumentar cantidad</string>
     <string name="cart_subtotal_line">Subtotal %1$s</string>

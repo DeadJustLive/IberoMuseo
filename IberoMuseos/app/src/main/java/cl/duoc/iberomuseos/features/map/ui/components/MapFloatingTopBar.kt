@@ -5,8 +5,9 @@
 // @contract(composable: MapFloatingTopBar(searchQuery, onSearchQueryChange, activeCount, allMuseums, selectedCountry, onCountrySelected, modifier)
 // @relates(feature.map.screen)
 // @relates(feature.map.model)
+// @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Barra superior flotante de mapa con emblema, buscador y carrusel de chips con banderas)
+// @desc(Barra superior flotante de mapa con emblema SVG, buscador y carrusel de chips por país)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.components
 
@@ -40,7 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.map.model.VirtualMuseum
 
 @Composable
@@ -66,7 +67,12 @@ fun MapFloatingTopBar(
                     .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = "🏛️", fontSize = 20.sp)
+                Icon(
+                    imageVector = MuseoIcons.Museum,
+                    contentDescription = "Museo",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp),
+                )
             }
 
             Surface(
@@ -132,15 +138,15 @@ fun MapFloatingTopBar(
         ) {
             item {
                 MapFilterChip(
-                    label = "🌎 Todos",
+                    label = "Todos",
                     selected = selectedCountry == null,
                     onClick = { onCountrySelected(null) },
                 )
             }
             items(countriesWithCount) { (country, count) ->
-                val flag = countryFlag(country)
+                val code = countryFlag(country)
                 MapFilterChip(
-                    label = "$flag $country ($count)",
+                    label = "[$code] $country ($count)",
                     selected = selectedCountry == country,
                     onClick = { onCountrySelected(if (selectedCountry == country) null else country) },
                 )

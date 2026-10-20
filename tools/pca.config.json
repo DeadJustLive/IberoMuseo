@@ -174,12 +174,15 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MuseoApp.kt",
       "id": "app.entry",
       "kind": "component",
-      "limit": 30,
+      "limit": 60,
       "contract": null,
       "relates": [
-        "core.error.crashhandler"
+        "core.error.crashhandler",
+        "core.network.connectivity",
+        "core.notification.helper",
+        "data.local.sync"
       ],
-      "desc": "Clase Application de IberoMuseos: registra la red de seguridad anti-crash global"
+      "desc": "Clase Application de IberoMuseos: inicializa CrashHandler, ConnectivityObserver, canales de notificacion y Room OfflineFirstSyncManager"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MainActivity.kt",
@@ -371,34 +374,42 @@
       "kind": "component",
       "limit": 80,
       "contract": "routes: home, catalog, map, shipping, orders, settings, cart, favorites, checkout; titleRes, isTopLevel",
-      "desc": "Modelo de destinos de navegación: las cinco pestañas principales, las rutas secundarias y el título del encabezado"
+      "relates": [
+        "core.ui.icons"
+      ],
+      "desc": "Modelo de destinos de navegación con iconos vectoriales SVG: cinco pestañas principales y rutas secundarias"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "id": "feature.shell",
       "kind": "component",
-      "limit": 175,
+      "limit": 180,
       "contract": "composable: MuseoShell(modifier",
       "relates": [
         "feature.shell.destination",
         "feature.shell.brandbar",
         "feature.shell.navhost",
+        "core.network.connectivity",
+        "core.notification.helper",
+        "data.local.sync",
+        "core.ui.icons",
         "feature.debug.dialog",
         "feature.scanner.dialog",
         "core.theme"
       ],
-      "desc": "Shell de navegación: encabezado de marca, TopAppBar contextual, barra inferior, banner Offline y modales QA Debug/Escáner"
+      "desc": "Shell central con reinicio directo de pestañas, icono Offline junto al carrito, notificacion Offline, FAB exclusivo en Catalogo y modales QA"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/BrandTopBar.kt",
       "id": "feature.shell.brandbar",
       "kind": "component",
-      "limit": 110,
-      "contract": "composable: BrandTopBar(cartCount, onCartClick, onSettingsClick, modifier",
+      "limit": 120,
+      "contract": "composable: BrandTopBar(cartCount, isOffline, onCartClick, onOfflineClick, onSettingsClick, modifier",
       "relates": [
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Encabezado de marca del Inicio con logo, nombre, carrito con badge y acceso a Ajustes"
+      "desc": "Encabezado de marca del Inicio y acciones de barra superior con icono SVG de carrito con badge e icono Offline reactivo"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/model/CatalogModels.kt",
@@ -458,7 +469,7 @@
       "id": "feature.catalog.route",
       "kind": "component",
       "limit": 160,
-      "contract": "composable: CatalogRoute(viewModel, onItemClick, onAddToCart, onOpenFavorites, onOpenScanner, modifier",
+      "contract": "composable: CatalogRoute(viewModel, onItemClick, onAddToCart, onOpenFavorites, onOpenScanner, resetTrigger, modifier",
       "relates": [
         "feature.catalog.state",
         "feature.catalog.viewmodel",
@@ -466,7 +477,7 @@
         "feature.catalog.model",
         "feature.catalog.filterdialog"
       ],
-      "desc": "Route stateful del Catálogo: conecta ViewModel, abre FilterFullScreenDialog y expone callbacks hacia Detalle, Carrito, Favoritos y Escáner"
+      "desc": "Route stateful del Catálogo: conecta ViewModel, soporta resetTrigger de navbar, abre FilterFullScreenDialog y expone callbacks"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogScreen.kt",
@@ -481,19 +492,19 @@
         "feature.catalog.itemcard",
         "feature.catalog.statecontent"
       ],
-      "desc": "CatalogScreen stateless sin TopAppBar duplicado, con fila de buscador + Filtro/Favoritos/Escáner y flujo de 2 niveles"
+      "desc": "CatalogScreen stateless sin TopAppBar duplicado, con fila de buscador + Filtro/Favoritos/Escáner vectoriales y flujo de 2 niveles"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/components/CatalogItemCard.kt",
       "id": "feature.catalog.itemcard",
       "kind": "component",
       "limit": 165,
-      "contract": "composable: CatalogItemCard(id, type, title, imageUrl, metadata, priceLabel, modalityBadge, emoji, isFavorite, onItemClick, onToggleFavorite, onAddToCart, modifier",
+      "contract": "composable: CatalogItemCard(id, type, title, imageUrl, metadata, priceLabel, modalityBadge, isFavorite, onItemClick, onToggleFavorite, onAddToCart, modifier",
       "relates": [
         "feature.catalog.screen",
         "core.theme"
       ],
-      "desc": "Tarjeta de ítem para la grilla de 2 columnas con badge de modalidad/peso, corazón de favoritos, precio y botón +"
+      "desc": "Tarjeta de ítem para la grilla de 2 columnas con fotografía real por URL, badge vectorial de modalidad/peso, favoritos, precio y botón +"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/components/CatalogStateContent.kt",
@@ -508,7 +519,7 @@
         "feature.catalog.categorygrid",
         "core.theme"
       ],
-      "desc": "Render de estados del catálogo: Loading, Error, Empty, Home de Categorías 2x2 y Grilla 2 columnas"
+      "desc": "Render de estados del catálogo: Loading, Error, Empty, Home de Categorías 2x2 y Grilla 2 columnas con iconos vectoriales"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/components/FilterFullScreenDialog.kt",
@@ -605,7 +616,7 @@
         "feature.catalog.model",
         "core.theme"
       ],
-      "desc": "Cuerpo visual del detalle con badge de modalidad/peso, selector de cantidad, banner Capa 8, ficha 2x2 y footer con subtotal"
+      "desc": "Cuerpo visual del detalle con fotografía real por URL, badge vectorial de modalidad/peso, selector de cantidad, banner Capa 8 y ficha 2x2"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/ItemDetailPreviews.kt",
@@ -652,7 +663,7 @@
         "home.models",
         "feature.shell.destination"
       ],
-      "desc": "Datos sintéticos locales del Home (paneles y solicitud activa"
+      "desc": "Datos sintéticos locales del Home (paneles con fotografías de museo y arte, y pedido activo"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/viewmodel/HomeViewModel.kt",
@@ -958,7 +969,7 @@
         "settings.row",
         "feature.shell.destination"
       ],
-      "desc": "Grupo Gestión de Cuenta: datos personales informativos, mis solicitudes y favoritos con navegación"
+      "desc": "Grupo Gestión de Cuenta: datos personales informativos, mis pedidos y favoritos con navegación"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsPreferencesGroup.kt",
@@ -1150,7 +1161,7 @@
         "feature.map.peek.card",
         "core.theme"
       ],
-      "desc": "UI stateless de mapa con lienzo osmdroid a pantalla completa, barra flotante de búsqueda, chips, controles colapsables y tarjeta peek"
+      "desc": "UI stateless de mapa con lienzo osmdroid sin botones nativos, barra flotante de búsqueda, chips, controles colapsables y tarjeta peek"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/MapPreviews.kt",
@@ -1189,7 +1200,7 @@
         "feature.map.model",
         "feature.map.viewmodel"
       ],
-      "desc": "Muestra sintética de museos iberoamericanos con coordenadas válidas, alineada con virtual_museums.json"
+      "desc": "Muestra sintética de museos iberoamericanos con coordenadas válidas y fotografías arquitectónicas, alineada con virtual_museums.json"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/data/CartRepository.kt",
@@ -1307,9 +1318,10 @@
       "contract": "composable: CartItemCard(item, isProcessing, onIncrement, onDecrement, onRemove, modifier",
       "relates": [
         "feature.cart.model",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Tarjeta de línea del carrito con miniatura, chip de modalidad/peso, stepper accesible de 48dp, subtotal CLP y eliminar"
+      "desc": "Tarjeta de línea del carrito con icono vectorial SVG, chip de modalidad/peso, stepper accesible de 48dp, subtotal CLP y eliminar"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/components/CartSummaryCard.kt",
@@ -1359,9 +1371,10 @@
       "contract": "composable: MapFloatingControls(isExpanded, onToggleExpanded, onCenterMap, onZoomIn, onZoomOut, modifier",
       "relates": [
         "feature.map.screen",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Controles flotantes colapsables de mapa: centrado en Iberoamérica y zoom + / -"
+      "desc": "Controles flotantes colapsables de mapa con iconos SVG personalizados: centrado en Iberoamérica y zoom + / -"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/components/MapFloatingTopBar.kt",
@@ -1372,22 +1385,24 @@
       "relates": [
         "feature.map.screen",
         "feature.map.model",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Barra superior flotante de mapa con emblema, buscador y carrusel de chips con banderas"
+      "desc": "Barra superior flotante de mapa con emblema SVG, buscador y carrusel de chips por país"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/components/MapMuseumPeekCard.kt",
       "id": "feature.map.peek.card",
       "kind": "component",
-      "limit": 130,
+      "limit": 135,
       "contract": "composable: MapMuseumPeekCard(museum, onDismiss, onExpandDetails, onShare, modifier",
       "relates": [
         "feature.map.screen",
         "feature.map.model",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Tarjeta flotante peek colapsada que se muestra al pulsar un marcador en el mapa"
+      "desc": "Tarjeta flotante peek con miniatura fotográfica e iconos SVG al pulsar un marcador en el mapa"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/detail/MuseumDetailPreviews.kt",
@@ -1453,21 +1468,23 @@
       "relates": [
         "feature.map.detail.screen",
         "feature.map.detail.state",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Cuerpo visual del detalle de museo: hero con badge, datos, coordenadas y especialidades"
+      "desc": "Cuerpo visual del detalle de museo con fotografía real AsyncImage e iconos SVG sin emojis"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/detail/components/MuseumDetailFooterBar.kt",
       "id": "feature.map.detail.footer",
       "kind": "component",
-      "limit": 70,
+      "limit": 75,
       "contract": "composable: MuseumDetailFooterBar(virtualVisitUrl, onOpenVirtualVisit, onShare, modifier",
       "relates": [
         "feature.map.detail.screen",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Barra de acciones fija en el pie del detalle de museo"
+      "desc": "Barra de acciones fija en el pie del detalle de museo con iconos SVG"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/viewmodel/MuseumDetailViewModel.kt",
@@ -1587,7 +1604,7 @@
         "feature.catalog.statecontent",
         "core.theme"
       ],
-      "desc": "Vista Home de Categorías 2x2 de catalog_home.html y tira horizontal de mini-cards de catalog_products_grid.html"
+      "desc": "Vista Home de Categorías 2x2 y tira horizontal de mini-cards con fotografías reales de arte/museos y overlay degradado"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/components/ItemDetailSpecsAndBanner.kt",
@@ -1628,7 +1645,7 @@
         "feature.catalog.model",
         "core.theme"
       ],
-      "desc": "Pantalla stateless de Mis Favoritos: lista de tarjetas con ❤️, Añadir al carrito, Quitar y estados Empty/Loading/Error"
+      "desc": "Pantalla stateless de Mis Favoritos: lista de tarjetas con imagen por URL, iconos vectoriales, Añadir al carrito, Quitar y estados Empty/Loading/Error"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/favorites/FavoritesUiState.kt",
@@ -1684,9 +1701,10 @@
       "relates": [
         "feature.checkout.state",
         "feature.checkout.stateviews",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Pantalla stateless de Pasarela de Pagos T16-01 con seleccion de medio, UUID EC-04 y simulador 504"
+      "desc": "Pantalla stateless de Pasarela de Pagos T16-01 con iconos vectoriales SVG, UUID EC-04 y simulador 504"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/ui/CheckoutUiState.kt",
@@ -1707,9 +1725,10 @@
       "contract": "composable: CheckoutProcessingView, CheckoutConfirmedView, CheckoutErrorView, formatCheckoutClp",
       "relates": [
         "feature.checkout.state",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Vistas stateless para los estados Processing, Confirmed y PaymentError de T16-01"
+      "desc": "Vistas stateless con iconos vectoriales SVG para los estados Processing, Confirmed y PaymentError de T16-01"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/viewmodel/CheckoutViewModel.kt",
@@ -1733,9 +1752,10 @@
       "contract": "composable: DebugSimulationDialog, DebugSimOption",
       "relates": [
         "feature.orders.sampledata",
+        "core.notification.helper",
         "core.theme"
       ],
-      "desc": "Modal de simulacion QA para notificaciones locales, avance de ordenes SIM-01 y modo offline T19"
+      "desc": "Modal de simulacion QA para notificaciones locales, avance de pedidos SIM-01 y modo offline T19"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/data/OrdersSampleData.kt",
@@ -1746,7 +1766,7 @@
       "relates": [
         "feature.orders.model"
       ],
-      "desc": "Estado reactivo compartido de solicitudes con 3 órdenes iniciales y mutaciones para Checkout y simulaciones Debug"
+      "desc": "Estado reactivo compartido de pedidos con 3 órdenes iniciales sin emojis y mutaciones para Checkout y simulaciones Debug"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/model/OrderModels.kt",
@@ -1766,7 +1786,7 @@
         "feature.orders.model",
         "core.theme"
       ],
-      "desc": "ModalBottomSheet de detalle de solicitud con línea de tiempo de trazabilidad, ítems adquiridos y desglose financiero"
+      "desc": "ModalBottomSheet de detalle de pedido con línea de tiempo de trazabilidad, ítems adquiridos y desglose financiero"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/ui/OrdersPreviews.kt",
@@ -1805,9 +1825,10 @@
         "feature.orders.state",
         "feature.orders.model",
         "feature.orders.detaildialog",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Pantalla stateless de Mis Solicitudes con tarjetas de estado, barra de laboratorio, estados Empty/Loading/Error y detalle"
+      "desc": "Pantalla stateless de Mis Pedidos con tarjetas de estado, iconos SVG, barra de laboratorio, estados Empty/Loading/Error y detalle"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/ui/OrdersUiState.kt",
@@ -1851,9 +1872,11 @@
       "id": "feature.shell.navhost",
       "kind": "component",
       "limit": 180,
-      "contract": "composable: MuseoShellNavHost(navController, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier",
+      "contract": "composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier",
       "relates": [
         "feature.shell.destination",
+        "data.local.sync",
+        "feature.catalog.sampledata",
         "home.route",
         "feature.catalog.route",
         "feature.catalog.detail.route",
@@ -1865,7 +1888,7 @@
         "feature.cart.route",
         "settings.route"
       ],
-      "desc": "NavHost del Shell central que conecta las 5 pestañas principales y las rutas secundarias de Detalle, Favoritos, Carrito, Checkout y Ajustes"
+      "desc": "NavHost del Shell central conectado con CartSessionStore Room, reinicio de Catalogo y todas las rutas de la app"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/data/ShippingCalculatorService.kt",
@@ -1894,9 +1917,10 @@
       "contract": "composable: CourierQuoteCard(quote, isSelected, onSelect, modifier",
       "relates": [
         "feature.shipping.model",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Tarjeta seleccionable de courier que muestra tarifa y desglose o estado deshabilitado con motivo de restricción"
+      "desc": "Tarjeta seleccionable de courier con iconos SVG que muestra tarifa y desglose o estado deshabilitado con motivo de restricción"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/ui/ShippingPreviews.kt",
@@ -1936,9 +1960,10 @@
         "feature.shipping.state",
         "feature.shipping.model",
         "feature.shipping.card",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Pantalla stateless del Cotizador de Envíos: selector de destino, peso, regla Capa 8, couriers, compartir y paso al pago"
+      "desc": "Pantalla stateless del Cotizador de Envíos con iconos vectoriales SVG: destino, peso, regla Capa 8, couriers y paso al pago"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/ui/ShippingUiState.kt",
@@ -1965,6 +1990,90 @@
         "core.error"
       ],
       "desc": "ViewModel del Cotizador de Envíos: evalúa Starken, Chilexpress y DHL en tiempo real y soporta escenarios EC-SHIP-01 y EC-SHIP-05"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/network/ConnectivityObserver.kt",
+      "id": "core.network.connectivity",
+      "kind": "service",
+      "limit": 110,
+      "contract": "service: ConnectivityObserver(init, isOfflineFlow, setSimulatedOffline",
+      "desc": "Observador reactivo de conectividad real ConnectivityManager combinado con simulador QA Offline"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/notification/MuseoNotificationHelper.kt",
+      "id": "core.notification.helper",
+      "kind": "service",
+      "limit": 110,
+      "contract": "service: MuseoNotificationHelper(createChannels, notifyOfflineMode, cancelOfflineNotification, notifyOrderAdvance",
+      "desc": "Gestor de notificaciones locales NotificationManager para alerta de modo Offline y avance de pedidos"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/ui/icons/MuseoDomainIcons.kt",
+      "id": "core.ui.domainicons",
+      "kind": "component",
+      "limit": 180,
+      "contract": "icons: OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes",
+      "relates": [
+        "core.ui.icons"
+      ],
+      "desc": "Iconos vectoriales SVG de dominio para Pedidos, Logística, Seguridad, Cartografía y QA"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/ui/icons/MuseoIcons.kt",
+      "id": "core.ui.icons",
+      "kind": "component",
+      "limit": 180,
+      "contract": "icons: Cart, CloudOffline, Museum, VirtualCourse, PhysicalPackage, BookPublication, ConservationBrush, BarcodeScanner, FilterSliders, OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes",
+      "relates": [
+        "core.ui.domainicons"
+      ],
+      "desc": "Biblioteca central de iconos vectoriales SVG de diseño geométrico IberoMuseos sin emojis"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/local/Entities.kt",
+      "id": "data.local.entities",
+      "kind": "model",
+      "limit": 120,
+      "contract": "entities: CatalogItemEntity, SyncMetadataEntity, FavoriteEntity, CartItemEntity, OrderEntity",
+      "desc": "Entidades Room SQLite para cache local Offline-First de catalogo, sincronizacion, favoritos, carrito y pedidos"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/local/MuseoDaos.kt",
+      "id": "data.local.daos",
+      "kind": "service",
+      "limit": 140,
+      "contract": "daos: CatalogLocalDao, FavoriteLocalDao, CartLocalDao, OrderLocalDao",
+      "relates": [
+        "data.local.entities"
+      ],
+      "desc": "DAOs Room reactivos con Flow y OnConflictStrategy.REPLACE para persistencia local Offline-First"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/local/MuseoDatabase.kt",
+      "id": "data.local.db",
+      "kind": "service",
+      "limit": 70,
+      "contract": "db: MuseoDatabase(catalogDao, favoriteDao, cartDao, orderDao, getInstance",
+      "relates": [
+        "data.local.entities",
+        "data.local.daos"
+      ],
+      "desc": "Base de datos Room SQLite local con singleton thread-safe para operacion Offline-First"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/local/OfflineFirstSyncManager.kt",
+      "id": "data.local.sync",
+      "kind": "service",
+      "limit": 150,
+      "contract": "sync: OfflineFirstSyncManager(init, syncCatalogIfNeeded",
+      "relates": [
+        "data.local.db",
+        "data.local.daos",
+        "data.local.entities",
+        "feature.cart.model",
+        "feature.cart.sampledata"
+      ],
+      "desc": "Gestor Offline-First con verificacion de version de catalogo en Room y tienda reactiva compartida de carrito"
     }
   ],
   "options": {

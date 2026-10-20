@@ -19,14 +19,13 @@ import cl.duoc.iberomuseos.features.home.data.HomeSampleData
 import cl.duoc.iberomuseos.features.home.model.FeaturedCourse
 
 /**
- * Curso destacado de muestra, solo para las previews: reproduce el destacado real del asset
- * sintético sin leer `assets` ni red, para que las previews se rendericen aisladas.
+ * Curso destacado de muestra con fotografía de obra de arte por URL.
  */
 private val previewFeaturedCourse = FeaturedCourse(
     id = "CUR-001",
     title = "Curso: Museografía Contemporánea",
     subtitle = "40 horas · Certificado",
-    imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hampisch_Interior_of_a_gallery_of_paintings.jpg/960px-Hampisch_Interior_of_a_gallery_of_paintings.jpg",
+    imageUrl = "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=900&q=80",
 )
 
 private val successWithOrder = HomeUiState.Success(
@@ -37,7 +36,7 @@ private val successWithOrder = HomeUiState.Success(
 
 private val successWithoutOrder = successWithOrder.copy(activeOrder = null)
 
-@Preview(name = "Home · con solicitud activa", showBackground = true, heightDp = 900)
+@Preview(name = "Home · con pedido activo", showBackground = true, heightDp = 900)
 @Composable
 private fun HomeSuccessWithOrderPreview() {
     IberoMuseosTheme {
@@ -45,7 +44,7 @@ private fun HomeSuccessWithOrderPreview() {
     }
 }
 
-@Preview(name = "Home · sin solicitud (curso destacado)", showBackground = true, heightDp = 900)
+@Preview(name = "Home · sin pedido (curso destacado)", showBackground = true, heightDp = 900)
 @Composable
 private fun HomeSuccessWithoutOrderPreview() {
     IberoMuseosTheme {

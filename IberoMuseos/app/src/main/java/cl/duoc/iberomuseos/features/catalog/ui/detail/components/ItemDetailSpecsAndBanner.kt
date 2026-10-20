@@ -16,7 +16,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,7 +49,12 @@ fun ItemDetailCapa8Banner(
             horizontalArrangement = Arrangement.spacedBy(spacing.xs),
             verticalAlignment = Alignment.Top
         ) {
-            Text(text = if (isVirtual) "ℹ️" else "🚚", style = MaterialTheme.typography.titleMedium)
+            Icon(
+                imageVector = if (isVirtual) Icons.Default.Info else Icons.Default.Place,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(20.dp)
+            )
             Text(
                 text = if (isVirtual) {
                     "Formato Digital (Capa 8): Este curso no genera costos de envío (0.0 kg) ni requiere despacho físico. El acceso se habilita tras confirmar tu solicitud."

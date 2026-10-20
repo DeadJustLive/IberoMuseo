@@ -8,7 +8,7 @@
 // @relates(feature.catalog.itemcard)
 // @relates(feature.catalog.categorygrid)
 // @relates(core.theme)
-// @desc(Render de estados del catálogo: Loading, Error, Empty, Home de Categorías 2x2 y Grilla 2 columnas)
+// @desc(Render de estados del catálogo: Loading, Error, Empty, Home de Categorías 2x2 y Grilla 2 columnas con iconos vectoriales)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.components
 
@@ -20,11 +20,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -33,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.catalog.ui.CatalogCardModel
@@ -62,14 +69,14 @@ fun CatalogStateContent(
                 Text("Consultando catálogo museográfico...", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             is CatalogUiState.Error -> CatalogMessage(
-                title = "⚠️ Error al cargar el catálogo",
+                title = "Error al cargar el catálogo",
                 message = uiState.message.ifEmpty { "Ha ocurrido un error al cargar el catálogo" },
-                actionLabel = "🔄 Reintentar conexión",
+                actionLabel = "Reintentar conexión",
                 onAction = onRetry,
                 isError = true
             )
             is CatalogUiState.Empty -> CatalogMessage(
-                title = "📭 Catálogo vacío",
+                title = "Catálogo vacío",
                 message = "No hay elementos registrados para mostrar.",
                 actionLabel = "Ajustar filtros",
                 onAction = onFilterClick
@@ -116,7 +123,6 @@ fun CatalogStateContent(
                                         metadata = card.metadata,
                                         priceLabel = card.priceLabel,
                                         modalityBadge = card.modalityBadge,
-                                        emoji = card.emoji,
                                         isFavorite = card.isFavorite,
                                         onItemClick = onItemClick,
                                         onToggleFavorite = onToggleFavorite,
@@ -135,8 +141,21 @@ fun CatalogStateContent(
 @Composable
 private fun CatalogMessage(title: String, message: String, actionLabel: String, onAction: () -> Unit, isError: Boolean = false) {
     Column(modifier = Modifier.fillMaxWidth().padding(spacing.md), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+        Icon(
+            imageVector = if (isError) Icons.Default.Warning else Icons.Default.Info,
+            contentDescription = null,
+            tint = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(36.dp)
+        )
         Text(text = title, style = MaterialTheme.typography.titleMedium, color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onBackground)
         Text(text = message, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (isError) OutlinedButton(onClick = onAction) { Text(actionLabel) } else Button(onClick = onAction) { Text(actionLabel) }
+        if (isError) {
+            OutlinedButton(onClick = onAction) {
+                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp).padding(end = spacing.xxs))
+                Text(actionLabel)
+            }
+        } else {
+            Button(onClick = onAction) { Text(actionLabel) }
+        }
     }
 }

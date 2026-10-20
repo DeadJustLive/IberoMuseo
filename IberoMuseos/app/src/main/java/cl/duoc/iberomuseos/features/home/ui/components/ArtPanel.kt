@@ -47,13 +47,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 
-/**
- * Panel reutilizable del Home: imagen de obra con overlay cinemático, kicker, título y subtítulo.
- *
- * La imagen de fondo es decorativa (`contentDescription = null`); el panel completo es un único
- * objetivo táctil con [HomePanel.onClickLabel] como etiqueta de acción accesible. Si la imagen no
- * carga, Coil pinta el color de tema `surfaceVariant` y el panel sigue siendo legible.
- */
+/** Panel reutilizable del Home: imagen de obra con overlay cinemático, kicker, título y subtítulo. */
 @Composable
 fun ArtPanel(
     panel: HomePanel,

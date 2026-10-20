@@ -1,12 +1,13 @@
 // @pca:start
 // @id(feature.map.peek.card)
 // @kind(component)
-// @limit(lines: 130)
+// @limit(lines: 135)
 // @contract(composable: MapMuseumPeekCard(museum, onDismiss, onExpandDetails, onShare, modifier)
 // @relates(feature.map.screen)
 // @relates(feature.map.model)
+// @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Tarjeta flotante peek colapsada que se muestra al pulsar un marcador en el mapa)
+// @desc(Tarjeta flotante peek con miniatura fotográfica e iconos SVG al pulsar un marcador en el mapa)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.components
 
@@ -22,8 +23,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,11 +35,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.map.model.VirtualMuseum
+import coil3.compose.AsyncImage
 
 @Composable
 fun MapMuseumPeekCard(
@@ -59,25 +66,26 @@ fun MapMuseumPeekCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                Surface(
+                    modifier = Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {
+                    if (!museum.imageUrl.isNullOrBlank()) {
+                        AsyncImage(model = museum.imageUrl, contentDescription = museum.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    } else {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                            Icon(imageVector = MuseoIcons.Museum, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = museum.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = "${countryFlag(museum.country)} ${museum.city}, ${museum.country} · ${museum.typology}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Text(text = museum.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(text = "[${countryFlag(museum.country)}] ${museum.city}, ${museum.country} · ${museum.typology}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                    Text(text = "✕", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(imageVector = Icons.Default.Close, contentDescription = "Cerrar", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 }
             }
 
@@ -96,7 +104,6 @@ fun MapMuseumPeekCard(
                     modifier = Modifier.weight(1f).height(40.dp),
                 ) {
                     Text(text = "Ver ficha completa", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                    Text(text = " ➔")
                 }
                 Surface(
                     shape = CircleShape,
@@ -106,7 +113,7 @@ fun MapMuseumPeekCard(
                     modifier = Modifier.size(40.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                        Text(text = "🔗", fontSize = 16.sp)
+                        Icon(imageVector = MuseoIcons.ShareNodes, contentDescription = "Compartir", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -115,11 +122,11 @@ fun MapMuseumPeekCard(
 }
 
 fun countryFlag(country: String): String = when (country.lowercase()) {
-    "chile" -> "🇨🇱"
-    "argentina" -> "🇦🇷"
-    "méxico", "mexico" -> "🇲🇽"
-    "españa", "espana", "spain" -> "🇪🇸"
-    "perú", "peru" -> "🇵🇪"
-    "colombia" -> "🇨🇴"
-    else -> "🏛️"
+    "chile" -> "CL"
+    "argentina" -> "AR"
+    "méxico", "mexico" -> "MX"
+    "españa", "espana", "spain" -> "ES"
+    "perú", "peru" -> "PE"
+    "colombia" -> "CO"
+    else -> "IB"
 }

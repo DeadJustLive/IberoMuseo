@@ -19,6 +19,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cl.duoc.iberomuseos.core.error.AppError
 import cl.duoc.iberomuseos.core.presentation.BaseViewModel
+import cl.duoc.iberomuseos.data.local.CartSessionStore
 import cl.duoc.iberomuseos.features.cart.data.CartRepository
 import cl.duoc.iberomuseos.features.cart.data.CartSampleData
 import cl.duoc.iberomuseos.features.cart.data.InMemoryCartRepository
@@ -132,9 +133,9 @@ class CartViewModel(private val repository: CartRepository) : BaseViewModel() {
     companion object {
         private const val CONFIRM_DELAY_MS = 200L
 
-        /** Crea el ViewModel con el repositorio en memoria; T14 sustituirá esto por Room. */
+        /** Crea el ViewModel con el almacén reactivo global sincronizado con Room. */
         fun factory(): ViewModelProvider.Factory = viewModelFactory {
-            initializer { CartViewModel(InMemoryCartRepository(CartSampleData.items)) }
+            initializer { CartViewModel(CartSessionStore) }
         }
     }
 }

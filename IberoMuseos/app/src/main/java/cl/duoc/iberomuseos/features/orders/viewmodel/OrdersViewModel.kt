@@ -73,7 +73,7 @@ class OrdersViewModel : BaseViewModel() {
             }
             OrdersSimulationScenario.OFFLINE_ERROR -> {
                 _uiState.value = OrdersUiState.Error(
-                    message = "No pudimos actualizar los cambios de estado remotos. Tus solicitudes guardadas en Room siguen disponibles para consulta offline.",
+                    message = "No pudimos actualizar los cambios de estado remotos. Tus pedidos guardados en Room siguen disponibles para consulta offline.",
                     cachedOrders = OrdersSampleData.ordersFlow.value.take(1),
                 )
             }

@@ -4,19 +4,19 @@
 // @limit(lines: 175)
 // @contract(composable: CheckoutProcessingView, CheckoutConfirmedView, CheckoutErrorView, formatCheckoutClp)
 // @relates(feature.checkout.state)
+// @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Vistas stateless para los estados Processing, Confirmed y PaymentError de T16-01)
+// @desc(Vistas stateless con iconos vectoriales SVG para los estados Processing, Confirmed y PaymentError de T16-01)
 // @pca:end
 package cl.duoc.iberomuseos.features.checkout.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.checkout.ui.CheckoutUiState
 
 @Composable
@@ -50,27 +51,10 @@ fun CheckoutProcessingView(
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             CircularProgressIndicator(modifier = Modifier.size(44.dp), color = MaterialTheme.colorScheme.primary)
-            Text(
-                text = "Procesando Transacción",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = state.message,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = "UUID: ${state.transactionUuid}",
-                style = MaterialTheme.typography.labelSmall,
-                fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-                Text(text = "⏳ Procesando pago...")
-            }
+            Text(text = "Procesando Transacción", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = state.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(text = "UUID: ${state.transactionUuid}", style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary)
+            Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text(text = "Procesando pago...") }
         }
     }
 }
@@ -91,40 +75,20 @@ fun CheckoutConfirmedView(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
-            Icon(
-                imageVector = Icons.Default.CheckCircle,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.size(48.dp),
-            )
-            Text(
-                text = "¡Solicitud Confirmada!",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = "Código de orden ${state.orderCode} registrada exitosamente.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = "${formatCheckoutClp(state.totalClp)} · ${state.courierName}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = "Medio: ${state.paymentMethod.title}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Icon(imageVector = MuseoIcons.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(48.dp))
+            Text(text = "¡Pedido Confirmado!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = "Código de pedido ${state.orderCode} registrado exitosamente.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(text = "${formatCheckoutClp(state.totalClp)} · ${state.courierName}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text(text = "Medio: ${state.paymentMethod.title}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = onNavigateToOrders, modifier = Modifier.fillMaxWidth()) {
-                Text(text = "📦 Ver en Mis Solicitudes")
+                Icon(imageVector = MuseoIcons.OrdersReceipt, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(text = "Ver en Mis Pedidos")
             }
             OutlinedButton(onClick = onNavigateHome, modifier = Modifier.fillMaxWidth()) {
-                Text(text = "🏛️ Volver al Inicio")
+                Icon(imageVector = MuseoIcons.Museum, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(text = "Volver al Inicio")
             }
         }
     }
@@ -146,32 +110,16 @@ fun CheckoutErrorView(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
-            Icon(
-                imageVector = Icons.Default.Warning,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(44.dp),
-            )
-            Text(
-                text = "Fallo en la Pasarela de Pago",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.error,
-            )
-            Text(
-                text = "Código: ${state.errorCode}",
-                style = MaterialTheme.typography.labelSmall,
-                fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = state.message,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(text = "🔄 Reintentar pago") }
-            OutlinedButton(onClick = onBackToForm, modifier = Modifier.fillMaxWidth()) { Text(text = "← Cambiar medio de pago") }
+            Icon(imageVector = MuseoIcons.WarningTriangle, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(44.dp))
+            Text(text = "Fallo en la Pasarela de Pago", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+            Text(text = "Código: ${state.errorCode}", style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = state.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+                Icon(imageVector = MuseoIcons.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(text = "Reintentar pago")
+            }
+            OutlinedButton(onClick = onBackToForm, modifier = Modifier.fillMaxWidth()) { Text(text = "Cambiar medio de pago") }
         }
     }
 }

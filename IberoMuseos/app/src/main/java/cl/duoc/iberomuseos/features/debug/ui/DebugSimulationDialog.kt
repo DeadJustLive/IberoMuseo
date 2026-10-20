@@ -4,8 +4,9 @@
 // @limit(lines: 175)
 // @contract(composable: DebugSimulationDialog, DebugSimOption)
 // @relates(feature.orders.sampledata)
+// @relates(core.notification.helper)
 // @relates(core.theme)
-// @desc(Modal de simulacion QA para notificaciones locales, avance de ordenes SIM-01 y modo offline T19)
+// @desc(Modal de simulacion QA para notificaciones locales, avance de pedidos SIM-01 y modo offline T19)
 // @pca:end
 package cl.duoc.iberomuseos.features.debug.ui
 
@@ -29,7 +30,9 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import cl.duoc.iberomuseos.core.notification.MuseoNotificationHelper
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.orders.data.OrdersSampleData
 
@@ -40,8 +43,8 @@ enum class DebugSimOption(
 ) {
     SIM_01(
         code = "SIM-01",
-        title = "SIM-01 · Avance de Solicitud",
-        subtitle = "Pendiente → En proceso → Completada + Notificación local",
+        title = "SIM-01 · Avance de Pedido",
+        subtitle = "Pendiente -> En proceso -> Completada + Notificación local",
     ),
     SIM_02(
         code = "SIM-02",
@@ -55,9 +58,6 @@ enum class DebugSimOption(
     ),
 }
 
-/**
- * Modal de Laboratorio QA (`T19` / `US-15` / `EC-01`) para disparar simulaciones y modo offline.
- */
 @Composable
 fun DebugSimulationDialog(
     isOfflineSimulated: Boolean = false,
@@ -65,6 +65,7 @@ fun DebugSimulationDialog(
     onSimulationsExecuted: (Set<DebugSimOption>, String) -> Unit = { _, _ -> },
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     val selections = remember {
         mutableStateMapOf(
             DebugSimOption.SIM_01 to true,
@@ -119,7 +120,7 @@ fun DebugSimulationDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(text = "Simular Modo Offline / Caída de API", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                            Text(text = "Activa banner de caché Room local (EC-01)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(text = "Activa icono Offline junto al carrito, notificación y caché Room", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(checked = isOfflineSimulated, onCheckedChange = onToggleOffline)
                     }
@@ -132,6 +133,7 @@ fun DebugSimulationDialog(
                     val chosen = selections.filterValues { it }.keys
                     if (DebugSimOption.SIM_01 in chosen) {
                         OrdersSampleData.advanceOrderStatuses()
+                        MuseoNotificationHelper.notifyOrderAdvance(context, "Los pedidos activos avanzaron al siguiente estado de trazabilidad.")
                     }
                     val summary = if (chosen.isEmpty()) "Configuración QA actualizada" else "Simulaciones ejecutadas: ${chosen.joinToString { it.code }}"
                     onSimulationsExecuted(chosen, summary)

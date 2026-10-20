@@ -7,7 +7,7 @@
 // @relates(feature.catalog.favorites.route)
 // @relates(feature.catalog.model)
 // @relates(core.theme)
-// @desc(Pantalla stateless de Mis Favoritos: lista de tarjetas con ❤️, Añadir al carrito, Quitar y estados Empty/Loading/Error)
+// @desc(Pantalla stateless de Mis Favoritos: lista de tarjetas con imagen por URL, iconos vectoriales, Añadir al carrito, Quitar y estados Empty/Loading/Error)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.favorites
 
@@ -24,6 +24,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -36,6 +40,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,6 +53,9 @@ import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.catalog.data.CatalogSampleData
 import cl.duoc.iberomuseos.features.catalog.model.CatalogProduct
 import cl.duoc.iberomuseos.features.catalog.model.formatClpPrice
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 
 @Composable
 fun FavoritesScreen(
@@ -59,10 +70,7 @@ fun FavoritesScreen(
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when (uiState) {
-                is FavoritesUiState.Loading -> Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(spacing.sm)
-                ) {
+                is FavoritesUiState.Loading -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                     CircularProgressIndicator()
                     Text("Cargando tus favoritos guardados...", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -71,28 +79,27 @@ fun FavoritesScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(spacing.sm)
                 ) {
-                    Text(text = "🤍", style = MaterialTheme.typography.displaySmall)
+                    Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(48.dp))
                     Text("Tu lista de favoritos está vacía", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        text = "Marca con ❤️ los cursos o materiales del catálogo para guardarlos y revisarlos más tarde.",
+                        text = "Marca con el icono de corazón los cursos o materiales del catálogo para guardarlos y revisarlos más tarde.",
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Button(onClick = onExploreCatalog, modifier = Modifier.fillMaxWidth()) {
-                        Text("Explorar catálogo")
-                    }
+                    Button(onClick = onExploreCatalog, modifier = Modifier.fillMaxWidth()) { Text("Explorar catálogo") }
                 }
                 is FavoritesUiState.Error -> Column(
                     modifier = Modifier.fillMaxWidth().padding(spacing.lg),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(spacing.sm)
                 ) {
-                    Text(text = "⚠️", style = MaterialTheme.typography.displaySmall)
+                    Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(48.dp))
                     Text("No pudimos leer tu lista de favoritos", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
-                    Text(text = uiState.message, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(uiState.message, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
-                        Text("🔄 Reintentar")
+                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp).padding(end = spacing.xxs))
+                        Text("Reintentar")
                     }
                 }
                 is FavoritesUiState.Success -> LazyColumn(
@@ -122,31 +129,34 @@ private fun FavoriteItemCard(
     onRemoveFavorite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        onClick = onItemClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
-    ) {
+    val fallback = ColorPainter(MaterialTheme.colorScheme.surfaceVariant)
+    Surface(onClick = onItemClick, modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
         Column(modifier = Modifier.fillMaxWidth().padding(spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                Surface(modifier = Modifier.size(56.dp), shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceVariant) {
-                    Box(contentAlignment = Alignment.Center) { Text(text = product.emoji, style = MaterialTheme.typography.headlineSmall) }
-                }
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current).data(product.imageUrl).crossfade(true).build(),
+                    contentDescription = product.title,
+                    placeholder = fallback,
+                    error = fallback,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(64.dp).clip(MaterialTheme.shapes.small)
+                )
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-                    Text(text = product.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(product.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                     Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.secondaryContainer) {
-                        Text(text = product.modalityBadge, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = spacing.xs, vertical = spacing.xxs))
+                        Text(product.modalityBadge, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = spacing.xs, vertical = spacing.xxs))
                     }
-                    Text(text = "${formatClpPrice(product.price)} CLP", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text("${formatClpPrice(product.price)} CLP", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
                 IconButton(onClick = onRemoveFavorite) {
-                    Icon(imageVector = Icons.Filled.Favorite, contentDescription = "Quitar de favoritos", tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Filled.Favorite, contentDescription = "Quitar de favoritos", tint = MaterialTheme.colorScheme.error)
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = onAddToCart, modifier = Modifier.weight(1f)) { Text("🛒 Añadir al carrito") }
+                Button(onClick = onAddToCart, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp).padding(end = spacing.xs))
+                    Text("Añadir al carrito")
+                }
                 TextButton(onClick = onRemoveFavorite) { Text("Quitar") }
             }
         }

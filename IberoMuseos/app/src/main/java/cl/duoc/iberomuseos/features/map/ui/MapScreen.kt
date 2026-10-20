@@ -9,7 +9,7 @@
 // @relates(feature.map.floating.controls)
 // @relates(feature.map.peek.card)
 // @relates(core.theme)
-// @desc(UI stateless de mapa con lienzo osmdroid a pantalla completa, barra flotante de búsqueda, chips, controles colapsables y tarjeta peek)
+// @desc(UI stateless de mapa con lienzo osmdroid sin botones nativos, barra flotante de búsqueda, chips, controles colapsables y tarjeta peek)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui
 
@@ -46,13 +46,10 @@ import cl.duoc.iberomuseos.features.map.ui.components.MapMuseumPeekCard
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 
-/**
- * Pantalla stateless de mapa fiel al mockup map_screen.html.
- * Lienzo osmdroid en capa base con overlays flotantes desacoplados de scroll y z-index controlado.
- */
 @Composable
 fun MapScreen(
     uiState: MapUiState,
@@ -99,11 +96,11 @@ fun MapScreen(
                 val museumsToShow = uiState.filteredMuseums
                 val selected = uiState.selectedMuseum
 
-                // 1. LIENZO CARTOGRÁFICO DE FONDO (osmdroid) - Capa base a pantalla completa (zIndex 0)
                 AndroidView(
                     factory = { ctx ->
                         MapView(ctx).apply {
                             setTileSource(TileSourceFactory.MAPNIK)
+                            zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
                             setMultiTouchControls(true)
                             controller.setZoom(4.0)
                             controller.setCenter(GeoPoint(0.0, -70.0))
@@ -112,6 +109,7 @@ fun MapScreen(
                     },
                     update = { mapView ->
                         mapViewRef = mapView
+                        mapView.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
                         mapView.overlays.clear()
                         museumsToShow.forEach { museum ->
                             val marker = Marker(mapView).apply {
@@ -136,7 +134,6 @@ fun MapScreen(
                     modifier = Modifier.fillMaxSize().zIndex(0f),
                 )
 
-                // 2. CAPA SUPERIOR FLOTANTE (Marca + Buscador + Chips de Países) - zIndex 10
                 MapFloatingTopBar(
                     searchQuery = uiState.searchQuery,
                     onSearchQueryChange = onSearchQueryChange,
@@ -151,7 +148,6 @@ fun MapScreen(
                         .zIndex(10f),
                 )
 
-                // 3. CONTROLES DE MAPA FLOTANTES (Colapsables/Expandibles) - zIndex 10
                 MapFloatingControls(
                     isExpanded = uiState.isControlsExpanded,
                     onToggleExpanded = onToggleControlsExpanded,
@@ -169,7 +165,6 @@ fun MapScreen(
                         .zIndex(10f),
                 )
 
-                // 4. BOTTOM SHEET PEEK CARD (Al pulsar un pin) - zIndex 15
                 AnimatedVisibility(
                     visible = selected != null,
                     enter = fadeIn() + slideInVertically { it / 2 },

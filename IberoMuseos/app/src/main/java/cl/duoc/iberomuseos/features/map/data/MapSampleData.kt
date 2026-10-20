@@ -5,7 +5,7 @@
 // @contract(data: museums)
 // @relates(feature.map.model)
 // @relates(feature.map.viewmodel)
-// @desc(Muestra sintética de museos iberoamericanos con coordenadas válidas, alineada con virtual_museums.json)
+// @desc(Muestra sintética de museos iberoamericanos con coordenadas válidas y fotografías arquitectónicas, alineada con virtual_museums.json)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.data
 
@@ -13,8 +13,7 @@ import cl.duoc.iberomuseos.features.map.model.VirtualMuseum
 
 /**
  * Muestra sintética de respaldo (T06-01): lista inmutable de museos de
- * Iberoamérica con coordenadas válidas, alineada con `assets/data/virtual_museums.json`.
- * Se usa como fallback cuando el asset viene vacío y en previews/tests JVM.
+ * Iberoamérica con coordenadas válidas y fotografías reales de arquitectura museal.
  */
 object MapSampleData {
     val museums: List<VirtualMuseum> = listOf(
@@ -27,9 +26,9 @@ object MapSampleData {
             typology = "Arte Contemporáneo",
             latitude = -33.4357,
             longitude = -70.6432,
-            description = "Principal pinacoteca de Chile, en el Parque Forestal de Santiago.",
+            description = "Principal pinacoteca de Chile, con colecciones de arte chileno, latinoamericano y europeo en el Parque Forestal de Santiago.",
             virtualVisitUrl = "https://www.mnba.gob.cl/",
-            imageUrl = null,
+            imageUrl = "https://images.unsplash.com/photo-1554907984-15263bfd63bd?auto=format&fit=crop&w=900&q=80",
         ),
         VirtualMuseum(
             id = "AR-MNBA",
@@ -40,9 +39,9 @@ object MapSampleData {
             typology = "Arte",
             latitude = -34.5840,
             longitude = -58.3930,
-            description = "Institución de arte argentina, del siglo XIX al contemporáneo.",
+            description = "Institución de arte argentina, con acervo que abarca desde el siglo XIX hasta el arte contemporáneo.",
             virtualVisitUrl = "https://www.bellasartes.gob.ar/",
-            imageUrl = null,
+            imageUrl = "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=900&q=80",
         ),
         VirtualMuseum(
             id = "MX-MNA",
@@ -53,9 +52,9 @@ object MapSampleData {
             typology = "Arqueología",
             latitude = 19.4260,
             longitude = -99.1860,
-            description = "Arte prehispánico de México en el Bosque de Chapultepec.",
+            description = "Resguarda la mayor colección de arte prehispánico de México en el emblemático edificio del Bosque de Chapultepec.",
             virtualVisitUrl = "https://www.mna.inah.gob.mx/",
-            imageUrl = null,
+            imageUrl = "https://images.unsplash.com/photo-1565060169194-19fabf63012c?auto=format&fit=crop&w=900&q=80",
         ),
         VirtualMuseum(
             id = "PE-MALI",
@@ -66,9 +65,9 @@ object MapSampleData {
             typology = "Arte",
             latitude = -12.0605,
             longitude = -77.0368,
-            description = "Arte peruano precolombino y contemporáneo en el Palacio de la Exposición.",
+            description = "Arte peruano precolombino, colonial y contemporáneo emplazado en el histórico Palacio de la Exposición.",
             virtualVisitUrl = "https://mali.pe/",
-            imageUrl = null,
+            imageUrl = "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=900&q=80",
         ),
         VirtualMuseum(
             id = "CO-MNC",
@@ -79,9 +78,9 @@ object MapSampleData {
             typology = "Historia",
             latitude = 4.6155,
             longitude = -74.0705,
-            description = "Museo más antiguo de Colombia: historia, arte y arqueología.",
+            description = "El museo más antiguo de Colombia: historia, arte y arqueología que recorren la memoria del país.",
             virtualVisitUrl = "https://museonacional.gov.co/",
-            imageUrl = null,
+            imageUrl = "https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&w=900&q=80",
         ),
         VirtualMuseum(
             id = "ES-PRADO",
@@ -92,9 +91,9 @@ object MapSampleData {
             typology = "Arte",
             latitude = 40.4138,
             longitude = -3.6921,
-            description = "Referente universal del arte europeo en el Paseo del Prado.",
+            description = "Referente universal del arte europeo con obras maestras de Velázquez, Goya y El Greco en el Paseo del Prado.",
             virtualVisitUrl = "https://www.museodelprado.es/",
-            imageUrl = null,
+            imageUrl = "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=900&q=80",
         ),
     )
 }
