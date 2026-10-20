@@ -2,7 +2,7 @@
 // @id(feature.map.route)
 // @kind(component)
 // @limit(lines: 80)
-// @contract(composable: MapRoute(modifier, onNavigateToMuseumDetail, viewModel))
+// @contract(composable: MapRoute(modifier, onNavigateToMuseumDetail, viewModel)
 // @relates(feature.map.viewmodel)
 // @relates(feature.map.screen)
 // @relates(feature.map.detail.route)

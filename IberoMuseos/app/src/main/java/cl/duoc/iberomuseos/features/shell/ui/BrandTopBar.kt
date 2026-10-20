@@ -2,7 +2,7 @@
 // @id(feature.shell.brandbar)
 // @kind(component)
 // @limit(lines: 110)
-// @contract(composable: BrandTopBar(cartCount, onCartClick, onSettingsClick, modifier))
+// @contract(composable: BrandTopBar(cartCount, onCartClick, onSettingsClick, modifier)
 // @relates(core.theme)
 // @desc(Encabezado de marca del Inicio con logo, nombre, carrito con badge y acceso a Ajustes)
 // @pca:end

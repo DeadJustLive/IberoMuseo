@@ -2,7 +2,7 @@
 // @id(splash.previews)
 // @kind(preview)
 // @limit(lines: 50)
-// @contract(previews: SplashScreen(Loading, Ready))
+// @contract(previews: SplashScreen(Loading, Ready)
 // @relates(splash.screen)
 // @relates(splash.uistate)
 // @relates(core.theme)

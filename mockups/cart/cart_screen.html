@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<!--
+  cart_screen.html — Carrito de Compras Mixto (US-05)
+  ===================================================
+  TICKET: T15-01 · Sprint 3 · F3
+  ESTADOS: Loading · Success (mixto) · Success isProcessing · Success + diálogo
+            Vaciar · Success + snackbar deshacer · Empty · Error
+
+  REQUISITOS CUBIERTOS:
+  - Listado de ítems con stepper de cantidad (+/−), subtotal por ítem y eliminar.
+  - Resumen del pedido: ítems, subtotal, peso total, envío y total.
+  - Banner anti-error Capa 8: el envío aplica SOLO a productos físicos.
+  - CTA "Continuar a cotización" con variante deshabilitada durante
+    isProcessing (CMP-EVT-01).
+  - Diálogo de confirmación antes de vaciar el carrito (acción destructiva).
+  - Snackbar de deshacer (3 s) tras eliminar un ítem.
+  - Empty state con CTA "Explorar catálogo".
+  - Estado Error con reintento.
+
+  Compose: CartScreen(uiState = CartUiState.Success, onIncrement, onDecrement,
+           onRemove, onClear, onContinue, onExploreCatalog, onRetry)
+  Archivo: features/cart/ui/CartScreen.kt
+
+  Regla de tokens: solo variables/clases de _tokens.css (nunca valores
+  hardcodeados de color). Los mockups no se modifican tras su aprobación.
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito — Mockup · Museo de los Museos</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #1a1a1a;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      padding: 32px;
+      justify-content: center;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    /* ── Contenedor de teléfono (390 × 844 px) ───────────────────────── */
+    .phone-label { color: #aaa; font-size: 12px; font-family: monospace; text-align: center; margin-bottom: 8px; }
+    .phone {
+      width: 390px; height: 844px;
+      background: var(--md-background);
+      border: 2px solid #444; border-radius: 44px;
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      flex-shrink: 0;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: 44px; background: var(--md-surface);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 24px; flex-shrink: 0;
+      font-size: 12px; font-weight: 600; color: var(--md-on-surface);
+    }
+
+    /* Top App Bar — el carrito es RUTA SECUNDARIA: flecha atrás */
+    /* Compose: TopAppBar(title = { Text("Mi Carrito") }, navigationIcon = { ArrowBack() }) */
+    .top-bar {
+      height: 64px; background: var(--md-surface);
+      display: flex; align-items: center; padding: 0 8px; gap: 4px;
+      flex-shrink: 0; border-bottom: 1px solid var(--md-outline-variant);
+    }
+    .icon-btn {
+      width: 48px; height: 48px; border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--md-on-surface); font-size: 20px; cursor: pointer;
+      flex-shrink: 0;
+    }
+    .top-bar-title {
+      font-size: var(--type-title-large); font-weight: 500;
+      color: var(--md-on-surface); flex: 1;
+    }
+
+    /* Área de contenido scrollable */
+    /* Compose: LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) */
+    .content {
+      flex: 1; overflow-y: auto; padding: var(--sp-16);
+      display: flex; flex-direction: column; gap: var(--sp-12);
+      background: var(--md-background);
+    }
+
+    /* Bottom Navigation (sin pestaña activa: es ruta secundaria) */
+    /* Compose: NavigationBar { NavigationBarItem × 5 } */
+    .bottom-nav {
+      height: 80px; background: var(--md-surface);
+      border-top: 1px solid var(--md-outline-variant);
+      display: flex; align-items: center; justify-content: space-around;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      flex: 1; height: 100%; justify-content: center;
+      font-size: 10px; color: var(--md-on-surface-variant);
+    }
+    .nav-icon {
+      width: 64px; height: 32px; border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+
+    /* ── Card de ítem del carrito ────────────────────────────────────── */
+    /* Compose: Card { CartItemRow(item, quantity, onIncrement, onDecrement, onRemove) } */
+    .cart-item {
+      background: var(--md-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--elevation-1);
+      padding: var(--sp-12);
+      display: flex; flex-direction: column; gap: var(--sp-8);
+    }
+    .cart-item-top { display: flex; gap: var(--sp-12); }
+    .cart-thumb {
+      width: 56px; height: 56px; flex-shrink: 0;
+      background: var(--md-surface-variant);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .cart-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
+    .cart-item-title {
+      font-size: var(--type-title-small); font-weight: 600;
+      color: var(--md-on-surface); line-height: 1.3;
+    }
+    .cart-item-meta { font-size: var(--type-body-small); color: var(--md-on-surface-variant); }
+
+    /* Badge de modalidad: virtual (0 kg) vs físico (con peso) */
+    /* Compose: AssistChip / Badge con label "Virtual · 0 kg" o "Físico · 0.45 kg" */
+    .modality-chip {
+      align-self: flex-start;
+      display: inline-flex; align-items: center; gap: var(--sp-4);
+      padding: var(--sp-2) var(--sp-8);
+      border-radius: var(--radius-xs);
+      font-size: var(--type-label-small); font-weight: 600;
+      background: var(--md-surface-variant); color: var(--md-on-surface-variant);
+    }
+
+    /* Fila inferior: stepper + precio + eliminar */
+    .cart-item-bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }
+
+    /* Cabecera de la lista: título + acción "Vaciar" (vive en el contenido,
+       porque el TopAppBar lo renderiza el Shell y no conoce el estado del carrito) */
+    /* Compose: Row(horizontalArrangement = SpaceBetween) { Text(titulo) / TextButton(onClear) } */
+    .list-header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }
+    .list-header-title { font-size: var(--type-title-medium); font-weight: 600; color: var(--md-on-surface); }
+    .clear-btn {
+      background: transparent; border: none;
+      color: var(--md-primary);
+      font-size: var(--type-label-large); font-weight: 700;
+      min-height: var(--touch-target); padding: 0 var(--sp-8);
+      border-radius: var(--radius-sm); cursor: pointer;
+    }
+
+    /* Stepper de cantidad */
+    /* Compose: Row(verticalAlignment = CenterVertically) { IconButton(−) / Text(qty) / IconButton(+) } */
+    .stepper {
+      display: inline-flex; align-items: center; gap: var(--sp-4);
+      background: var(--md-surface-variant);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-full);
+      padding: var(--sp-2);
+    }
+    .stepper-btn {
+      width: var(--touch-target); height: var(--touch-target);
+      border-radius: var(--radius-full);
+      background: var(--md-surface); color: var(--md-on-surface);
+      border: 1px solid var(--md-outline-variant);
+      font-size: var(--type-title-medium); font-weight: 600; line-height: 1;
+      cursor: pointer;
+    }
+    .stepper-qty {
+      min-width: 32px; text-align: center;
+      font-size: var(--type-body-large); font-weight: 600; color: var(--md-on-surface);
+    }
+
+    .cart-line-price {
+      font-size: var(--type-title-medium); font-weight: 700;
+      color: var(--md-primary); text-align: right;
+    }
+    .cart-line-subtotal { font-size: var(--type-label-small); color: var(--md-on-surface-variant); text-align: right; }
+
+    /* Eliminar ítem */
+    /* Compose: TextButton(onClick = onRemove) { Icon(Delete) + Text("Eliminar") } */
+    .remove-btn {
+      display: inline-flex; align-items: center; gap: var(--sp-4);
+      min-height: var(--touch-target); padding: 0 var(--sp-8);
+      background: transparent; border: none;
+      color: var(--md-error); font-size: var(--type-label-medium); font-weight: 600;
+      border-radius: var(--radius-sm); cursor: pointer;
+    }
+
+    /* ── Banner Capa 8 (anti-error) ──────────────────────────────────── */
+    /* Compose: Surface(color = secondaryContainer) { Row { Icon(Info) + Text(...) } } */
+    .info-banner {
+      display: flex; gap: var(--sp-8); align-items: flex-start;
+      background: var(--md-secondary-container);
+      color: var(--md-on-surface);
+      border-radius: var(--radius-md);
+      padding: var(--sp-12);
+      font-size: var(--type-body-small); line-height: 1.5;
+    }
+
+    /* ── Resumen del pedido ──────────────────────────────────────────── */
+    /* Compose: Card { Column { ResumenRow × N } } */
+    .summary-card {
+      background: var(--md-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elevation-2);
+      padding: var(--sp-16);
+      display: flex; flex-direction: column; gap: var(--sp-8);
+    }
+    .summary-title {
+      font-size: var(--type-title-medium); font-weight: 600;
+      color: var(--md-on-surface); margin-bottom: var(--sp-4);
+    }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-8); }
+    .summary-label { font-size: var(--type-body-medium); color: var(--md-on-surface-variant); }
+    .summary-value { font-size: var(--type-body-medium); font-weight: 500; color: var(--md-on-surface); }
+    .summary-row-total {
+      border-top: 1px solid var(--md-outline-variant);
+      padding-top: var(--sp-8); margin-top: var(--sp-4);
+    }
+    .summary-row-total .summary-label,
+    .summary-row-total .summary-value {
+      font-size: var(--type-title-medium); font-weight: 700; color: var(--md-primary);
+    }
+
+    /* CTA agrupado (acciones del carrito) */
+    /* Compose: Column { Button("Continuar a cotización") / TextButton("Seguir comprando") } */
+    .cta-group { display: flex; flex-direction: column; gap: var(--sp-8); margin-top: var(--sp-4); }
+    .cta-full { width: 100%; }
+
+    /* ── Diálogo de confirmación (acción destructiva: Vaciar) ──────────── */
+    /* Compose: AlertDialog(onDismissRequest, confirmButton = Button(error), dismissButton = TextButton) */
+    .dialog-scrim {
+      position: absolute; inset: 0; z-index: 30;
+      background: var(--md-scrim);
+      display: flex; align-items: center; justify-content: center;
+      padding: var(--sp-24);
+    }
+    .dialog-card {
+      width: 100%;
+      background: var(--md-surface);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--elevation-3);
+      padding: var(--sp-24);
+      display: flex; flex-direction: column; gap: var(--sp-16);
+    }
+    .dialog-title { font-size: var(--type-title-large); font-weight: 600; color: var(--md-on-surface); }
+    .dialog-text { font-size: var(--type-body-medium); color: var(--md-on-surface-variant); line-height: 1.5; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: var(--sp-8); }
+
+    /* ── Snackbar con deshacer (3 s) ───────────────────────────────────── */
+    /* Compose: SnackbarHost(hostState) { data -> Snackbar(actionColor = primary) } */
+    .undo-snackbar {
+      position: absolute; left: var(--sp-16); right: var(--sp-16); bottom: 96px; z-index: 20;
+      background: var(--md-inverse-surface);
+      color: var(--md-inverse-on-surface);
+      border-radius: var(--radius-xs);
+      padding: var(--sp-12) var(--sp-16);
+      display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12);
+      font-size: var(--type-body-medium);
+      box-shadow: var(--elevation-3);
+    }
+    .undo-snackbar-action {
+      background: transparent; border: none;
+      color: var(--md-primary);
+      font-size: var(--type-label-large); font-weight: 700;
+      min-height: var(--touch-target); padding: 0 var(--sp-8);
+      cursor: pointer;
+    }
+
+    /* ── Estados centrados (Loading / Empty / Error) ─────────────────── */
+    .center-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: var(--sp-16);
+      padding: var(--sp-48) var(--sp-24);
+      min-height: 420px;
+    }
+    .center-state-icon { font-size: 56px; line-height: 1; opacity: 0.6; }
+    .center-state-title { font-size: var(--type-title-large); font-weight: 600; color: var(--md-on-surface); }
+    .center-state-text {
+      font-size: var(--type-body-medium); color: var(--md-on-surface-variant);
+      max-width: 260px; line-height: 1.5;
+    }
+
+    /* Spinner de carga */
+    .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid var(--md-surface-variant);
+      border-top-color: var(--md-primary);
+      border-radius: var(--radius-full);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       ESTADO: Loading
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">STATE: Loading</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Mi Carrito") }, navigationIcon = { ArrowBack() }) -->
+      <div class="top-bar">
+        <div class="icon-btn">←</div>
+        <div class="top-bar-title">Mi Carrito</div>
+      </div>
+
+      <!-- Compose: Box(Modifier.fillMaxSize(), contentAlignment = Center) { CircularProgressIndicator() } -->
+      <div class="content" style="align-items:center; justify-content:center;">
+        <div class="spinner" role="status" aria-label="Cargando carrito"></div>
+        <p class="center-state-text">Cargando tu carrito…</p>
+      </div>
+
+      <!-- Compose: NavigationBar { NavigationBarItem × 5 } -->
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       ESTADO: Success (carrito MIXTO: curso virtual + productos físicos)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">STATE: Success (mixto)</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="icon-btn">←</div>
+        <div class="top-bar-title">Mi Carrito</div>
+      </div>
+
+      <div class="content">
+
+        <!-- Compose: Row(horizontalArrangement = SpaceBetween) { Text("Productos en el carrito") / TextButton(onClear) } -->
+        <div class="list-header">
+          <span class="list-header-title">Productos en el carrito</span>
+          <button class="clear-btn" type="button">Vaciar</button>
+        </div>
+
+        <!-- ── Ítem 1: Curso virtual (0 kg) ── -->
+        <!-- Compose: CartItemCard(item = curso, quantity, onIncrement, onDecrement, onRemove) -->
+        <article class="cart-item">
+          <div class="cart-item-top">
+            <div class="cart-thumb">🏛️</div>
+            <div class="cart-item-info">
+              <div class="cart-item-title">Curso: Museografía Contemporánea</div>
+              <div class="cart-item-meta">40 horas · Certificado</div>
+              <div class="modality-chip">💻 Virtual · 0 kg</div>
+            </div>
+          </div>
+          <div class="cart-item-bottom">
+            <!-- Compose: Row { IconButton(onDecrement) / Text(quantity) / IconButton(onIncrement) } -->
+            <div class="stepper" role="group" aria-label="Cantidad">
+              <button class="stepper-btn" type="button" aria-label="Disminuir cantidad">−</button>
+              <span class="stepper-qty">1</span>
+              <button class="stepper-btn" type="button" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <div>
+              <div class="cart-line-price">$45.000</div>
+              <div class="cart-line-subtotal">Subtotal $45.000</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <!-- Compose: TextButton(onClick = { onRemove(id) }) { Icon(Delete) + Text("Eliminar") } -->
+            <button class="remove-btn" type="button">🗑 Eliminar</button>
+          </div>
+        </article>
+
+        <!-- ── Ítem 2: Libro físico (0.45 kg) ── -->
+        <article class="cart-item">
+          <div class="cart-item-top">
+            <div class="cart-thumb">📕</div>
+            <div class="cart-item-info">
+              <div class="cart-item-title">Guía de Conservación Preventiva</div>
+              <div class="cart-item-meta">Tapa dura · Edición 2026</div>
+              <div class="modality-chip">📦 Físico · 0.45 kg</div>
+            </div>
+          </div>
+          <div class="cart-item-bottom">
+            <div class="stepper" role="group" aria-label="Cantidad">
+              <button class="stepper-btn" type="button" aria-label="Disminuir cantidad">−</button>
+              <span class="stepper-qty">1</span>
+              <button class="stepper-btn" type="button" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <div>
+              <div class="cart-line-price">$18.500</div>
+              <div class="cart-line-subtotal">Subtotal $18.500</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="remove-btn" type="button">🗑 Eliminar</button>
+          </div>
+        </article>
+
+        <!-- ── Ítem 3: Material de conservación físico (1.2 kg) ── -->
+        <article class="cart-item">
+          <div class="cart-item-top">
+            <div class="cart-thumb">📦</div>
+            <div class="cart-item-info">
+              <div class="cart-item-title">Papel Japón Libre de Ácido (100 pliegos)</div>
+              <div class="cart-item-meta">Restauración y archivo</div>
+              <div class="modality-chip">📦 Físico · 1.2 kg</div>
+            </div>
+          </div>
+          <div class="cart-item-bottom">
+            <div class="stepper" role="group" aria-label="Cantidad">
+              <button class="stepper-btn" type="button" aria-label="Disminuir cantidad">−</button>
+              <span class="stepper-qty">2</span>
+              <button class="stepper-btn" type="button" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <div>
+              <div class="cart-line-price">$28.000</div>
+              <div class="cart-line-subtotal">Subtotal $56.000</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="remove-btn" type="button">🗑 Eliminar</button>
+          </div>
+        </article>
+
+        <!-- ── Banner anti-error Capa 8 (obligatorio en carrito mixto) ── -->
+        <!-- Compose: Surface(color = MaterialTheme.colorScheme.secondaryContainer) { Row { Icon(Icons.Outlined.Info) + Text(CAPA_8_MSG) } } -->
+        <div class="info-banner" role="note">
+          <span aria-hidden="true">ℹ️</span>
+          <span><strong>Aviso:</strong> El cálculo de envío aplica únicamente a los productos físicos.
+          Los cursos de formación se imparten en modalidad virtual y no generan costo de despacho.</span>
+        </div>
+
+        <!-- ── Resumen del pedido ── -->
+        <!-- Compose: Card { Column(spacedBy(8.dp)) { SummaryRow × N } } -->
+        <div class="summary-card">
+          <div class="summary-title">Resumen del pedido</div>
+
+          <div class="summary-row">
+            <span class="summary-label">Ítems</span>
+            <span class="summary-value">4 ítems</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Subtotal</span>
+            <span class="summary-value">$119.500</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Peso físico total</span>
+            <span class="summary-value">2.85 kg</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Envío</span>
+            <span class="summary-value">Se calcula al cotizar</span>
+          </div>
+
+          <div class="summary-row summary-row-total">
+            <span class="summary-label">Total</span>
+            <span class="summary-value">$119.500</span>
+          </div>
+
+          <div class="cta-group">
+            <!-- Compose: Button(onClick = onContinue, enabled = !isProcessing) { Text("Continuar a cotización") } -->
+            <button class="btn-primary cta-full" type="button">Continuar a cotización</button>
+            <!-- Compose: TextButton(onClick = onExploreCatalog) { Text("Seguir comprando") } -->
+            <button class="btn-text cta-full" type="button">Seguir comprando</button>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       ESTADO: Success · isProcessing (CTA deshabilitado — CMP-EVT-01)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">STATE: Success · isProcessing (CMP-EVT-01)</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="icon-btn">←</div>
+        <div class="top-bar-title">Mi Carrito</div>
+      </div>
+
+      <div class="content">
+
+        <!-- Compose: Row(horizontalArrangement = SpaceBetween) { Text("Productos en el carrito") / TextButton(onClear) } -->
+        <div class="list-header">
+          <span class="list-header-title">Productos en el carrito</span>
+          <button class="clear-btn" type="button">Vaciar</button>
+        </div>
+
+        <article class="cart-item">
+          <div class="cart-item-top">
+            <div class="cart-thumb">🏛️</div>
+            <div class="cart-item-info">
+              <div class="cart-item-title">Curso: Museografía Contemporánea</div>
+              <div class="cart-item-meta">40 horas · Certificado</div>
+              <div class="modality-chip">💻 Virtual · 0 kg</div>
+            </div>
+          </div>
+          <div class="cart-item-bottom">
+            <div class="stepper" role="group" aria-label="Cantidad">
+              <button class="stepper-btn" type="button" aria-label="Disminuir cantidad">−</button>
+              <span class="stepper-qty">1</span>
+              <button class="stepper-btn" type="button" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <div>
+              <div class="cart-line-price">$45.000</div>
+              <div class="cart-line-subtotal">Subtotal $45.000</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="remove-btn" type="button">🗑 Eliminar</button>
+          </div>
+        </article>
+
+        <div class="summary-card">
+          <div class="summary-title">Resumen del pedido</div>
+          <div class="summary-row">
+            <span class="summary-label">Ítems</span>
+            <span class="summary-value">1 ítem</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Subtotal</span>
+            <span class="summary-value">$45.000</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Envío</span>
+            <span class="summary-value">No aplica · ítem virtual</span>
+          </div>
+          <div class="summary-row summary-row-total">
+            <span class="summary-label">Total</span>
+            <span class="summary-value">$45.000</span>
+          </div>
+
+          <div class="cta-group">
+            <!-- Compose: Button(onClick = onContinue, enabled = !isProcessing) { Text("Continuar a cotización") } -->
+            <!-- CMP-EVT-01: mientras isProcessing == true el botón crítico queda deshabilitado -->
+            <button class="btn-primary cta-full disabled" type="button" disabled aria-disabled="true">
+              Continuar a cotización
+            </button>
+            <button class="btn-text cta-full" type="button">Seguir comprando</button>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       ESTADO: Empty
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">STATE: Empty</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="icon-btn">←</div>
+        <div class="top-bar-title">Mi Carrito</div>
+      </div>
+
+      <!-- Compose: Box(Modifier.fillMaxSize(), contentAlignment = Center) { EmptyStateContent(message, actionLabel) } -->
+      <div class="content" style="justify-content:center;">
+        <div class="center-state">
+          <div class="center-state-icon" aria-hidden="true">🛒</div>
+          <div class="center-state-title">Tu carrito está vacío</div>
+          <p class="center-state-text">
+            Aún no has añadido ítems. Explora el catálogo de cursos, publicaciones y materiales de conservación.
+          </p>
+          <!-- Compose: Button(onClick = onExploreCatalog) { Text("Explorar catálogo") } -->
+          <a class="btn-primary" href="../catalog/catalog_home.html"
+             style="text-decoration:none; display:inline-flex; align-items:center;">Explorar catálogo</a>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       ESTADO: Error
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">STATE: Error</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="icon-btn">←</div>
+        <div class="top-bar-title">Mi Carrito</div>
+      </div>
+
+      <!-- Compose: Box(Modifier.fillMaxSize(), contentAlignment = Center) { ErrorStateContent(message, onRetry) } -->
+      <div class="content" style="justify-content:center;">
+        <div class="center-state">
+          <div class="center-state-icon" aria-hidden="true">⚠️</div>
+          <div class="center-state-title" style="color: var(--md-error);">No pudimos cargar el carrito</div>
+          <p class="center-state-text">
+            Ocurrió un error al leer tus ítems guardados. Revisa e inténtalo de nuevo.
+          </p>
+          <!-- Compose: OutlinedButton(onClick = onRetry) { Text("Reintentar") } -->
+          <button class="btn-outline" type="button">Reintentar</button>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       ESTADO: Success + diálogo de confirmación "Vaciar"
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">STATE: Success · diálogo Vaciar</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="icon-btn">←</div>
+        <div class="top-bar-title">Mi Carrito</div>
+      </div>
+
+      <div class="content">
+        <!-- Compose: Row(horizontalArrangement = SpaceBetween) { Text("Productos en el carrito") / TextButton(onClick = { showClearDialog = true }) { Text("Vaciar") } } -->
+        <div class="list-header">
+          <span class="list-header-title">Productos en el carrito</span>
+          <button class="clear-btn" type="button">Vaciar</button>
+        </div>
+
+        <article class="cart-item">
+          <div class="cart-item-top">
+            <div class="cart-thumb">🏛️</div>
+            <div class="cart-item-info">
+              <div class="cart-item-title">Curso: Museografía Contemporánea</div>
+              <div class="cart-item-meta">40 horas · Certificado</div>
+              <div class="modality-chip">💻 Virtual · 0 kg</div>
+            </div>
+          </div>
+          <div class="cart-item-bottom">
+            <div class="stepper" role="group" aria-label="Cantidad">
+              <button class="stepper-btn" type="button" aria-label="Disminuir cantidad">−</button>
+              <span class="stepper-qty">1</span>
+              <button class="stepper-btn" type="button" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <div>
+              <div class="cart-line-price">$45.000</div>
+              <div class="cart-line-subtotal">Subtotal $45.000</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="remove-btn" type="button">🗑 Eliminar</button>
+          </div>
+        </article>
+
+        <div class="summary-card">
+          <div class="summary-title">Resumen del pedido</div>
+          <div class="summary-row">
+            <span class="summary-label">Ítems</span>
+            <span class="summary-value">1 ítem</span>
+          </div>
+          <div class="summary-row summary-row-total">
+            <span class="summary-label">Total</span>
+            <span class="summary-value">$45.000</span>
+          </div>
+          <div class="cta-group">
+            <button class="btn-primary cta-full" type="button">Continuar a cotización</button>
+            <button class="btn-text cta-full" type="button">Seguir comprando</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diálogo sobre el contenido -->
+      <!-- Compose: AlertDialog(onDismissRequest = { showClearDialog = false }, title = { Text("¿Vaciar el carrito?") }, text = { Text("Se eliminarán todos los ítems. Esta acción no se puede deshacer.") }, confirmButton = Button(colors = buttonColors(error)) { Text("Vaciar") }, dismissButton = TextButton { Text("Cancelar") }) -->
+      <div class="dialog-scrim">
+        <div class="dialog-card" role="dialog" aria-modal="true">
+          <div class="dialog-title">¿Vaciar el carrito?</div>
+          <div class="dialog-text">Se eliminarán todos los ítems guardados. Esta acción no se puede deshacer.</div>
+          <div class="dialog-actions">
+            <button class="btn-text" type="button">Cancelar</button>
+            <button class="remove-btn" type="button" style="min-height: 40px;">Vaciar</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       ESTADO: Success + snackbar de deshacer (3 s) tras eliminar
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">STATE: Success · snackbar "Deshacer"</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="icon-btn">←</div>
+        <div class="top-bar-title">Mi Carrito</div>
+      </div>
+
+      <div class="content">
+        <!-- Compose: Row(horizontalArrangement = SpaceBetween) { Text("Productos en el carrito") / TextButton(onClear) } -->
+        <div class="list-header">
+          <span class="list-header-title">Productos en el carrito</span>
+          <button class="clear-btn" type="button">Vaciar</button>
+        </div>
+
+        <article class="cart-item">
+          <div class="cart-item-top">
+            <div class="cart-thumb">🏛️</div>
+            <div class="cart-item-info">
+              <div class="cart-item-title">Curso: Museografía Contemporánea</div>
+              <div class="cart-item-meta">40 horas · Certificado</div>
+              <div class="modality-chip">💻 Virtual · 0 kg</div>
+            </div>
+          </div>
+          <div class="cart-item-bottom">
+            <div class="stepper" role="group" aria-label="Cantidad">
+              <button class="stepper-btn" type="button" aria-label="Disminuir cantidad">−</button>
+              <span class="stepper-qty">1</span>
+              <button class="stepper-btn" type="button" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <div>
+              <div class="cart-line-price">$45.000</div>
+              <div class="cart-line-subtotal">Subtotal $45.000</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="remove-btn" type="button">🗑 Eliminar</button>
+          </div>
+        </article>
+
+        <div class="info-banner" role="note">
+          <span aria-hidden="true">ℹ️</span>
+          <span><strong>Aviso:</strong> El cálculo de envío aplica únicamente a los productos físicos.
+          Los cursos de formación se imparten en modalidad virtual y no generan costo de despacho.</span>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-title">Resumen del pedido</div>
+          <div class="summary-row">
+            <span class="summary-label">Ítems</span>
+            <span class="summary-value">1 ítem</span>
+          </div>
+          <div class="summary-row summary-row-total">
+            <span class="summary-label">Total</span>
+            <span class="summary-value">$45.000</span>
+          </div>
+          <div class="cta-group">
+            <button class="btn-primary cta-full" type="button">Continuar a cotización</button>
+            <button class="btn-text cta-full" type="button">Seguir comprando</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Snackbar de deshacer: el ítem eliminado se restaura si el usuario pulsa en 3 s -->
+      <!-- Compose: SnackbarHost(hostState) { data -> Snackbar(containerColor = surfaceContainerHigh, actionColor = primary, duration = Short) { Text("Ítem eliminado") } } -->
+      <div class="undo-snackbar" role="status">
+        <span>Ítem eliminado</span>
+        <button class="undo-snackbar-action" type="button">Deshacer</button>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+</body>
+</html>

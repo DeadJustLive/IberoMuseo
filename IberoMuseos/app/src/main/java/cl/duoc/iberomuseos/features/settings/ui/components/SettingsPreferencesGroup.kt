@@ -2,7 +2,7 @@
 // @id(settings.preferencesgroup)
 // @kind(component)
 // @limit(lines: 130)
-// @contract(composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier))
+// @contract(composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier)
 // @relates(settings.group)
 // @relates(settings.row)
 // @relates(core.theme)

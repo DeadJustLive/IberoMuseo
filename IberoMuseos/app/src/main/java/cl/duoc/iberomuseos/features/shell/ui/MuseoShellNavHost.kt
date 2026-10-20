@@ -1,0 +1,136 @@
+// @pca:start
+// @id(feature.shell.navhost)
+// @kind(component)
+// @limit(lines: 180)
+// @contract(composable: MuseoShellNavHost(navController, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier)
+// @relates(feature.shell.destination)
+// @relates(home.route)
+// @relates(feature.catalog.route)
+// @relates(feature.catalog.detail.route)
+// @relates(feature.catalog.favorites.route)
+// @relates(feature.map.route)
+// @relates(feature.shipping.route)
+// @relates(feature.checkout.route)
+// @relates(feature.orders.route)
+// @relates(feature.cart.route)
+// @relates(settings.route)
+// @desc(NavHost del Shell central que conecta las 5 pestañas principales y las rutas secundarias de Detalle, Favoritos, Carrito, Checkout y Ajustes)
+// @pca:end
+package cl.duoc.iberomuseos.features.shell.ui
+
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import cl.duoc.iberomuseos.features.cart.ui.CartRoute
+import cl.duoc.iberomuseos.features.catalog.ui.CatalogRoute
+import cl.duoc.iberomuseos.features.catalog.ui.detail.ItemDetailRoute
+import cl.duoc.iberomuseos.features.catalog.ui.favorites.FavoritesRoute
+import cl.duoc.iberomuseos.features.checkout.ui.CheckoutRoute
+import cl.duoc.iberomuseos.features.home.ui.HomeRoute
+import cl.duoc.iberomuseos.features.map.ui.MapRoute
+import cl.duoc.iberomuseos.features.orders.ui.OrdersRoute
+import cl.duoc.iberomuseos.features.settings.ui.SettingsRoute
+import cl.duoc.iberomuseos.features.shell.navigation.Destination
+import cl.duoc.iberomuseos.features.shipping.ui.ShippingRoute
+
+const val ROUTE_ITEM_DETAIL_PREFIX = "item_detail"
+private const val ROUTE_ITEM_DETAIL_PATTERN = "$ROUTE_ITEM_DETAIL_PREFIX/{itemId}"
+
+@Composable
+fun MuseoShellNavHost(
+    navController: NavHostController,
+    onNavigateTo: (Destination) -> Unit,
+    onOpenDebugPanel: () -> Unit,
+    onOpenScanner: () -> Unit,
+    onShowMessage: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var selectedCourier by rememberSaveable { mutableStateOf("Starken Nacional") }
+    var selectedShippingCost by rememberSaveable { mutableIntStateOf(4070) }
+
+    NavHost(
+        navController = navController,
+        startDestination = Destination.startDestination.route,
+        enterTransition = { fadeIn(tween(220)) },
+        exitTransition = { fadeOut(tween(180)) },
+        popEnterTransition = { fadeIn(tween(220)) },
+        popExitTransition = { fadeOut(tween(180)) },
+        modifier = modifier,
+    ) {
+        composable(Destination.HOME.route) {
+            HomeRoute(onNavigateTo = onNavigateTo)
+        }
+        composable(Destination.CATALOG.route) {
+            CatalogRoute(
+                onItemClick = { itemId -> navController.navigate("$ROUTE_ITEM_DETAIL_PREFIX/$itemId") },
+                onAddToCart = { onShowMessage("Ítem añadido al carrito") },
+                onOpenFavorites = { onNavigateTo(Destination.FAVORITES) },
+                onOpenScanner = onOpenScanner,
+            )
+        }
+        composable(Destination.MAP.route) {
+            MapRoute()
+        }
+        composable(Destination.SHIPPING.route) {
+            ShippingRoute(
+                onProceedToCheckout = { courierName, shippingClp ->
+                    selectedCourier = courierName
+                    selectedShippingCost = shippingClp
+                    onNavigateTo(Destination.CHECKOUT)
+                },
+            )
+        }
+        composable(Destination.ORDERS.route) {
+            OrdersRoute(onExploreCatalog = { onNavigateTo(Destination.CATALOG) })
+        }
+        composable(Destination.CART.route) {
+            CartRoute(
+                onContinueToShipping = { onNavigateTo(Destination.SHIPPING) },
+                onExploreCatalog = { onNavigateTo(Destination.CATALOG) },
+            )
+        }
+        composable(Destination.SETTINGS.route) {
+            SettingsRoute(
+                onNavigateTo = onNavigateTo,
+                onOpenDebugPanel = onOpenDebugPanel,
+            )
+        }
+        composable(Destination.FAVORITES.route) {
+            FavoritesRoute(
+                onItemClick = { itemId -> navController.navigate("$ROUTE_ITEM_DETAIL_PREFIX/$itemId") },
+                onAddToCart = { onShowMessage("Ítem añadido al carrito") },
+                onExploreCatalog = { onNavigateTo(Destination.CATALOG) },
+            )
+        }
+        composable(Destination.CHECKOUT.route) {
+            CheckoutRoute(
+                courierName = selectedCourier,
+                shippingCostClp = selectedShippingCost,
+                onNavigateToOrders = { onNavigateTo(Destination.ORDERS) },
+                onNavigateHome = { onNavigateTo(Destination.HOME) },
+            )
+        }
+        composable(
+            route = ROUTE_ITEM_DETAIL_PATTERN,
+            arguments = listOf(navArgument("itemId") { type = NavType.StringType }),
+        ) { entry ->
+            ItemDetailRoute(
+                itemId = entry.arguments?.getString("itemId"),
+                onBack = { navController.navigateUp() },
+                onAddToCart = { _, _ -> onShowMessage("Ítem añadido al carrito") },
+            )
+        }
+    }
+}

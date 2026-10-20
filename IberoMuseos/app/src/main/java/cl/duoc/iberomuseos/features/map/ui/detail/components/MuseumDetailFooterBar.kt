@@ -2,7 +2,7 @@
 // @id(feature.map.detail.footer)
 // @kind(component)
 // @limit(lines: 70)
-// @contract(composable: MuseumDetailFooterBar(virtualVisitUrl, onOpenVirtualVisit, onShare, modifier))
+// @contract(composable: MuseumDetailFooterBar(virtualVisitUrl, onOpenVirtualVisit, onShare, modifier)
 // @relates(feature.map.detail.screen)
 // @relates(core.theme)
 // @desc(Barra de acciones fija en el pie del detalle de museo)

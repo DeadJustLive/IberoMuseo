@@ -2,7 +2,7 @@
 // @id(feature.map.screen)
 // @kind(component)
 // @limit(lines: 420)
-// @contract(composable: MapScreen(uiState, onSelectMuseum, onSetFilterCountry, onSearchQueryChange, onToggleControlsExpanded, onOpenVirtualVisit, onShare, onNavigateToDetail, modifier))
+// @contract(composable: MapScreen(uiState, onSelectMuseum, onSetFilterCountry, onSearchQueryChange, onToggleControlsExpanded, onOpenVirtualVisit, onShare, onNavigateToDetail, modifier)
 // @relates(feature.map.state)
 // @relates(feature.map.model)
 // @relates(feature.map.floating.topbar)

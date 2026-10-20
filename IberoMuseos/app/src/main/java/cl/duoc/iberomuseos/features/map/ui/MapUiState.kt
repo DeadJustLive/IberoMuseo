@@ -2,9 +2,9 @@
 // @id(feature.map.state)
 // @kind(state)
 // @limit(lines: 60)
-// @contract(sealed: Loading, Success(museums, filterCountry, selectedMuseum), Error(message), Empty)
+// @contract(sealed: Loading, Success(museums, filterCountry, selectedMuseum)
 // @relates(feature.map.model)
-// @desc(UI state inmutable para Map (UDF))
+// @desc(UI state inmutable para Map (UDF)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui
 

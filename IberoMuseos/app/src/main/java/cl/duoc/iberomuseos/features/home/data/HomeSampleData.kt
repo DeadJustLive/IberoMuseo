@@ -5,7 +5,7 @@
 // @contract(data: panels, activeOrder)
 // @relates(home.models)
 // @relates(feature.shell.destination)
-// @desc(Datos sintéticos locales del Home (paneles y solicitud activa) listos para reemplazar por el repositorio)
+// @desc(Datos sintéticos locales del Home (paneles y solicitud activa)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.data
 

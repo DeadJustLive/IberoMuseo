@@ -1,13 +1,14 @@
 // @pca:start
 // @id(feature.catalog.statecontent)
 // @kind(component)
-// @limit(lines: 120)
-// @contract(composable: CatalogStateContent(uiState, cards, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier))
+// @limit(lines: 170)
+// @contract(composable: CatalogStateContent(uiState, cards, isCategoryHomeMode, countsByCategory, selectedCategory, onSelectCategory, onShowAllProducts, onBackToCategories, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier)
 // @relates(feature.catalog.screen)
 // @relates(feature.catalog.state)
 // @relates(feature.catalog.itemcard)
+// @relates(feature.catalog.categorygrid)
 // @relates(core.theme)
-// @desc(Render de estados del catálogo (carga, vacío, error, lista de tarjetas))
+// @desc(Render de estados del catálogo: Loading, Error, Empty, Home de Categorías 2x2 y Grilla 2 columnas)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.components
 
@@ -15,77 +16,114 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import cl.duoc.iberomuseos.core.theme.LocalSpacing
+import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.catalog.ui.CatalogCardModel
 import cl.duoc.iberomuseos.features.catalog.ui.CatalogUiState
 
 @Composable
 fun CatalogStateContent(
-    modifier: Modifier = Modifier,
     uiState: CatalogUiState,
     cards: List<CatalogCardModel>,
     onFilterClick: () -> Unit,
     onItemClick: (id: String, type: String) -> Unit,
     onToggleFavorite: (id: String, type: String) -> Unit,
     onAddToCart: (id: String, type: String) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    isCategoryHomeMode: Boolean = false,
+    countsByCategory: Map<CatalogCategory, Int> = emptyMap(),
+    selectedCategory: CatalogCategory? = null,
+    onSelectCategory: (CatalogCategory?) -> Unit = {},
+    onShowAllProducts: () -> Unit = {},
+    onBackToCategories: () -> Unit = {}
 ) {
-    val s = LocalSpacing.current
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when (uiState) {
-            is CatalogUiState.Loading -> CircularProgressIndicator()
+            is CatalogUiState.Loading -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                CircularProgressIndicator()
+                Text("Consultando catálogo museográfico...", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             is CatalogUiState.Error -> CatalogMessage(
+                title = "⚠️ Error al cargar el catálogo",
                 message = uiState.message.ifEmpty { "Ha ocurrido un error al cargar el catálogo" },
-                actionLabel = "Reintentar",
-                onAction = onRetry
+                actionLabel = "🔄 Reintentar conexión",
+                onAction = onRetry,
+                isError = true
             )
             is CatalogUiState.Empty -> CatalogMessage(
-                message = "No hay elementos para mostrar",
-                actionLabel = "Filtros",
+                title = "📭 Catálogo vacío",
+                message = "No hay elementos registrados para mostrar.",
+                actionLabel = "Ajustar filtros",
                 onAction = onFilterClick
             )
             is CatalogUiState.Success -> {
-                if (cards.isEmpty()) {
-                    CatalogMessage(
-                        message = "No encontramos elementos que coincidan con tu búsqueda",
-                        actionLabel = "Filtros",
-                        onAction = onFilterClick
+                if (isCategoryHomeMode) {
+                    CatalogCategoryHomeContent(
+                        countsByCategory = countsByCategory,
+                        onSelectCategory = { onSelectCategory(it) },
+                        onShowAll = onShowAllProducts
                     )
                 } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(vertical = s.sm),
-                        verticalArrangement = Arrangement.spacedBy(s.sm)
-                    ) {
-                        items(items = cards, key = { it.id }) { card ->
-                            CatalogItemCard(
-                                id = card.id,
-                                type = card.type,
-                                title = card.title,
-                                imageUrl = card.imageUrl,
-                                metadata = card.metadata,
-                                priceLabel = card.priceLabel,
-                                isFavorite = card.isFavorite,
-                                onItemClick = onItemClick,
-                                onToggleFavorite = onToggleFavorite,
-                                onAddToCart = onAddToCart
+                    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                        CatalogCategoryMiniStrip(
+                            selectedCategory = selectedCategory,
+                            onSelectCategory = onSelectCategory,
+                            onBackToCategories = onBackToCategories
+                        )
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(selectedCategory?.title ?: "Todos los ítems", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                            Text("${cards.size} resultados", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                        if (cards.isEmpty()) {
+                            CatalogMessage(
+                                title = "Sin coincidencias",
+                                message = "No encontramos cursos o productos que coincidan con tu búsqueda o filtros.",
+                                actionLabel = "Limpiar o ajustar filtros",
+                                onAction = onFilterClick
                             )
+                        } else {
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(2),
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(vertical = spacing.xs),
+                                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                                verticalArrangement = Arrangement.spacedBy(spacing.sm)
+                            ) {
+                                items(items = cards, key = { it.id }) { card ->
+                                    CatalogItemCard(
+                                        id = card.id,
+                                        type = card.type,
+                                        title = card.title,
+                                        imageUrl = card.imageUrl,
+                                        metadata = card.metadata,
+                                        priceLabel = card.priceLabel,
+                                        modalityBadge = card.modalityBadge,
+                                        emoji = card.emoji,
+                                        isFavorite = card.isFavorite,
+                                        onItemClick = onItemClick,
+                                        onToggleFavorite = onToggleFavorite,
+                                        onAddToCart = onAddToCart
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -95,19 +133,10 @@ fun CatalogStateContent(
 }
 
 @Composable
-private fun CatalogMessage(message: String, actionLabel: String, onAction: () -> Unit) {
-    val s = LocalSpacing.current
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(s.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(s.md)
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Button(onClick = onAction) { Text(text = actionLabel) }
+private fun CatalogMessage(title: String, message: String, actionLabel: String, onAction: () -> Unit, isError: Boolean = false) {
+    Column(modifier = Modifier.fillMaxWidth().padding(spacing.md), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+        Text(text = title, style = MaterialTheme.typography.titleMedium, color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onBackground)
+        Text(text = message, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (isError) OutlinedButton(onClick = onAction) { Text(actionLabel) } else Button(onClick = onAction) { Text(actionLabel) }
     }
 }

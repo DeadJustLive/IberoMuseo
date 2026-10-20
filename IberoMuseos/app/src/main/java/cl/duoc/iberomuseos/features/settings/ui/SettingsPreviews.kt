@@ -2,7 +2,7 @@
 // @id(settings.previews)
 // @kind(preview)
 // @limit(lines: 70)
-// @contract(previews: SettingsScreen(build release, build debug, diálogo de reset))
+// @contract(previews: SettingsScreen(build release, build debug, diálogo de reset)
 // @relates(settings.screen)
 // @relates(settings.uistate)
 // @relates(settings.sampledata)

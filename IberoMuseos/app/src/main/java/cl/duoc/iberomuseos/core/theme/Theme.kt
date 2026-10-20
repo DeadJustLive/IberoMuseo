@@ -2,7 +2,7 @@
 // @id(core.theme)
 // @kind(theme)
 // @limit(lines: 110)
-// @contract(theme: IberoMuseosTheme(content))
+// @contract(theme: IberoMuseosTheme(content)
 // @relates(core.theme.color)
 // @relates(core.theme.type)
 // @relates(core.theme.shape)

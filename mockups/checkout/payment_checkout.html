@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<!--
+  payment_checkout.html — Pasarela de Pagos, Confirmación y Errores (US-06)
+  =========================================================================
+  TICKET: T16-01 · Sprint 3 · F3
+  ESTADOS: Success (Selección de Medio de Pago y Resumen Final)
+           · Loading / isProcessing (Espera defensiva CMP-EVT-01)
+           · Success Confirmed (Solicitud #2026-05 generada)
+           · Error en Pasarela de Pago / Timeout (Sin cobro duplicado)
+
+  REQUISITOS CUBIERTOS:
+  - Teléfono 1 (Selección de Medio de Pago y Resumen Final - Success): Selector de
+    pasarela simulada (Webpay Plus / Tarjeta Débito-Crédito, Transferencia
+    Institucional, Convenio Académico), desglose de Subtotal Ítems + Costo Courier
+    seleccionado (o $0 Envío Digital) + Total a Pagar, aviso de idempotencia
+    (UUID de transacción) y botón "🔒 Pagar y Confirmar Solicitud".
+  - Teléfono 2 (Procesando Pago / Espera de Pasarela - Loading / isProcessing):
+    Pantalla/estado defensivo "Procesando pago con la pasarela... Por favor no
+    cierres ni retrocedas" con botón bloqueado (CMP-EVT-01).
+  - Teléfono 3 (Confirmación Exitosa de Solicitud - Success Confirmed): Ícono de
+    éxito ✅, código de solicitud generada (Solicitud #2026-05), estado inicial
+    Pendiente, resumen de despacho/acceso digital, y botones "Ver en Mis Solicitudes"
+    y "Volver al Inicio".
+  - Teléfono 4 (Error en Pasarela de Pago / Timeout - Error): Ícono ⚠️, explicación
+    clara al usuario ("La pasarela de pago no respondió a tiempo o el cobro fue
+    rechazado. No se ha realizado ningún cargo duplicado."), y botones
+    "Reintentar pago" y "Cambiar medio de pago".
+  - ESTADO EMPTY: No aplica. Si el carrito está vacío, no se puede navegar al checkout.
+
+  Compose: CheckoutScreen(uiState = CheckoutUiState, onSelectPaymentMethod,
+           onConfirmPayment, onNavigateToOrders, onNavigateHome, onRetryPayment)
+  Archivo: features/checkout/ui/CheckoutScreen.kt
+
+  Regla de tokens: solo variables/clases de _tokens.css (nunca valores
+  hardcodeados de color).
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout y Pasarela de Pago — Mockup · Museo de los Museos</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--md-inverse-surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-32);
+      padding: var(--sp-32);
+      justify-content: center;
+      align-items: flex-start;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    .phone-label {
+      color: var(--md-outline-variant);
+      font-size: var(--type-body-small);
+      font-family: monospace;
+      text-align: center;
+      margin-bottom: var(--sp-8);
+    }
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--md-background);
+      border: 2px solid var(--md-outline);
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--elevation-3);
+      flex-shrink: 0;
+    }
+
+    .status-bar {
+      height: 44px;
+      background: var(--md-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 var(--sp-24);
+      flex-shrink: 0;
+      font-size: var(--type-label-medium);
+      font-weight: 600;
+      color: var(--md-on-surface);
+    }
+
+    .top-bar {
+      min-height: 64px;
+      background: var(--md-surface);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--sp-16);
+      gap: var(--sp-8);
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--md-outline-variant);
+    }
+    .icon-btn {
+      width: var(--touch-target);
+      height: var(--touch-target);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--md-on-surface);
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .top-bar-title {
+      font-size: var(--type-title-large);
+      font-weight: 500;
+      color: var(--md-on-surface);
+      flex: 1;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-16);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-12);
+      background: var(--md-background);
+    }
+
+    /* Tarjetas de medio de pago */
+    .payment-option {
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-md);
+      padding: var(--sp-12);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-12);
+      min-height: var(--touch-target);
+      cursor: pointer;
+    }
+    .payment-option-selected {
+      border: 2px solid var(--md-primary);
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+    }
+    .radio-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--md-outline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .payment-option-selected .radio-circle {
+      border-color: var(--md-primary);
+      background: var(--md-primary);
+    }
+    .radio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: var(--md-on-primary);
+    }
+
+    /* Resumen financiero */
+    .summary-card {
+      background: var(--md-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elevation-2);
+      padding: var(--sp-16);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-8);
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .summary-total {
+      border-top: 1px solid var(--md-outline-variant);
+      padding-top: var(--sp-8);
+      margin-top: var(--sp-4);
+      font-size: var(--type-title-medium);
+      font-weight: 700;
+      color: var(--md-primary);
+    }
+
+    /* Banner de Idempotencia UUID */
+    .idempotency-banner {
+      background: var(--md-surface-variant);
+      color: var(--md-on-surface-variant);
+      border-radius: var(--radius-sm);
+      padding: var(--sp-8) var(--sp-12);
+      font-size: var(--type-label-small);
+      font-family: monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Estados centrados */
+    .center-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: var(--sp-16);
+      padding: var(--sp-24) var(--sp-16);
+      flex: 1;
+    }
+    .spinner-lg {
+      width: 56px;
+      height: 56px;
+      border: 5px solid var(--md-primary-container);
+      border-top-color: var(--md-primary);
+      border-radius: var(--radius-full);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 1: Selección de Medio de Pago y Resumen Final (STATE: Success)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">1. CHECKOUT — STATE: Success (Selección Pago)</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Confirmar y Pagar") }, navigationIcon = { ArrowBack() }) -->
+      <div class="top-bar">
+        <div class="icon-btn" aria-label="Volver">←</div>
+        <div class="top-bar-title">Confirmar y Pagar</div>
+      </div>
+
+      <!-- Compose: Column(
+             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(12.dp)
+           ) -->
+      <div class="content">
+
+        <span class="text-title-medium">1. Medio de Pago (Pasarela Simulada)</span>
+
+        <!-- Opción 1: Webpay Plus -->
+        <!-- Compose: PaymentMethodRow(title = "Webpay Plus / Tarjeta Débito-Crédito", selected = true, onClick = { onSelectMethod(WEBPAY) }) -->
+        <div class="payment-option payment-option-selected" role="radio" aria-checked="true">
+          <div class="radio-circle"><div class="radio-dot"></div></div>
+          <div class="col">
+            <span class="text-body-medium" style="font-weight: 700;">💳 Webpay Plus · Débito / Crédito</span>
+            <span class="text-body-small">Transbank Simulado · Aprobación inmediata</span>
+          </div>
+        </div>
+
+        <!-- Opción 2: Transferencia Institucional -->
+        <!-- Compose: PaymentMethodRow(title = "Transferencia Institucional", selected = false, onClick = { onSelectMethod(TRANSFER) }) -->
+        <div class="payment-option" role="radio" aria-checked="false">
+          <div class="radio-circle"></div>
+          <div class="col">
+            <span class="text-body-medium" style="font-weight: 600;">🏦 Transferencia Institucional</span>
+            <span class="text-body-small">Orden de compra / Fondos Museográficos</span>
+          </div>
+        </div>
+
+        <!-- Opción 3: Convenio Académico -->
+        <!-- Compose: PaymentMethodRow(title = "Convenio Académico", selected = false, onClick = { onSelectMethod(ACADEMIC) }) -->
+        <div class="payment-option" role="radio" aria-checked="false">
+          <div class="radio-circle"></div>
+          <div class="col">
+            <span class="text-body-medium" style="font-weight: 600;">🎓 Convenio Académico Iberoamericano</span>
+            <span class="text-body-small">Beca o patrocinio de red universitaria</span>
+          </div>
+        </div>
+
+        <!-- Resumen Financiero Final -->
+        <!-- Compose: Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) -->
+        <div class="summary-card">
+          <span class="text-title-medium">2. Resumen Final del Pedido</span>
+
+          <div class="summary-row">
+            <span class="text-body-medium" style="color: var(--md-on-surface-variant);">Subtotal Ítems (4 ítems)</span>
+            <span class="text-body-medium">$119.500</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-body-medium" style="color: var(--md-on-surface-variant);">Cursos Virtuales (0.0 kg)</span>
+            <span class="text-body-small" style="color: var(--md-success); font-weight: 600;">$0 Envío Digital</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-body-medium" style="color: var(--md-on-surface-variant);">Courier Físico (Starken · 2.85 kg)</span>
+            <span class="text-body-medium">$4.070</span>
+          </div>
+
+          <div class="summary-row summary-total">
+            <span>Total a Pagar</span>
+            <span>$123.570 CLP</span>
+          </div>
+        </div>
+
+        <!-- Aviso de Idempotencia -->
+        <!-- Compose: Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(8.dp)) -->
+        <div class="idempotency-banner" role="note">
+          <span>🛡️ Key Idempotencia (UUID):</span>
+          <span>tx-8f92-4c1a-90b2</span>
+        </div>
+
+        <!-- CTA Principal -->
+        <!-- Compose: Button(onClick = onConfirmPayment, enabled = !isProcessing, modifier = Modifier.fillMaxWidth()) { Text("🔒 Pagar y Confirmar Solicitud") } -->
+        <button class="btn-primary fill-width" type="button">🔒 Pagar y Confirmar Solicitud</button>
+
+      </div><!-- /content -->
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 2: Procesando Pago / Espera de Pasarela (Loading / isProcessing)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">2. CHECKOUT — STATE: Loading / isProcessing</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Procesando Transacción") }) -->
+      <div class="top-bar">
+        <div class="top-bar-title">Procesando Transacción</div>
+      </div>
+
+      <!-- Compose: Column(
+             modifier = Modifier.fillMaxSize().padding(16.dp),
+             verticalArrangement = Arrangement.SpaceBetween,
+             horizontalAlignment = Alignment.CenterHorizontally
+           ) -->
+      <div class="content" style="justify-content: space-between;">
+
+        <!-- Banner defensivo contra cierre o retroceso -->
+        <!-- Compose: Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) -->
+        <div class="card col-gap-8 fill-width" style="background: var(--md-secondary-container);">
+          <span class="text-body-small">
+            🔐 <strong>Protección anti-doble cobro activa:</strong> La transacción <code>tx-8f92-4c1a-90b2</code> está bloqueada contra envíos duplicados.
+          </span>
+        </div>
+
+        <!-- Spinner central y mensaje defensivo -->
+        <!-- Compose: Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) -->
+        <div class="center-box">
+          <div class="spinner-lg" role="status" aria-label="Procesando pago"></div>
+          <h2 class="text-title-large">Procesando pago con la pasarela...</h2>
+          <p class="text-body-medium" style="color: var(--md-on-surface-variant); line-height: 1.5;">
+            Por favor <strong>no cierres ni retrocedas</strong> esta pantalla mientras validamos la autorización con Webpay Plus y registramos tu solicitud en Room.
+          </p>
+        </div>
+
+        <!-- Botón bloqueado CMP-EVT-01 -->
+        <!-- Compose: Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().alpha(0.38f)) { Text("🔒 Procesando pago...") } -->
+        <div class="col-gap-8 fill-width">
+          <button class="btn-primary fill-width disabled" type="button" disabled aria-disabled="true">
+            🔒 Pagar y Confirmar Solicitud
+          </button>
+        </div>
+
+      </div><!-- /content -->
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 3: Confirmación Exitosa de Solicitud (STATE: Success Confirmed)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">3. CHECKOUT — STATE: Success Confirmed (#2026-05)</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Comprobante de Solicitud") }) -->
+      <div class="top-bar">
+        <div class="top-bar-title">Comprobante de Solicitud</div>
+      </div>
+
+      <!-- Compose: Column(
+             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(16.dp),
+             horizontalAlignment = Alignment.CenterHorizontally
+           ) -->
+      <div class="content" style="align-items: center;">
+
+        <!-- Cabecera de éxito -->
+        <!-- Compose: Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) -->
+        <div class="col-gap-8" style="align-items: center; text-align: center; padding-top: var(--sp-8);">
+          <div style="font-size: 56px;" aria-hidden="true">✅</div>
+          <h1 class="text-title-large">¡Solicitud Confirmada!</h1>
+          <span class="text-title-medium" style="color: var(--md-primary); font-weight: 700;">Solicitud #2026-05</span>
+          <span class="badge-pending">Estado inicial: Pendiente</span>
+        </div>
+
+        <!-- Tarjeta de Resumen de Despacho y Acceso Digital -->
+        <!-- Compose: Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) -->
+        <div class="summary-card fill-width">
+          <span class="text-title-medium">Detalle de Despacho y Acceso</span>
+
+          <div class="summary-row">
+            <span class="text-body-small">💻 Acceso Digital</span>
+            <span class="text-body-small" style="font-weight: 600;">Habilitado en tu correo</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-body-small">🚚 Despacho Físico</span>
+            <span class="text-body-small" style="font-weight: 600;">Starken · Chile (3–5 días)</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-body-small">💳 Medio de Pago</span>
+            <span class="text-body-small" style="font-weight: 600;">Webpay Plus ($123.570)</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-body-small">🔔 Notificación local</span>
+            <span class="text-body-small" style="color: var(--md-success); font-weight: 600;">Enviada (NotificationManager)</span>
+          </div>
+        </div>
+
+        <!-- Botones de navegación post-compra -->
+        <!-- Compose: Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) -->
+        <div class="col-gap-8 fill-width" style="margin-top: auto;">
+          <!-- Compose: Button(onClick = onNavigateToOrders, modifier = Modifier.fillMaxWidth()) { Text("Ver en Mis Solicitudes") } -->
+          <button class="btn-primary fill-width" type="button">📋 Ver en Mis Solicitudes</button>
+          <!-- Compose: OutlinedButton(onClick = onNavigateHome, modifier = Modifier.fillMaxWidth()) { Text("Volver al Inicio") } -->
+          <button class="btn-outline fill-width" type="button">🏠 Volver al Inicio</button>
+        </div>
+
+      </div><!-- /content -->
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 4: Error en Pasarela de Pago / Timeout (STATE: Error)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">4. CHECKOUT — STATE: Error (Timeout / Rechazo)</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Pago No Completado") }, navigationIcon = { ArrowBack() }) -->
+      <div class="top-bar">
+        <div class="icon-btn" aria-label="Volver">←</div>
+        <div class="top-bar-title">Pago No Completado</div>
+      </div>
+
+      <!-- Compose: Column(
+             modifier = Modifier.fillMaxSize().padding(16.dp),
+             verticalArrangement = Arrangement.SpaceBetween,
+             horizontalAlignment = Alignment.CenterHorizontally
+           ) -->
+      <div class="content" style="justify-content: space-between;">
+
+        <!-- Mensaje central de error -->
+        <!-- Compose: Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) -->
+        <div class="center-box">
+          <div style="font-size: 56px;" aria-hidden="true">⚠️</div>
+          <h2 class="text-title-large" style="color: var(--md-error);">No se pudo procesar el pago</h2>
+          <p class="text-body-medium" style="color: var(--md-on-surface-variant); line-height: 1.5;">
+            La pasarela de pago no respondió a tiempo o el cobro fue rechazado. <strong>No se ha realizado ningún cargo duplicado.</strong>
+          </p>
+
+          <!-- Compose: Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) -->
+          <div class="card fill-width" style="background: var(--md-error-container); color: var(--md-error); text-align: left;">
+            <span class="text-body-small" style="color: var(--md-error);">
+              <strong>Detalle técnico:</strong> GATEWAY_TIMEOUT (504) · Tu carrito y la cotización de envío siguen intactos para reintentar.
+            </span>
+          </div>
+        </div>
+
+        <!-- Botones de recuperación -->
+        <!-- Compose: Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) -->
+        <div class="col-gap-8 fill-width">
+          <!-- Compose: Button(onClick = onRetryPayment, modifier = Modifier.fillMaxWidth()) { Text("Reintentar pago") } -->
+          <button class="btn-primary fill-width" type="button">🔄 Reintentar pago</button>
+          <!-- Compose: OutlinedButton(onClick = onChangePaymentMethod, modifier = Modifier.fillMaxWidth()) { Text("Cambiar medio de pago") } -->
+          <button class="btn-outline fill-width" type="button">💳 Cambiar medio de pago</button>
+        </div>
+
+      </div><!-- /content -->
+
+    </div><!-- /phone -->
+  </div>
+
+</body>
+</html>

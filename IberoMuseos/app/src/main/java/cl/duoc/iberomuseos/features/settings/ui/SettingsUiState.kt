@@ -2,7 +2,7 @@
 // @id(settings.uistate)
 // @kind(model)
 // @limit(lines: 50)
-// @contract(state: SettingsUiState(profile, notificationsEnabled, isDebugBuild, appVersion, buildLabel))
+// @contract(state: SettingsUiState(profile, notificationsEnabled, isDebugBuild, appVersion, buildLabel)
 // @relates(settings.models)
 // @desc(Estado inmutable de la pantalla de Configuración y Perfil)
 // @pca:end

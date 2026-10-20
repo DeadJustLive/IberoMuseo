@@ -2,7 +2,7 @@
 // @id(feature.map.floating.topbar)
 // @kind(component)
 // @limit(lines: 175)
-// @contract(composable: MapFloatingTopBar(searchQuery, onSearchQueryChange, activeCount, allMuseums, selectedCountry, onCountrySelected, modifier))
+// @contract(composable: MapFloatingTopBar(searchQuery, onSearchQueryChange, activeCount, allMuseums, selectedCountry, onCountrySelected, modifier)
 // @relates(feature.map.screen)
 // @relates(feature.map.model)
 // @relates(core.theme)

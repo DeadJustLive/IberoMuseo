@@ -2,7 +2,7 @@
 // @id(home.route)
 // @kind(component)
 // @limit(lines: 46)
-// @contract(composable: HomeRoute(onNavigateTo, modifier, viewModel))
+// @contract(composable: HomeRoute(onNavigateTo, modifier, viewModel)
 // @relates(home.viewmodel)
 // @relates(home.screen)
 // @relates(core.theme)

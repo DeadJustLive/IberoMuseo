@@ -175,114 +175,117 @@
       "id": "app.entry",
       "kind": "component",
       "limit": 30,
-      "desc": "Clase Application de IberoMuseos: registra la red de seguridad anti-crash global",
+      "contract": null,
       "relates": [
         "core.error.crashhandler"
-      ]
+      ],
+      "desc": "Clase Application de IberoMuseos: registra la red de seguridad anti-crash global"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MainActivity.kt",
       "id": "app.main",
       "kind": "component",
       "limit": 80,
-      "desc": "Actividad principal que monta el tema de marca y la navegación raíz Splash a Shell de la aplicación",
+      "contract": null,
       "relates": [
         "app.entry",
         "core.theme",
         "app.root"
-      ]
+      ],
+      "desc": "Actividad principal que monta el tema de marca y la navegación raíz Splash a Shell de la aplicación"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/app/IberoMuseosApp.kt",
       "id": "app.root",
       "kind": "component",
-      "limit": 70,
-      "contract": "composable: IberoMuseosApp()",
-      "desc": "Composable raíz de la aplicación: NavHost con las rutas splash y shell y transición de fundido entre ambas",
+      "limit": 75,
+      "contract": "composable: IberoMuseosApp(",
       "relates": [
         "app.main",
         "feature.shell",
         "splash.route",
+        "feature.auth.route",
         "core.theme"
-      ]
+      ],
+      "desc": "Composable raíz de la aplicación: NavHost con las rutas splash, auth y shell y transición de fundido"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/error/AppError.kt",
       "id": "core.error",
       "kind": "model",
       "limit": 76,
-      "contract": "errors: Database(ReadError, WriteError), Domain(InvalidWeight, EmptyCart, UnsupportedZone), Unknown(cause); val userMessage",
-      "desc": "Jerarquía sellada de errores de la app (datos locales, dominio e inesperados) con mensaje al usuario en español"
+      "contract": "errors: Database(ReadError, WriteError",
+      "desc": "Jerarquía sellada de errores de la app (datos locales, dominio e inesperados"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/error/ErrorMapper.kt",
       "id": "core.error.mapper",
       "kind": "util",
       "limit": 46,
-      "contract": "mapper: map(throwable): AppError",
-      "desc": "Fuente única que traduce cualquier Throwable a un AppError tipado de forma idempotente",
+      "contract": "mapper: map(throwable",
       "relates": [
         "core.error",
         "core.network.error"
-      ]
+      ],
+      "desc": "Fuente única que traduce cualquier Throwable a un AppError tipado de forma idempotente"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/error/GlobalCrashHandler.kt",
       "id": "core.error.crashhandler",
       "kind": "service",
       "limit": 51,
-      "contract": "handler: lastHandledError, uncaughtException(thread, throwable)",
-      "desc": "Red de seguridad global anti-crash que mapea, registra y conserva la última excepción no controlada",
+      "contract": "handler: lastHandledError, uncaughtException(thread, throwable",
       "relates": [
         "core.error",
         "core.error.mapper"
-      ]
+      ],
+      "desc": "Red de seguridad global anti-crash que mapea, registra y conserva la última excepción no controlada"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/network/error/NetworkError.kt",
       "id": "core.network.error",
       "kind": "model",
       "limit": 49,
-      "contract": "errors: NoInternet, Timeout, ServerError(code), SerializationError, Unknown(cause)",
-      "desc": "Errores tipados de red y API que heredan de AppError con su mensaje al usuario",
+      "contract": "errors: NoInternet, Timeout, ServerError(code",
       "relates": [
         "core.error"
-      ]
+      ],
+      "desc": "Errores tipados de red y API que heredan de AppError con su mensaje al usuario"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/network/error/SafeApiCall.kt",
       "id": "core.network.safecall",
       "kind": "util",
       "limit": 45,
-      "contract": "safeApiCall(dispatcher, apiCall): Result<T>",
-      "desc": "Función segura que ejecuta una llamada de red y delega el mapeo de errores en ErrorMapper",
+      "contract": "safeApiCall(dispatcher, apiCall",
       "relates": [
         "core.network.error",
         "core.error.mapper"
-      ]
+      ],
+      "desc": "Función segura que ejecuta una llamada de red y delega el mapeo de errores en ErrorMapper"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/presentation/BaseViewModel.kt",
       "id": "core.presentation.baseviewmodel",
       "kind": "view",
       "limit": 40,
-      "contract": "viewmodel: exceptionHandler, handleErrorState(error)",
-      "desc": "Base de ViewModels con CoroutineExceptionHandler como red de seguridad que degrada a estado Error",
+      "contract": "viewmodel: exceptionHandler, handleErrorState(error",
       "relates": [
         "core.error",
         "core.error.mapper"
-      ]
+      ],
+      "desc": "Base de ViewModels con CoroutineExceptionHandler como red de seguridad que degrada a estado Error"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/assets/JsonAssetReader.kt",
       "id": "data.assetreader",
       "kind": "service",
       "limit": 48,
-      "contract": "reader: readText(assetPath)",
-      "desc": "Contrato e implementación de lectura de assets JSON fuera del hilo principal con AppError ante fallo",
+      "contract": "reader: readText(assetPath",
       "relates": [
         "core.error"
-      ]
+      ],
+      "desc": "Contrato e implementación de lectura de assets JSON fuera del hilo principal con AppError ante fallo"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/catalog/CatalogItem.kt",
@@ -297,24 +300,24 @@
       "id": "data.catalog.dto",
       "kind": "model",
       "limit": 95,
-      "contract": "dtos: CatalogDataDto, CatalogMetadataDto, CatalogItemDto, toDomain()",
-      "desc": "DTOs Gson del asset de catálogo y su mapeo validado hacia el modelo de dominio",
+      "contract": "dtos: CatalogDataDto, CatalogMetadataDto, CatalogItemDto, toDomain(",
       "relates": [
         "data.catalog.model"
-      ]
+      ],
+      "desc": "DTOs Gson del asset de catálogo y su mapeo validado hacia el modelo de dominio"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/catalog/AssetCatalogSource.kt",
       "id": "data.catalog.source",
       "kind": "service",
       "limit": 70,
-      "contract": "source: loadItems(): Result<List<CatalogItem>>, loadFeaturedItem(): Result<CatalogItem>",
-      "desc": "Fuente mínima del catálogo desde el asset sintético, lista para ser sustituida por Retrofit y Room en T08",
+      "contract": "source: loadItems(",
       "relates": [
         "data.assetreader",
         "data.catalog.dto",
         "data.catalog.model"
-      ]
+      ],
+      "desc": "Fuente mínima del catálogo desde el asset sintético, lista para ser sustituida por Retrofit y Room en T08"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Color.kt",
@@ -338,7 +341,7 @@
       "kind": "theme",
       "limit": 50,
       "contract": "spacing: xxs, xs, sm, md, lg, xl, xxl, LocalSpacing",
-      "desc": "Escala de espaciado sobre grilla de 4dp expuesta vía CompositionLocal (LocalSpacing)"
+      "desc": "Escala de espaciado sobre grilla de 4dp expuesta vía CompositionLocal (LocalSpacing"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/theme/Shape.kt",
@@ -353,252 +356,269 @@
       "id": "core.theme",
       "kind": "theme",
       "limit": 110,
-      "contract": "theme: IberoMuseosTheme(content)",
-      "desc": "Tema dark-only global que orquesta color, tipografía, formas y espaciado de la marca",
+      "contract": "theme: IberoMuseosTheme(content",
       "relates": [
         "core.theme.color",
         "core.theme.type",
         "core.theme.shape",
         "core.theme.spacing"
-      ]
+      ],
+      "desc": "Tema dark-only global que orquesta color, tipografía, formas y espaciado de la marca"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/navigation/Destination.kt",
       "id": "feature.shell.destination",
       "kind": "component",
       "limit": 80,
-      "contract": "routes: home, catalog, map, shipping, orders, settings, cart; titleRes, isTopLevel",
+      "contract": "routes: home, catalog, map, shipping, orders, settings, cart, favorites, checkout; titleRes, isTopLevel",
       "desc": "Modelo de destinos de navegación: las cinco pestañas principales, las rutas secundarias y el título del encabezado"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "id": "feature.shell",
       "kind": "component",
-      "limit": 160,
-      "contract": "composable: MuseoShell(modifier)",
-      "desc": "Shell de navegación: encabezado de marca, título o flecha atrás según el destino, barra inferior y NavHost con Home, Catálogo, Mapa, Ajustes y placeholders",
+      "limit": 175,
+      "contract": "composable: MuseoShell(modifier",
       "relates": [
         "feature.shell.destination",
-        "feature.shell.placeholder",
         "feature.shell.brandbar",
-        "home.route",
-        "settings.route",
-        "feature.catalog.route",
-        "feature.map.route",
+        "feature.shell.navhost",
+        "feature.debug.dialog",
+        "feature.scanner.dialog",
         "core.theme"
-      ]
+      ],
+      "desc": "Shell de navegación: encabezado de marca, TopAppBar contextual, barra inferior, banner Offline y modales QA Debug/Escáner"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/BrandTopBar.kt",
       "id": "feature.shell.brandbar",
       "kind": "component",
       "limit": 110,
-      "contract": "composable: BrandTopBar(cartCount, onCartClick, onSettingsClick, modifier)",
-      "desc": "Encabezado de marca del Inicio con logo, nombre, carrito con badge y acceso a Ajustes",
+      "contract": "composable: BrandTopBar(cartCount, onCartClick, onSettingsClick, modifier",
       "relates": [
         "core.theme"
-      ]
+      ],
+      "desc": "Encabezado de marca del Inicio con logo, nombre, carrito con badge y acceso a Ajustes"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/model/CatalogModels.kt",
       "id": "feature.catalog.model",
       "kind": "model",
-      "limit": 60,
-      "desc": "Modelos de dominio puros del Catálogo (cursos, materiales, publicaciones)",
+      "limit": 95,
+      "contract": "models: CatalogCategory, CatalogProduct, CatalogCourse, CatalogMaterial, CatalogPublication, formatClpPrice, formatBadgeWeight",
       "relates": [
         "feature.catalog.state",
         "feature.catalog.sampledata",
         "feature.catalog.route"
-      ]
+      ],
+      "desc": "Modelos de dominio del Catálogo con 4 categorías museográficas, peso en kg, subtítulo y ficha técnica 2x2"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogUiState.kt",
       "id": "feature.catalog.state",
       "kind": "model",
-      "limit": 40,
-      "desc": "UiState del feature Catálogo con 4 estados explícitos",
+      "limit": 65,
+      "contract": "states: Loading, Success, Empty, Error",
       "relates": [
         "feature.catalog.model",
         "feature.catalog.route",
         "feature.catalog.viewmodel"
-      ]
+      ],
+      "desc": "UiState del feature Catálogo con 4 estados explícitos y soporte para vista de 2 niveles: Home de Categorías 2x2 y Grilla 2 columnas"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/data/CatalogSampleData.kt",
       "id": "feature.catalog.sampledata",
       "kind": "util",
-      "limit": 140,
-      "desc": "Datos sintéticos para pestañas Cursos/Materiales/Publicaciones",
+      "limit": 175,
+      "contract": "data: allProducts, courses, materials, publications, favoriteIds, toggleFavorite, removeFavorite, findProductById",
       "relates": [
         "feature.catalog.state",
         "feature.catalog.viewmodel",
         "feature.catalog.model"
-      ]
+      ],
+      "desc": "Datos sintéticos de las 4 categorías del Catálogo y store reactivo de Favoritos en memoria"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/viewmodel/CatalogViewModel.kt",
       "id": "feature.catalog.viewmodel",
       "kind": "component",
-      "limit": 100,
-      "desc": "ViewModel del Catálogo expone StateFlow y carga samples en init",
+      "limit": 130,
+      "contract": "viewmodel: uiState, favoriteIds, onSelectCategory, onShowAllProducts, onBackToCategories, onApplyFilters, onClearFilters, onToggleFavorite, simulateLoadingDelay, simulateApiError, retry",
       "relates": [
         "feature.catalog.state",
         "feature.catalog.sampledata",
-        "feature.catalog.route"
-      ]
+        "feature.catalog.route",
+        "feature.catalog.model"
+      ],
+      "desc": "ViewModel del Catálogo con navegación de 2 niveles, filtrado real, favoritos compartidos y simulación de demora/error de API"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogRoute.kt",
       "id": "feature.catalog.route",
       "kind": "component",
-      "limit": 90,
-      "desc": "Route stateful del Catálogo: conecta ViewModel con Screen y mapea dominio a tarjetas",
+      "limit": 160,
+      "contract": "composable: CatalogRoute(viewModel, onItemClick, onAddToCart, onOpenFavorites, onOpenScanner, modifier",
       "relates": [
         "feature.catalog.state",
         "feature.catalog.viewmodel",
         "feature.catalog.screen",
-        "feature.catalog.model"
-      ]
+        "feature.catalog.model",
+        "feature.catalog.filterdialog"
+      ],
+      "desc": "Route stateful del Catálogo: conecta ViewModel, abre FilterFullScreenDialog y expone callbacks hacia Detalle, Carrito, Favoritos y Escáner"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogScreen.kt",
       "id": "feature.catalog.screen",
       "kind": "component",
-      "limit": 150,
-      "contract": "composable: CatalogScreen(uiState, cards, query, selectedTab, onTabSelected, onQueryChanged, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry)",
-      "desc": "CatalogScreen stateless con tabs, buscador y tarjetas de ítem",
+      "limit": 165,
+      "contract": "composable: CatalogScreen(uiState, cards, query, selectedTab, onTabSelected, onQueryChanged, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier, isCategoryHomeMode, countsByCategory, selectedCategory, onSelectCategory, onShowAllProducts, onBackToCategories, onOpenFavorites, onOpenScanner, hasActiveFilters",
       "relates": [
         "feature.catalog.route",
         "feature.catalog.state",
         "core.theme",
-        "feature.catalog.itemcard"
-      ]
+        "feature.catalog.itemcard",
+        "feature.catalog.statecontent"
+      ],
+      "desc": "CatalogScreen stateless sin TopAppBar duplicado, con fila de buscador + Filtro/Favoritos/Escáner y flujo de 2 niveles"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/components/CatalogItemCard.kt",
       "id": "feature.catalog.itemcard",
       "kind": "component",
-      "limit": 110,
-      "contract": "composable: CatalogItemCard(id, type, title, imageUrl, metadata, priceLabel, isFavorite, onItemClick, onToggleFavorite, onAddToCart, modifier)",
-      "desc": "Tarjeta de ítem catálogo",
+      "limit": 165,
+      "contract": "composable: CatalogItemCard(id, type, title, imageUrl, metadata, priceLabel, modalityBadge, emoji, isFavorite, onItemClick, onToggleFavorite, onAddToCart, modifier",
       "relates": [
         "feature.catalog.screen",
         "core.theme"
-      ]
+      ],
+      "desc": "Tarjeta de ítem para la grilla de 2 columnas con badge de modalidad/peso, corazón de favoritos, precio y botón +"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/components/CatalogStateContent.kt",
       "id": "feature.catalog.statecontent",
       "kind": "component",
-      "limit": 120,
-      "contract": "composable: CatalogStateContent(uiState, cards, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier)",
-      "desc": "Render de estados del catálogo (carga, vacío, error, lista de tarjetas)",
+      "limit": 170,
+      "contract": "composable: CatalogStateContent(uiState, cards, isCategoryHomeMode, countsByCategory, selectedCategory, onSelectCategory, onShowAllProducts, onBackToCategories, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier",
       "relates": [
         "feature.catalog.screen",
         "feature.catalog.state",
         "feature.catalog.itemcard",
+        "feature.catalog.categorygrid",
         "core.theme"
-      ]
+      ],
+      "desc": "Render de estados del catálogo: Loading, Error, Empty, Home de Categorías 2x2 y Grilla 2 columnas"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/components/FilterFullScreenDialog.kt",
       "id": "feature.catalog.filterdialog",
       "kind": "component",
-      "limit": 140,
-      "contract": "composable: FilterFullScreenDialog(isOpen, onDismiss, onApply, onClearAll, modifier, content)",
-      "desc": "Dialogo de filtros full-screen con footer fijo",
+      "limit": 170,
+      "contract": "composable: FilterFullScreenDialog(isOpen, selectedCategory, maxPriceClp, onlyVirtual, onSelectCategory, onSelectMaxPrice, onToggleOnlyVirtual, onDismiss, onApply, onClearAll, modifier",
       "relates": [
         "feature.catalog.screen",
+        "feature.catalog.model",
         "core.theme"
-      ]
+      ],
+      "desc": "Modal de filtros full-screen con selección real de categoría, tope de precio y modalidad virtual"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogPreviews.kt",
       "id": "feature.catalog.previews",
       "kind": "preview",
-      "limit": 110,
-      "desc": "Previews de Android Studio para las pantallas del Catálogo",
+      "limit": 120,
+      "contract": "previews: CatalogCategoryHomePreview, CatalogGridSuccessPreview, CatalogScreenLoadingPreview, CatalogScreenErrorPreview",
       "relates": [
         "feature.catalog.screen",
         "feature.catalog.state",
         "feature.catalog.itemcard",
         "core.theme"
-      ]
+      ],
+      "desc": "Previews de Android Studio para las pantallas del Catálogo: Home 2x2, Grilla 2 columnas, Loading y Error"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/ItemDetailUiState.kt",
       "id": "feature.catalog.detail.state",
       "kind": "model",
-      "limit": 40,
-      "desc": "UiState del detalle de ítem con estados explícitos Loading/Success/Error",
+      "limit": 65,
+      "contract": "states: Loading, Success, Error",
       "relates": [
         "feature.catalog.detail.viewmodel",
-        "feature.catalog.detail.route"
-      ]
+        "feature.catalog.detail.route",
+        "feature.catalog.model"
+      ],
+      "desc": "UiState del detalle de ítem con peso físico, cantidad, especificaciones 2x2 y feedback de adición al carrito"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/viewmodel/ItemDetailViewModel.kt",
       "id": "feature.catalog.detail.viewmodel",
       "kind": "component",
-      "limit": 80,
-      "desc": "ViewModel del detalle de ítem: StateFlow con ítem de muestra y favorito en memoria",
+      "limit": 115,
+      "contract": "viewmodel: uiState, loadItem(itemId",
       "relates": [
         "feature.catalog.detail.state",
         "feature.catalog.detail.route",
-        "feature.catalog.sampledata"
-      ]
+        "feature.catalog.sampledata",
+        "feature.catalog.model"
+      ],
+      "desc": "ViewModel del detalle de ítem: carga producto por itemId desde CatalogSampleData, sincroniza favoritos y gestiona cantidad"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/ItemDetailRoute.kt",
       "id": "feature.catalog.detail.route",
       "kind": "component",
-      "limit": 60,
-      "desc": "Route stateful del detalle de ítem: conecta el ViewModel con la Screen stateless",
+      "limit": 70,
+      "contract": "composable: ItemDetailRoute(itemId, viewModel, onBack, onAddToCart, modifier",
       "relates": [
         "feature.catalog.detail.state",
         "feature.catalog.detail.viewmodel",
         "feature.catalog.detail.screen"
-      ]
+      ],
+      "desc": "Route stateful del detalle de ítem: acepta itemId opcional, conecta ItemDetailViewModel y notifica adición al carrito"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/ItemDetailScreen.kt",
       "id": "feature.catalog.detail.screen",
       "kind": "component",
-      "limit": 120,
-      "contract": "composable: ItemDetailScreen(uiState, onBack, onToggleFavorite, onAddToCart, onRetry, modifier)",
-      "desc": "ItemDetailScreen stateless: TopAppBar con volver/favorito y render de estados del ítem",
+      "limit": 140,
+      "contract": "composable: ItemDetailScreen(uiState, onBack, onToggleFavorite, onAddToCart, onRetry, modifier, onDecrementQty, onIncrementQty",
       "relates": [
         "feature.catalog.detail.route",
         "feature.catalog.detail.state",
         "feature.catalog.detail.body",
         "feature.catalog.screen",
         "core.theme"
-      ]
+      ],
+      "desc": "ItemDetailScreen stateless: TopAppBar con volver/favorito, selector de cantidad y footer con subtotal calculado"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/components/ItemDetailBody.kt",
       "id": "feature.catalog.detail.body",
       "kind": "component",
-      "limit": 90,
-      "contract": "composable: ItemDetailBody(item, modifier); ItemDetailAddToCartBar(isProcessing, onAddToCart, modifier)",
-      "desc": "Cuerpo visual del detalle (imagen, título, precio, descripción) y barra fija Añadir al carrito",
+      "limit": 165,
+      "contract": "composable: ItemDetailBody(item, onDecrementQty, onIncrementQty, modifier",
       "relates": [
         "feature.catalog.detail.screen",
         "feature.catalog.detail.state",
+        "feature.catalog.detail.specs",
+        "feature.catalog.model",
         "core.theme"
-      ]
+      ],
+      "desc": "Cuerpo visual del detalle con badge de modalidad/peso, selector de cantidad, banner Capa 8, ficha 2x2 y footer con subtotal"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/ItemDetailPreviews.kt",
       "id": "feature.catalog.detail.previews",
       "kind": "preview",
-      "limit": 80,
-      "desc": "Previews de Android Studio para los estados del detalle de ítem",
+      "limit": 95,
+      "contract": "previews: ItemDetailVirtualPreview, ItemDetailPhysicalPreview, ItemDetailLoadingPreview, ItemDetailErrorPreview",
       "relates": [
         "feature.catalog.detail.screen",
         "feature.catalog.detail.state",
         "core.theme"
-      ]
+      ],
+      "desc": "Previews de Android Studio para los estados del detalle de ítem: Curso Virtual, Producto Físico, Loading y Error"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/model/HomeModels.kt",
@@ -606,21 +626,21 @@
       "kind": "model",
       "limit": 70,
       "contract": "models: HomePanel, ActiveOrderSummary, FeaturedCourse",
-      "desc": "Modelos de presentación del Home: panel visual, resumen de solicitud activa y curso destacado",
       "relates": [
         "feature.shell.destination"
-      ]
+      ],
+      "desc": "Modelos de presentación del Home: panel visual, resumen de solicitud activa y curso destacado"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeUiState.kt",
       "id": "home.uistate",
       "kind": "model",
       "limit": 60,
-      "contract": "states: Loading, Success(panels, activeOrder, featuredCourse), Empty, Error(message)",
-      "desc": "Estado inmutable del Home con los cuatro estados de UI y el slot de solicitud activa o destacado",
+      "contract": "states: Loading, Success(panels, activeOrder, featuredCourse",
       "relates": [
         "home.models"
-      ]
+      ],
+      "desc": "Estado inmutable del Home con los cuatro estados de UI y el slot de solicitud activa o destacado"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/data/HomeSampleData.kt",
@@ -628,47 +648,46 @@
       "kind": "util",
       "limit": 82,
       "contract": "data: panels, activeOrder",
-      "desc": "Datos sintéticos locales del Home (paneles y solicitud activa) listos para reemplazar por el repositorio",
       "relates": [
         "home.models",
         "feature.shell.destination"
-      ]
+      ],
+      "desc": "Datos sintéticos locales del Home (paneles y solicitud activa"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/viewmodel/HomeViewModel.kt",
       "id": "home.viewmodel",
       "kind": "view",
       "limit": 96,
-      "contract": "viewmodel: uiState: StateFlow<HomeUiState>, loadHome(), factory(context)",
-      "desc": "ViewModel del Home que carga el curso destacado desde el asset sintético y degrada a estado Error ante fallo",
+      "contract": "viewmodel: uiState: StateFlow<HomeUiState>, loadHome(",
       "relates": [
         "home.uistate",
         "home.sampledata",
         "data.catalog.source",
         "core.presentation.baseviewmodel",
         "core.error"
-      ]
+      ],
+      "desc": "ViewModel del Home que carga el curso destacado desde el asset sintético y degrada a estado Error ante fallo"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeRoute.kt",
       "id": "home.route",
       "kind": "component",
       "limit": 46,
-      "contract": "composable: HomeRoute(onNavigateTo, modifier, viewModel)",
-      "desc": "Composable stateful del Home: conecta el ViewModel, observa su estado y delega en HomeScreen",
+      "contract": "composable: HomeRoute(onNavigateTo, modifier, viewModel",
       "relates": [
         "home.viewmodel",
         "home.screen",
         "core.theme"
-      ]
+      ],
+      "desc": "Composable stateful del Home: conecta el ViewModel, observa su estado y delega en HomeScreen"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeScreen.kt",
       "id": "home.screen",
       "kind": "component",
       "limit": 190,
-      "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier)",
-      "desc": "Pantalla de inicio stateless: cuatro paneles de acceso, slot de solicitud o destacado y estados Loading/Empty/Error",
+      "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier",
       "relates": [
         "home.uistate",
         "home.models",
@@ -677,76 +696,77 @@
         "home.featuredcoursecard",
         "feature.shell.destination",
         "core.theme"
-      ]
+      ],
+      "desc": "Pantalla de inicio stateless: cuatro paneles de acceso, slot de solicitud o destacado y estados Loading/Empty/Error"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/ArtPanel.kt",
       "id": "home.artpanel",
       "kind": "component",
       "limit": 165,
-      "contract": "composable: ArtPanel(panel, onClick, panelHeight, modifier, compact)",
-      "desc": "Panel reutilizable con imagen de obra, overlay degradado, kicker, título, subtítulo y fila CTA, accesible y clickable",
+      "contract": "composable: ArtPanel(panel, onClick, panelHeight, modifier, compact",
       "relates": [
         "home.models",
         "core.theme"
-      ]
+      ],
+      "desc": "Panel reutilizable con imagen de obra, overlay degradado, kicker, título, subtítulo y fila CTA, accesible y clickable"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/ActiveOrderCard.kt",
       "id": "home.activeordercard",
       "kind": "component",
       "limit": 130,
-      "contract": "composable: ActiveOrderCard(order, onClick, modifier)",
-      "desc": "Tarjeta de trazabilidad de la solicitud activa con estado y barra de progreso",
+      "contract": "composable: ActiveOrderCard(order, onClick, modifier",
       "relates": [
         "home.models",
         "core.theme"
-      ]
+      ],
+      "desc": "Tarjeta de trazabilidad de la solicitud activa con estado y barra de progreso"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/FeaturedCourseCard.kt",
       "id": "home.featuredcoursecard",
       "kind": "component",
       "limit": 110,
-      "contract": "composable: FeaturedCourseCard(course, onClick, modifier)",
-      "desc": "Card destacada de curso con imagen, textos y llamada a la acción al catálogo",
+      "contract": "composable: FeaturedCourseCard(course, onClick, modifier",
       "relates": [
         "home.models",
         "core.theme"
-      ]
+      ],
+      "desc": "Card destacada de curso con imagen, textos y llamada a la acción al catálogo"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/PlaceholderScreen.kt",
       "id": "feature.shell.placeholder",
       "kind": "component",
       "limit": 50,
-      "contract": "composable: PlaceholderScreen(title, modifier)",
-      "desc": "Pantalla provisional que centra el nombre del destino mientras las features reales no existen",
+      "contract": "composable: PlaceholderScreen(title, modifier",
       "relates": [
         "core.theme"
-      ]
+      ],
+      "desc": "Pantalla provisional que centra el nombre del destino mientras las features reales no existen"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomePreviews.kt",
       "id": "home.previews",
       "kind": "preview",
       "limit": 92,
-      "contract": "previews: HomeScreen(Success con/sin solicitud, Loading, Empty, Error)",
-      "desc": "Previews de Android Studio para inspeccionar los estados y variantes del Home sin ejecutar la app",
+      "contract": "previews: HomeScreen(Success con/sin solicitud, Loading, Empty, Error",
       "relates": [
         "home.screen",
         "home.uistate",
         "home.sampledata",
         "home.models",
         "core.theme"
-      ]
+      ],
+      "desc": "Previews de Android Studio para inspeccionar los estados y variantes del Home sin ejecutar la app"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashUiState.kt",
       "id": "splash.uistate",
       "kind": "model",
       "limit": 30,
-      "contract": "states: Loading(message, progress), Ready",
+      "contract": "states: Loading(message, progress",
       "desc": "Estados de la pantalla de bienvenida: inicialización simulada en curso y lista para ingresar"
     },
     {
@@ -763,48 +783,48 @@
       "kind": "component",
       "limit": 70,
       "contract": "state: StateFlow<SplashUiState>",
-      "desc": "ViewModel del Splash: simula la inicialización rotando mensajes y publicando el estado listo",
       "relates": [
         "splash.uistate",
         "splash.sampledata"
-      ]
+      ],
+      "desc": "ViewModel del Splash: simula la inicialización rotando mensajes y publicando el estado listo"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashRoute.kt",
       "id": "splash.route",
       "kind": "component",
       "limit": 70,
-      "contract": "composable: SplashRoute(onEnterApp, modifier, viewModel)",
-      "desc": "Composable stateful del Splash: conecta el ViewModel, gobierna el auto-avance y delega en SplashScreen",
+      "contract": "composable: SplashRoute(onEnterApp, modifier, viewModel",
       "relates": [
         "splash.viewmodel",
         "splash.screen"
-      ]
+      ],
+      "desc": "Composable stateful del Splash: conecta el ViewModel, gobierna el auto-avance y delega en SplashScreen"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashScreen.kt",
       "id": "splash.screen",
       "kind": "component",
       "limit": 175,
-      "contract": "composable: SplashScreen(uiState, onEnterApp, modifier)",
-      "desc": "Pantalla de bienvenida stateless: fondo con overlay, marca institucional y bloque inferior de carga o de ingreso",
+      "contract": "composable: SplashScreen(uiState, onEnterApp, modifier",
       "relates": [
         "splash.uistate",
         "core.theme"
-      ]
+      ],
+      "desc": "Pantalla de bienvenida stateless: fondo con overlay, marca institucional y bloque inferior de carga o de ingreso"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/splash/ui/SplashPreviews.kt",
       "id": "splash.previews",
       "kind": "preview",
       "limit": 50,
-      "contract": "previews: SplashScreen(Loading, Ready)",
-      "desc": "Previews de Android Studio de los dos estados de la pantalla de bienvenida",
+      "contract": "previews: SplashScreen(Loading, Ready",
       "relates": [
         "splash.screen",
         "splash.uistate",
         "core.theme"
-      ]
+      ],
+      "desc": "Previews de Android Studio de los dos estados de la pantalla de bienvenida"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShellPreviews.kt",
@@ -812,11 +832,11 @@
       "kind": "preview",
       "limit": 40,
       "contract": "previews: MuseoShell",
-      "desc": "Preview de Android Studio del Shell completo: encabezado de marca, barra inferior y Home",
       "relates": [
         "feature.shell",
         "core.theme"
-      ]
+      ],
+      "desc": "Preview de Android Studio del Shell completo: encabezado de marca, barra inferior y Home"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/model/SettingsModels.kt",
@@ -831,11 +851,11 @@
       "id": "settings.uistate",
       "kind": "model",
       "limit": 50,
-      "contract": "state: SettingsUiState(profile, notificationsEnabled, isDebugBuild, appVersion, buildLabel)",
-      "desc": "Estado inmutable de la pantalla de Configuración y Perfil",
+      "contract": "state: SettingsUiState(profile, notificationsEnabled, isDebugBuild, appVersion, buildLabel",
       "relates": [
         "settings.models"
-      ]
+      ],
+      "desc": "Estado inmutable de la pantalla de Configuración y Perfil"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/data/SettingsSampleData.kt",
@@ -843,10 +863,10 @@
       "kind": "util",
       "limit": 50,
       "contract": "data: profile, BUILD_LABEL, NOTIFICATIONS_ENABLED_DEFAULT",
-      "desc": "Datos sintéticos del perfil y etiquetas de laboratorio para la pantalla de Configuración y Perfil",
       "relates": [
         "settings.models"
-      ]
+      ],
+      "desc": "Datos sintéticos del perfil y etiquetas de laboratorio para la pantalla de Configuración y Perfil"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/viewmodel/SettingsViewModel.kt",
@@ -854,32 +874,31 @@
       "kind": "component",
       "limit": 70,
       "contract": "state: StateFlow<SettingsUiState>",
-      "desc": "ViewModel de Configuración y Perfil: expone el estado y la preferencia de notificaciones en memoria",
       "relates": [
         "settings.uistate",
         "settings.sampledata"
-      ]
+      ],
+      "desc": "ViewModel de Configuración y Perfil: expone el estado y la preferencia de notificaciones en memoria"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsRoute.kt",
       "id": "settings.route",
       "kind": "component",
       "limit": 80,
-      "contract": "composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, modifier, viewModel)",
-      "desc": "Composable stateful de Ajustes: conecta el ViewModel, gobierna el diálogo de reset y delega en SettingsScreen",
+      "contract": "composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, modifier, viewModel",
       "relates": [
         "settings.viewmodel",
         "settings.screen",
         "feature.shell.destination"
-      ]
+      ],
+      "desc": "Composable stateful de Ajustes: conecta el ViewModel, gobierna el diálogo de reset y delega en SettingsScreen"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsScreen.kt",
       "id": "settings.screen",
       "kind": "component",
       "limit": 180,
-      "contract": "composable: SettingsScreen(uiState, actions, showResetDialog, modifier)",
-      "desc": "Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias, debug, legal, reset y pie",
+      "contract": "composable: SettingsScreen(uiState, actions, showResetDialog, modifier",
       "relates": [
         "settings.uistate",
         "settings.profilecard",
@@ -891,115 +910,116 @@
         "settings.group",
         "feature.shell.destination",
         "core.theme"
-      ]
+      ],
+      "desc": "Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias, debug, legal, reset y pie"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsProfileCard.kt",
       "id": "settings.profilecard",
       "kind": "component",
       "limit": 110,
-      "contract": "composable: SettingsProfileCard(profile, onEditProfile, modifier)",
-      "desc": "Tarjeta de perfil sintético con avatar de iniciales, nombre, rol, correo y acceso a edición",
+      "contract": "composable: SettingsProfileCard(profile, onEditProfile, modifier",
       "relates": [
         "settings.models",
         "core.theme"
-      ]
+      ],
+      "desc": "Tarjeta de perfil sintético con avatar de iniciales, nombre, rol, correo y acceso a edición"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsGroup.kt",
       "id": "settings.group",
       "kind": "component",
       "limit": 80,
-      "contract": "composable: SettingsGroup(title, modifier, content); SettingsDivider(modifier)",
-      "desc": "Contenedor de grupo de ajustes con título y divisor sutil reutilizable entre filas",
+      "contract": "composable: SettingsGroup(title, modifier, content",
       "relates": [
         "core.theme"
-      ]
+      ],
+      "desc": "Contenedor de grupo de ajustes con título y divisor sutil reutilizable entre filas"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsRow.kt",
       "id": "settings.row",
       "kind": "component",
       "limit": 135,
-      "contract": "composable: SettingsRow(icon, title, description, modifier, trailing, onClick); SettingsRowValue(text, modifier, color)",
-      "desc": "Fila reutilizable de ajustes con ícono, título, descripción, valor y click opcional",
+      "contract": "composable: SettingsRow(icon, title, description, modifier, trailing, onClick",
       "relates": [
         "core.theme"
-      ]
+      ],
+      "desc": "Fila reutilizable de ajustes con ícono, título, descripción, valor y click opcional"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsAccountGroup.kt",
       "id": "settings.accountgroup",
       "kind": "component",
       "limit": 115,
-      "contract": "composable: SettingsAccountGroup(onNavigateTo, modifier)",
-      "desc": "Grupo Gestión de Cuenta: datos personales informativos, mis solicitudes y favoritos con navegación",
+      "contract": "composable: SettingsAccountGroup(onNavigateTo, modifier",
       "relates": [
         "settings.group",
         "settings.row",
         "feature.shell.destination"
-      ]
+      ],
+      "desc": "Grupo Gestión de Cuenta: datos personales informativos, mis solicitudes y favoritos con navegación"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsPreferencesGroup.kt",
       "id": "settings.preferencesgroup",
       "kind": "component",
       "limit": 130,
-      "contract": "composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier)",
-      "desc": "Grupo de preferencias: switch de notificaciones, sincronización de Room y sistema de medidas",
+      "contract": "composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier",
       "relates": [
         "settings.group",
         "settings.row",
         "core.theme"
-      ]
+      ],
+      "desc": "Grupo de preferencias: switch de notificaciones, sincronización de Room y sistema de medidas"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsAboutGroup.kt",
       "id": "settings.aboutgroup",
       "kind": "component",
       "limit": 105,
-      "contract": "composable: SettingsAboutGroup(buildLabel, appVersion, modifier)",
-      "desc": "Grupo Acerca de la Aplicación: privacidad normativa y versión del sistema con su build",
+      "contract": "composable: SettingsAboutGroup(buildLabel, appVersion, modifier",
       "relates": [
         "settings.group",
         "settings.row"
-      ]
+      ],
+      "desc": "Grupo Acerca de la Aplicación: privacidad normativa y versión del sistema con su build"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsDebugCard.kt",
       "id": "settings.debugcard",
       "kind": "component",
       "limit": 115,
-      "contract": "composable: SettingsDebugCard(onOpenDebugPanel, modifier)",
-      "desc": "Tarjeta del modo simulación y pruebas visible solo en builds DEBUG, con acceso al panel de US-17",
+      "contract": "composable: SettingsDebugCard(onOpenDebugPanel, modifier",
       "relates": [
         "core.theme"
-      ]
+      ],
+      "desc": "Tarjeta del modo simulación y pruebas visible solo en builds DEBUG, con acceso al panel de US-17"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/ResetDataDialog.kt",
       "id": "settings.resetdialog",
       "kind": "component",
       "limit": 80,
-      "contract": "composable: ResetDataDialog(onConfirm, onDismiss, modifier)",
-      "desc": "Diálogo de confirmación para restablecer los datos locales de prueba, con acción en color error",
+      "contract": "composable: ResetDataDialog(onConfirm, onDismiss, modifier",
       "relates": [
         "core.theme"
-      ]
+      ],
+      "desc": "Diálogo de confirmación para restablecer los datos locales de prueba, con acción en color error"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsPreviews.kt",
       "id": "settings.previews",
       "kind": "preview",
       "limit": 70,
-      "contract": "previews: SettingsScreen(build release, build debug, diálogo de reset)",
-      "desc": "Previews de Android Studio de la pantalla de Ajustes en build release, build debug y con el diálogo de reset",
+      "contract": "previews: SettingsScreen(build release, build debug, diálogo de reset",
       "relates": [
         "settings.screen",
         "settings.uistate",
         "settings.sampledata",
         "core.theme"
-      ]
+      ],
+      "desc": "Previews de Android Studio de la pantalla de Ajustes en build release, build debug y con el diálogo de reset"
     },
     {
       "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/core/error/ErrorMapperTest.kt",
@@ -1007,12 +1027,12 @@
       "kind": "test",
       "limit": 82,
       "contract": "tests: idempotencia, UnknownHost/IOException/SocketTimeout/HttpException/JsonSyntax/IllegalState",
-      "desc": "Pruebas JVM del mapeo centralizado de errores",
       "relates": [
         "core.error.mapper",
         "core.error",
         "core.network.error"
-      ]
+      ],
+      "desc": "Pruebas JVM del mapeo centralizado de errores"
     },
     {
       "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/core/network/error/SafeApiCallTest.kt",
@@ -1020,11 +1040,11 @@
       "kind": "test",
       "limit": 55,
       "contract": "tests: éxito, UnknownHostException y propagación sin envolver de un AppError",
-      "desc": "Pruebas JVM de la función safeApiCall y su mapeo de errores",
       "relates": [
         "core.network.safecall",
         "core.network.error"
-      ]
+      ],
+      "desc": "Pruebas JVM de la función safeApiCall y su mapeo de errores"
     },
     {
       "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/data/catalog/AssetCatalogSourceTest.kt",
@@ -1032,13 +1052,13 @@
       "kind": "test",
       "limit": 107,
       "contract": "tests: parseo, destacado, JSON malformado y categoría desconocida",
-      "desc": "Pruebas JVM de la fuente de catálogo sobre asset con un lector JSON falso",
       "relates": [
         "data.catalog.source",
         "data.catalog.model",
         "data.catalog.dto",
         "data.assetreader"
-      ]
+      ],
+      "desc": "Pruebas JVM de la fuente de catálogo sobre asset con un lector JSON falso"
     },
     {
       "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/data/synthetic/SyntheticDataFormatTest.kt",
@@ -1046,10 +1066,10 @@
       "kind": "test",
       "limit": 236,
       "contract": "tests: coherencia de catálogo, museos, couriers y regla de cobertura",
-      "desc": "Auditoría sintáctica y de coherencia de los tres assets JSON sintéticos leídos del disco",
       "relates": [
         "data.catalog.source"
-      ]
+      ],
+      "desc": "Auditoría sintáctica y de coherencia de los tres assets JSON sintéticos leídos del disco"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/model/VirtualMuseum.kt",
@@ -1057,56 +1077,55 @@
       "kind": "model",
       "limit": 70,
       "contract": "domain: id, name, city, country, countryCode, typology, latitude, longitude, description, virtualVisitUrl, imageUrl",
-      "desc": "Dominio: museo virtual con coordenadas para osmdroid",
       "relates": [
         "feature.map.data.source",
         "feature.map.viewmodel"
-      ]
+      ],
+      "desc": "Dominio: museo virtual con coordenadas para osmdroid"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/data/MuseumDtos.kt",
       "id": "feature.map.data.dto",
       "kind": "dto",
       "limit": 60,
-      "contract": "gson: VirtualMuseumsDto, MuseumDto, toDomain()",
-      "desc": "DTOs Gson para parsing de virtual_museums.json",
+      "contract": "gson: VirtualMuseumsDto, MuseumDto, toDomain(",
       "relates": [
         "feature.map.data.source"
-      ]
+      ],
+      "desc": "DTOs Gson para parsing de virtual_museums.json"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/data/AssetVirtualMuseumSource.kt",
       "id": "feature.map.data.source",
       "kind": "data",
       "limit": 90,
-      "contract": "source: getVirtualMuseums(): Result<List<VirtualMuseum>>",
-      "desc": "Fuente que lee assets/data/virtual_museums.json, parsea con Gson y mapea a dominio",
+      "contract": "source: getVirtualMuseums(",
       "relates": [
         "feature.map.model",
         "feature.map.data.dto",
         "data.assetreader",
         "core.error",
         "core.network.safecall"
-      ]
+      ],
+      "desc": "Fuente que lee assets/data/virtual_museums.json, parsea con Gson y mapea a dominio"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/MapUiState.kt",
       "id": "feature.map.state",
       "kind": "state",
       "limit": 60,
-      "contract": "sealed: Loading, Success(museums, filterCountry, selectedMuseum), Error(message), Empty",
-      "desc": "UI state inmutable para Map (UDF)",
+      "contract": "sealed: Loading, Success(museums, filterCountry, selectedMuseum",
       "relates": [
         "feature.map.model"
-      ]
+      ],
+      "desc": "UI state inmutable para Map (UDF"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/viewmodel/MapViewModel.kt",
       "id": "feature.map.viewmodel",
       "kind": "viewmodel",
       "limit": 140,
-      "contract": "viewmodel: init(carga con delay), loadMuseums, selectMuseum, setFilterCountry, openVirtualVisit, shareMuseum, factory(context)",
-      "desc": "ViewModel que carga en init desde assets con muestra sintética de respaldo, filtra por país y gestiona selección (BaseViewModel)",
+      "contract": "viewmodel: init(carga con delay",
       "relates": [
         "feature.map.model",
         "feature.map.data.source",
@@ -1114,20 +1133,24 @@
         "feature.map.state",
         "core.presentation.baseviewmodel",
         "core.error"
-      ]
+      ],
+      "desc": "ViewModel que carga en init desde assets con muestra sintética de respaldo, filtra por país y gestiona selección (BaseViewModel"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/MapScreen.kt",
       "id": "feature.map.screen",
       "kind": "component",
       "limit": 420,
-      "contract": "composable: MapScreen(uiState, onSelectMuseum, onSetFilterCountry, onOpenVirtualVisit, onShare, modifier)",
-      "desc": "UI stateless de mapa con osmdroid, chips, marcadores y ficha",
+      "contract": "composable: MapScreen(uiState, onSelectMuseum, onSetFilterCountry, onSearchQueryChange, onToggleControlsExpanded, onOpenVirtualVisit, onShare, onNavigateToDetail, modifier",
       "relates": [
         "feature.map.state",
         "feature.map.model",
+        "feature.map.floating.topbar",
+        "feature.map.floating.controls",
+        "feature.map.peek.card",
         "core.theme"
-      ]
+      ],
+      "desc": "UI stateless de mapa con lienzo osmdroid a pantalla completa, barra flotante de búsqueda, chips, controles colapsables y tarjeta peek"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/MapPreviews.kt",
@@ -1135,25 +1158,26 @@
       "kind": "preview",
       "limit": 110,
       "contract": "previews: loading, successFiltered, empty, error",
-      "desc": "Previews de MapScreen para Android Studio",
       "relates": [
         "feature.map.state",
         "feature.map.model",
         "feature.map.screen",
         "core.theme"
-      ]
+      ],
+      "desc": "Previews de MapScreen para Android Studio"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/MapRoute.kt",
       "id": "feature.map.route",
       "kind": "component",
-      "limit": 60,
-      "contract": "composable: MapRoute(modifier)",
-      "desc": "Route stateful de Map: conecta el ViewModel (carga en init) y delega en MapScreen",
+      "limit": 80,
+      "contract": "composable: MapRoute(modifier, onNavigateToMuseumDetail, viewModel",
       "relates": [
         "feature.map.viewmodel",
-        "feature.map.screen"
-      ]
+        "feature.map.screen",
+        "feature.map.detail.route"
+      ],
+      "desc": "Route stateful de Map: conecta el ViewModel, filtra por país/búsqueda y maneja navegación a ficha de detalle"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/data/MapSampleData.kt",
@@ -1161,11 +1185,786 @@
       "kind": "util",
       "limit": 100,
       "contract": "data: museums",
-      "desc": "Muestra sintética de museos iberoamericanos con coordenadas válidas, alineada con virtual_museums.json",
       "relates": [
         "feature.map.model",
         "feature.map.viewmodel"
-      ]
+      ],
+      "desc": "Muestra sintética de museos iberoamericanos con coordenadas válidas, alineada con virtual_museums.json"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/data/CartRepository.kt",
+      "id": "feature.cart.data.repo",
+      "kind": "service",
+      "limit": 45,
+      "contract": "repo: observeItems(",
+      "relates": [
+        "feature.cart.model",
+        "feature.cart.data.inmemory"
+      ],
+      "desc": "Contrato del repositorio del carrito; T14 añadirá la implementación Room sobre la misma interfaz"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/data/CartSampleData.kt",
+      "id": "feature.cart.sampledata",
+      "kind": "util",
+      "limit": 80,
+      "contract": "data: items",
+      "relates": [
+        "feature.cart.model",
+        "feature.cart.data.inmemory",
+        "feature.cart.viewmodel"
+      ],
+      "desc": "Datos sintéticos del carrito: mezcla de curso virtual y productos físicos con pesos, alineada con los ítems del catálogo"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/data/InMemoryCartRepository.kt",
+      "id": "feature.cart.data.inmemory",
+      "kind": "service",
+      "limit": 70,
+      "contract": "repo: InMemoryCartRepository(initialItems",
+      "relates": [
+        "feature.cart.data.repo",
+        "feature.cart.model",
+        "feature.cart.sampledata"
+      ],
+      "desc": "Implementación en memoria del repositorio del carrito respaldada por StateFlow, lista para sustituirse por Room en T14"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/model/CartItem.kt",
+      "id": "feature.cart.model",
+      "kind": "model",
+      "limit": 70,
+      "contract": "models: CartItem, CartTotals, List<CartItem>.toTotals(",
+      "relates": [
+        "feature.cart.state",
+        "feature.cart.data.repo",
+        "feature.cart.sampledata"
+      ],
+      "desc": "Modelos de dominio del Carrito: línea de ítem con cantidad, modalidad y peso, más los totales agregados del pedido"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/CartPreviews.kt",
+      "id": "feature.cart.previews",
+      "kind": "preview",
+      "limit": 110,
+      "contract": "previews: CartScreen(Success, Processing, ClearDialog, Empty, Error, Loading",
+      "relates": [
+        "feature.cart.screen",
+        "feature.cart.state",
+        "feature.cart.sampledata",
+        "feature.cart.model",
+        "core.theme"
+      ],
+      "desc": "Previews de Android Studio para todos los estados de la pantalla del Carrito"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/CartRoute.kt",
+      "id": "feature.cart.route",
+      "kind": "component",
+      "limit": 95,
+      "contract": "composable: CartRoute(onContinueToShipping, onExploreCatalog, modifier, viewModel",
+      "relates": [
+        "feature.cart.viewmodel",
+        "feature.cart.state",
+        "feature.cart.screen"
+      ],
+      "desc": "Composable stateful del Carrito: observa el ViewModel, gestiona el snackbar de deshacer, el diálogo de vaciado y la navegación"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/CartScreen.kt",
+      "id": "feature.cart.screen",
+      "kind": "component",
+      "limit": 200,
+      "contract": "composable: CartScreen(uiState, actions, snackbarHostState, showClearDialog, modifier",
+      "relates": [
+        "feature.cart.state",
+        "feature.cart.model",
+        "feature.cart.itemcard",
+        "feature.cart.summarycard",
+        "feature.cart.cleardialog",
+        "core.theme"
+      ],
+      "desc": "Pantalla stateless del Carrito: renderiza Loading/Success/Empty/Error, SnackbarHost de deshacer y diálogo de vaciado"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/CartUiState.kt",
+      "id": "feature.cart.state",
+      "kind": "model",
+      "limit": 50,
+      "contract": "states: Loading, Success(items, totals, isProcessing",
+      "relates": [
+        "feature.cart.model",
+        "feature.cart.route",
+        "feature.cart.viewmodel"
+      ],
+      "desc": "UiState del feature Carrito con los cuatro estados explícitos, la variante isProcessing del CTA y el evento de snackbar"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/components/CartItemCard.kt",
+      "id": "feature.cart.itemcard",
+      "kind": "component",
+      "limit": 190,
+      "contract": "composable: CartItemCard(item, isProcessing, onIncrement, onDecrement, onRemove, modifier",
+      "relates": [
+        "feature.cart.model",
+        "core.theme"
+      ],
+      "desc": "Tarjeta de línea del carrito con miniatura, chip de modalidad/peso, stepper accesible de 48dp, subtotal CLP y eliminar"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/components/CartSummaryCard.kt",
+      "id": "feature.cart.summarycard",
+      "kind": "component",
+      "limit": 165,
+      "contract": "composable: CartSummaryCard(totals, isProcessing, onContinue, onExploreCatalog, modifier",
+      "relates": [
+        "feature.cart.model",
+        "feature.cart.itemcard",
+        "core.theme"
+      ],
+      "desc": "Banner anti-error Capa 8 y tarjeta de resumen del pedido con subtotal, peso físico, envío, total y acciones"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/components/ClearCartDialog.kt",
+      "id": "feature.cart.cleardialog",
+      "kind": "component",
+      "limit": 80,
+      "contract": "composable: ClearCartDialog(onConfirm, onDismiss, modifier",
+      "relates": [
+        "core.theme"
+      ],
+      "desc": "Diálogo de confirmación para vaciar el carrito con acción destructiva en color error"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/viewmodel/CartViewModel.kt",
+      "id": "feature.cart.viewmodel",
+      "kind": "component",
+      "limit": 135,
+      "contract": "viewmodel: uiState: StateFlow<CartUiState>, events: SharedFlow<CartEvent>, onIncrement(id",
+      "relates": [
+        "feature.cart.data.repo",
+        "feature.cart.data.inmemory",
+        "feature.cart.model",
+        "feature.cart.state",
+        "core.presentation.baseviewmodel",
+        "core.error"
+      ],
+      "desc": "ViewModel del carrito: deriva UiState desde el repositorio, simula confirmación con isProcessing y publica el evento de deshacer"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/components/MapFloatingControls.kt",
+      "id": "feature.map.floating.controls",
+      "kind": "component",
+      "limit": 100,
+      "contract": "composable: MapFloatingControls(isExpanded, onToggleExpanded, onCenterMap, onZoomIn, onZoomOut, modifier",
+      "relates": [
+        "feature.map.screen",
+        "core.theme"
+      ],
+      "desc": "Controles flotantes colapsables de mapa: centrado en Iberoamérica y zoom + / -"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/components/MapFloatingTopBar.kt",
+      "id": "feature.map.floating.topbar",
+      "kind": "component",
+      "limit": 175,
+      "contract": "composable: MapFloatingTopBar(searchQuery, onSearchQueryChange, activeCount, allMuseums, selectedCountry, onCountrySelected, modifier",
+      "relates": [
+        "feature.map.screen",
+        "feature.map.model",
+        "core.theme"
+      ],
+      "desc": "Barra superior flotante de mapa con emblema, buscador y carrusel de chips con banderas"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/components/MapMuseumPeekCard.kt",
+      "id": "feature.map.peek.card",
+      "kind": "component",
+      "limit": 130,
+      "contract": "composable: MapMuseumPeekCard(museum, onDismiss, onExpandDetails, onShare, modifier",
+      "relates": [
+        "feature.map.screen",
+        "feature.map.model",
+        "core.theme"
+      ],
+      "desc": "Tarjeta flotante peek colapsada que se muestra al pulsar un marcador en el mapa"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/detail/MuseumDetailPreviews.kt",
+      "id": "feature.map.detail.previews",
+      "kind": "preview",
+      "limit": 80,
+      "contract": null,
+      "relates": [
+        "feature.map.detail.screen",
+        "feature.map.detail.state",
+        "core.theme"
+      ],
+      "desc": "Previews de Android Studio para los estados del detalle de museo"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/detail/MuseumDetailRoute.kt",
+      "id": "feature.map.detail.route",
+      "kind": "component",
+      "limit": 70,
+      "contract": "composable: MuseumDetailRoute(museumId, onBack, viewModel, modifier",
+      "relates": [
+        "feature.map.detail.state",
+        "feature.map.detail.viewmodel",
+        "feature.map.detail.screen"
+      ],
+      "desc": "Route stateful del detalle de museo: conecta el ViewModel con la Screen stateless y gestiona Intents"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/detail/MuseumDetailScreen.kt",
+      "id": "feature.map.detail.screen",
+      "kind": "component",
+      "limit": 120,
+      "contract": "composable: MuseumDetailScreen(uiState, onBack, onOpenVirtualVisit, onShare, onRetry, modifier",
+      "relates": [
+        "feature.map.detail.route",
+        "feature.map.detail.state",
+        "feature.map.detail.body",
+        "feature.map.detail.footer",
+        "feature.map.screen",
+        "core.theme"
+      ],
+      "desc": "MuseumDetailScreen stateless: TopAppBar con volver y render de estados del museo"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/detail/MuseumDetailUiState.kt",
+      "id": "feature.map.detail.state",
+      "kind": "model",
+      "limit": 40,
+      "contract": null,
+      "relates": [
+        "feature.map.detail.viewmodel",
+        "feature.map.detail.route",
+        "feature.map.model"
+      ],
+      "desc": "UiState del detalle de museo con estados explícitos Loading/Success/Error"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/detail/components/MuseumDetailBody.kt",
+      "id": "feature.map.detail.body",
+      "kind": "component",
+      "limit": 165,
+      "contract": "composable: MuseumDetailBody(item, modifier",
+      "relates": [
+        "feature.map.detail.screen",
+        "feature.map.detail.state",
+        "core.theme"
+      ],
+      "desc": "Cuerpo visual del detalle de museo: hero con badge, datos, coordenadas y especialidades"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/detail/components/MuseumDetailFooterBar.kt",
+      "id": "feature.map.detail.footer",
+      "kind": "component",
+      "limit": 70,
+      "contract": "composable: MuseumDetailFooterBar(virtualVisitUrl, onOpenVirtualVisit, onShare, modifier",
+      "relates": [
+        "feature.map.detail.screen",
+        "core.theme"
+      ],
+      "desc": "Barra de acciones fija en el pie del detalle de museo"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/viewmodel/MuseumDetailViewModel.kt",
+      "id": "feature.map.detail.viewmodel",
+      "kind": "component",
+      "limit": 95,
+      "contract": null,
+      "relates": [
+        "feature.map.detail.state",
+        "feature.map.detail.route",
+        "feature.map.model",
+        "feature.map.sampledata"
+      ],
+      "desc": "ViewModel del detalle de museo: StateFlow con museo de muestra y formateo de coordenadas"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/model/AuthModels.kt",
+      "id": "feature.auth.model",
+      "kind": "model",
+      "limit": 70,
+      "contract": "models: UserRole, AuthMode, AuthFormState",
+      "relates": [
+        "feature.auth.state",
+        "feature.auth.viewmodel"
+      ],
+      "desc": "Modelos de dominio de autenticación: rol institucional, modo login/registro y estado del formulario"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/AuthPreviews.kt",
+      "id": "feature.auth.previews",
+      "kind": "preview",
+      "limit": 100,
+      "contract": "previews: AuthLoginPreview, AuthRegisterPreview, AuthLoadingDelayPreview, AuthErrorPreview",
+      "relates": [
+        "feature.auth.screen",
+        "feature.auth.state",
+        "feature.auth.model",
+        "core.theme"
+      ],
+      "desc": "Previews de Android Studio para los 4 teléfonos de mockups/auth/auth_screens.html"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/AuthRoute.kt",
+      "id": "feature.auth.route",
+      "kind": "component",
+      "limit": 80,
+      "contract": "composable: AuthRoute(onAuthSuccess, modifier, viewModel",
+      "relates": [
+        "feature.auth.viewmodel",
+        "feature.auth.state",
+        "feature.auth.screen"
+      ],
+      "desc": "Composable stateful de Autenticación: observa AuthViewModel y dispara onAuthSuccess al autenticar o continuar como invitado"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/AuthScreen.kt",
+      "id": "feature.auth.screen",
+      "kind": "component",
+      "limit": 175,
+      "contract": "composable: AuthScreen(uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onGuestContinue, onSimulateDelay, onSimulateError, onResetState, modifier",
+      "relates": [
+        "feature.auth.state",
+        "feature.auth.model",
+        "feature.auth.components",
+        "core.theme"
+      ],
+      "desc": "Pantalla stateless de Login y Registro con bloqueo CMP-EVT-01 durante carga, errores por campo y modo invitado de laboratorio"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/AuthUiState.kt",
+      "id": "feature.auth.state",
+      "kind": "model",
+      "limit": 60,
+      "contract": "states: Idle, Loading, Error, Authenticated",
+      "relates": [
+        "feature.auth.model",
+        "feature.auth.viewmodel",
+        "feature.auth.screen"
+      ],
+      "desc": "UiState del feature de Autenticación con soporte para espera de API, validación y errores de red"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/components/AuthFormComponents.kt",
+      "id": "feature.auth.components",
+      "kind": "component",
+      "limit": 175,
+      "contract": "composable: AuthBrandHeader, AuthModeTabs, AuthRoleSelector, AuthConsentBox, AuthStatusBanner, AuthLabSimulationBar",
+      "relates": [
+        "feature.auth.model",
+        "feature.auth.state",
+        "feature.auth.screen",
+        "core.theme"
+      ],
+      "desc": "Sub-componentes reutilizables de Autenticación: cabecera con logo, pestañas, chips de rol, consentimiento Ley 21.719 y banners de API"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/viewmodel/AuthViewModel.kt",
+      "id": "feature.auth.viewmodel",
+      "kind": "component",
+      "limit": 140,
+      "contract": "viewmodel: uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onSimulateApiError, onSimulatedDelay, onResetToIdle",
+      "relates": [
+        "feature.auth.model",
+        "feature.auth.state",
+        "feature.auth.route"
+      ],
+      "desc": "ViewModel de Autenticación: validación normativa Ley 21.719/19.628, simulación de demora de API y errores HTTP 504"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/components/CatalogCategoryGrid.kt",
+      "id": "feature.catalog.categorygrid",
+      "kind": "component",
+      "limit": 155,
+      "contract": "composable: CatalogCategoryHomeContent(countsByCategory, onSelectCategory, onShowAll, modifier",
+      "relates": [
+        "feature.catalog.model",
+        "feature.catalog.statecontent",
+        "core.theme"
+      ],
+      "desc": "Vista Home de Categorías 2x2 de catalog_home.html y tira horizontal de mini-cards de catalog_products_grid.html"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/detail/components/ItemDetailSpecsAndBanner.kt",
+      "id": "feature.catalog.detail.specs",
+      "kind": "component",
+      "limit": 140,
+      "contract": "composable: ItemDetailCapa8Banner(isVirtual, totalWeightKg, modifier",
+      "relates": [
+        "feature.catalog.detail.body",
+        "feature.catalog.model",
+        "core.theme"
+      ],
+      "desc": "Sub-componentes del Detalle: Banner informativo Capa 8, selector de cantidad física y grilla 2x2 de Ficha Técnica"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/favorites/FavoritesRoute.kt",
+      "id": "feature.catalog.favorites.route",
+      "kind": "component",
+      "limit": 90,
+      "contract": "composable: FavoritesRoute(onItemClick, onAddToCart, onExploreCatalog, modifier",
+      "relates": [
+        "feature.catalog.favorites.state",
+        "feature.catalog.favorites.screen",
+        "feature.catalog.sampledata",
+        "feature.catalog.model"
+      ],
+      "desc": "Route stateful de Mis Favoritos: observa el store compartido de CatalogSampleData y gestiona estados y acciones"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/favorites/FavoritesScreen.kt",
+      "id": "feature.catalog.favorites.screen",
+      "kind": "component",
+      "limit": 175,
+      "contract": "composable: FavoritesScreen(uiState, onItemClick, onAddToCart, onRemoveFavorite, onExploreCatalog, onRetry, modifier",
+      "relates": [
+        "feature.catalog.favorites.state",
+        "feature.catalog.favorites.route",
+        "feature.catalog.model",
+        "core.theme"
+      ],
+      "desc": "Pantalla stateless de Mis Favoritos: lista de tarjetas con ❤️, Añadir al carrito, Quitar y estados Empty/Loading/Error"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/favorites/FavoritesUiState.kt",
+      "id": "feature.catalog.favorites.state",
+      "kind": "model",
+      "limit": 45,
+      "contract": "states: Loading, Success(items",
+      "relates": [
+        "feature.catalog.favorites.screen",
+        "feature.catalog.favorites.route",
+        "feature.catalog.model"
+      ],
+      "desc": "UiState de Mis Favoritos / Wishlist con los 4 estados explícitos: Loading, Success, Empty y Error"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/model/CheckoutModels.kt",
+      "id": "feature.checkout.model",
+      "kind": "model",
+      "limit": 70,
+      "contract": "models: PaymentMethod",
+      "desc": "Modelos de dominio y medios de pago para pasarela de checkout T16-01"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/ui/CheckoutPreviews.kt",
+      "id": "feature.checkout.previews",
+      "kind": "component",
+      "limit": 90,
+      "contract": "previews: CheckoutFormPreview, CheckoutConfirmedPreview, CheckoutErrorPreview",
+      "relates": [
+        "feature.checkout.screen",
+        "core.theme"
+      ],
+      "desc": "Previews de pasarela de pago en estados Form, Confirmed y PaymentError"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/ui/CheckoutRoute.kt",
+      "id": "feature.checkout.route",
+      "kind": "component",
+      "limit": 85,
+      "contract": "composable: CheckoutRoute(courierName, shippingCostClp, itemsSubtotalClp, onNavigateToOrders, onNavigateHome, modifier, viewModel",
+      "relates": [
+        "feature.checkout.viewmodel",
+        "feature.checkout.screen"
+      ],
+      "desc": "Punto de entrada stateful para la pasarela de pagos T16-01"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/ui/CheckoutScreen.kt",
+      "id": "feature.checkout.screen",
+      "kind": "component",
+      "limit": 185,
+      "contract": "composable: CheckoutScreen(uiState, onSelectMethod, onToggleSimulateError, onConfirmPayment, onRetryPayment, onBackToForm, onNavigateToOrders, onNavigateHome, modifier",
+      "relates": [
+        "feature.checkout.state",
+        "feature.checkout.stateviews",
+        "core.theme"
+      ],
+      "desc": "Pantalla stateless de Pasarela de Pagos T16-01 con seleccion de medio, UUID EC-04 y simulador 504"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/ui/CheckoutUiState.kt",
+      "id": "feature.checkout.state",
+      "kind": "state",
+      "limit": 75,
+      "contract": "state: CheckoutUiState(Form, Processing, Confirmed, PaymentError",
+      "relates": [
+        "feature.checkout.model"
+      ],
+      "desc": "Estados sellados de UI para la pasarela de pagos: Form, Processing, Confirmed, PaymentError"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/ui/components/CheckoutStateViews.kt",
+      "id": "feature.checkout.stateviews",
+      "kind": "component",
+      "limit": 175,
+      "contract": "composable: CheckoutProcessingView, CheckoutConfirmedView, CheckoutErrorView, formatCheckoutClp",
+      "relates": [
+        "feature.checkout.state",
+        "core.theme"
+      ],
+      "desc": "Vistas stateless para los estados Processing, Confirmed y PaymentError de T16-01"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/viewmodel/CheckoutViewModel.kt",
+      "id": "feature.checkout.viewmodel",
+      "kind": "viewmodel",
+      "limit": 135,
+      "contract": "viewmodel: CheckoutViewModel(uiState, setShippingQuote, selectPaymentMethod, toggleSimulateGatewayError, confirmPayment, retryPayment, backToForm",
+      "relates": [
+        "feature.checkout.state",
+        "feature.checkout.model",
+        "feature.orders.sampledata",
+        "feature.orders.model"
+      ],
+      "desc": "ViewModel de pasarela de pago con idempotencia EC-04 y creacion de orden en Mis Solicitudes"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/debug/ui/DebugSimulationDialog.kt",
+      "id": "feature.debug.dialog",
+      "kind": "component",
+      "limit": 175,
+      "contract": "composable: DebugSimulationDialog, DebugSimOption",
+      "relates": [
+        "feature.orders.sampledata",
+        "core.theme"
+      ],
+      "desc": "Modal de simulacion QA para notificaciones locales, avance de ordenes SIM-01 y modo offline T19"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/data/OrdersSampleData.kt",
+      "id": "feature.orders.sampledata",
+      "kind": "util",
+      "limit": 110,
+      "contract": "data: ordersFlow: StateFlow<List<OrderSummary>>, addOrder(order",
+      "relates": [
+        "feature.orders.model"
+      ],
+      "desc": "Estado reactivo compartido de solicitudes con 3 órdenes iniciales y mutaciones para Checkout y simulaciones Debug"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/model/OrderModels.kt",
+      "id": "feature.orders.model",
+      "kind": "model",
+      "limit": 75,
+      "contract": "models: OrderStatus, OrderLineItem, OrderSummary",
+      "desc": "Modelos de dominio de Solicitudes: estados de trazabilidad, líneas adquiridas y resumen financiero"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/ui/components/OrderDetailDialog.kt",
+      "id": "feature.orders.detaildialog",
+      "kind": "component",
+      "limit": 170,
+      "contract": "composable: OrderDetailDialog(order, onDismiss, modifier",
+      "relates": [
+        "feature.orders.model",
+        "core.theme"
+      ],
+      "desc": "ModalBottomSheet de detalle de solicitud con línea de tiempo de trazabilidad, ítems adquiridos y desglose financiero"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/ui/OrdersPreviews.kt",
+      "id": "feature.orders.previews",
+      "kind": "preview",
+      "limit": 90,
+      "contract": "previews: OrdersScreen(Success, DetailSheet, Empty, Error",
+      "relates": [
+        "feature.orders.screen",
+        "feature.orders.state",
+        "feature.orders.sampledata",
+        "core.theme"
+      ],
+      "desc": "Previews de Android Studio para los estados de Mis Solicitudes"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/ui/OrdersRoute.kt",
+      "id": "feature.orders.route",
+      "kind": "component",
+      "limit": 85,
+      "contract": "composable: OrdersRoute(onExploreCatalog, modifier, viewModel",
+      "relates": [
+        "feature.orders.viewmodel",
+        "feature.orders.state",
+        "feature.orders.screen"
+      ],
+      "desc": "Route stateful de Mis Solicitudes que conecta OrdersViewModel con OrdersScreen"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/ui/OrdersScreen.kt",
+      "id": "feature.orders.screen",
+      "kind": "component",
+      "limit": 185,
+      "contract": "composable: OrdersScreen(uiState, onOrderClick, onDismissDetail, onExploreCatalog, onRetry, onScenarioSelected, modifier",
+      "relates": [
+        "feature.orders.state",
+        "feature.orders.model",
+        "feature.orders.detaildialog",
+        "core.theme"
+      ],
+      "desc": "Pantalla stateless de Mis Solicitudes con tarjetas de estado, barra de laboratorio, estados Empty/Loading/Error y detalle"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/ui/OrdersUiState.kt",
+      "id": "feature.orders.state",
+      "kind": "model",
+      "limit": 60,
+      "contract": "states: Loading, Success(orders, selectedOrder, isOfflineFallback",
+      "relates": [
+        "feature.orders.model"
+      ],
+      "desc": "Estados explícitos de UI para Mis Solicitudes incluyendo modal de detalle y respaldo offline Room"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/viewmodel/OrdersViewModel.kt",
+      "id": "feature.orders.viewmodel",
+      "kind": "viewmodel",
+      "limit": 120,
+      "contract": "viewmodel: uiState: StateFlow<OrdersUiState>, selectOrder(order",
+      "relates": [
+        "feature.orders.model",
+        "feature.orders.sampledata",
+        "feature.orders.state",
+        "core.presentation.baseviewmodel",
+        "core.error"
+      ],
+      "desc": "ViewModel de Mis Solicitudes que observa OrdersSampleData, abre detalle de trazabilidad y simula estados de laboratorio"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/scanner/ui/BarcodeScannerDialog.kt",
+      "id": "feature.scanner.dialog",
+      "kind": "component",
+      "limit": 170,
+      "contract": "composable: BarcodeScannerDialog, LabBarcodeOption",
+      "relates": [
+        "core.theme"
+      ],
+      "desc": "Modal de escaner simulado EAN-13 T20 con visor optico, codigos de laboratorio y validacion"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShellNavHost.kt",
+      "id": "feature.shell.navhost",
+      "kind": "component",
+      "limit": 180,
+      "contract": "composable: MuseoShellNavHost(navController, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier",
+      "relates": [
+        "feature.shell.destination",
+        "home.route",
+        "feature.catalog.route",
+        "feature.catalog.detail.route",
+        "feature.catalog.favorites.route",
+        "feature.map.route",
+        "feature.shipping.route",
+        "feature.checkout.route",
+        "feature.orders.route",
+        "feature.cart.route",
+        "settings.route"
+      ],
+      "desc": "NavHost del Shell central que conecta las 5 pestañas principales y las rutas secundarias de Detalle, Favoritos, Carrito, Checkout y Ajustes"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/data/ShippingCalculatorService.kt",
+      "id": "feature.shipping.calculator",
+      "kind": "service",
+      "limit": 100,
+      "contract": "service: calculateQuotes(destination, weightKg",
+      "relates": [
+        "feature.shipping.model"
+      ],
+      "desc": "Motor determinista puro de cálculo de tarifas y restricciones para Starken, Chilexpress y DHL Express"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/model/ShippingModels.kt",
+      "id": "feature.shipping.model",
+      "kind": "model",
+      "limit": 90,
+      "contract": "models: ShippingDestination, CourierQuoteStatus, CourierQuote",
+      "desc": "Modelos de dominio del Cotizador de Envíos: destinos de Iberoamérica, estados de cotización y tarjeta de courier"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/ui/components/CourierQuoteCard.kt",
+      "id": "feature.shipping.card",
+      "kind": "component",
+      "limit": 165,
+      "contract": "composable: CourierQuoteCard(quote, isSelected, onSelect, modifier",
+      "relates": [
+        "feature.shipping.model",
+        "core.theme"
+      ],
+      "desc": "Tarjeta seleccionable de courier que muestra tarifa y desglose o estado deshabilitado con motivo de restricción"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/ui/ShippingPreviews.kt",
+      "id": "feature.shipping.previews",
+      "kind": "preview",
+      "limit": 100,
+      "contract": "previews: ShippingScreen(Mixed, VirtualExempt, Exceeded60Kg, DelayedLoading, Error",
+      "relates": [
+        "feature.shipping.screen",
+        "feature.shipping.state",
+        "feature.shipping.viewmodel",
+        "feature.shipping.model",
+        "core.theme"
+      ],
+      "desc": "Previews de Android Studio para los estados y casos límite del Cotizador de Envíos"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/ui/ShippingRoute.kt",
+      "id": "feature.shipping.route",
+      "kind": "component",
+      "limit": 90,
+      "contract": "composable: ShippingRoute(onProceedToCheckout, modifier, viewModel",
+      "relates": [
+        "feature.shipping.viewmodel",
+        "feature.shipping.state",
+        "feature.shipping.screen"
+      ],
+      "desc": "Route stateful del Cotizador de Envíos: conecta el ViewModel, lanza Intent.ACTION_SEND al compartir y navega al Checkout"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/ui/ShippingScreen.kt",
+      "id": "feature.shipping.screen",
+      "kind": "component",
+      "limit": 185,
+      "contract": "composable: ShippingScreen(uiState, onDestinationChange, onWeightInputChange, onSelectCourier, onScenarioSelected, onShareQuote, onProceedToCheckout, onRetry, onUseCachedRates, modifier",
+      "relates": [
+        "feature.shipping.state",
+        "feature.shipping.model",
+        "feature.shipping.card",
+        "core.theme"
+      ],
+      "desc": "Pantalla stateless del Cotizador de Envíos: selector de destino, peso, regla Capa 8, couriers, compartir y paso al pago"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/ui/ShippingUiState.kt",
+      "id": "feature.shipping.state",
+      "kind": "model",
+      "limit": 70,
+      "contract": "states: Loading(isDelayed",
+      "relates": [
+        "feature.shipping.model"
+      ],
+      "desc": "Estados explícitos de UI del Cotizador de Envíos y presets de escenarios de laboratorio"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/viewmodel/ShippingViewModel.kt",
+      "id": "feature.shipping.viewmodel",
+      "kind": "viewmodel",
+      "limit": 140,
+      "contract": "viewmodel: uiState: StateFlow<ShippingUiState>, onDestinationChange(dest",
+      "relates": [
+        "feature.shipping.model",
+        "feature.shipping.calculator",
+        "feature.shipping.state",
+        "core.presentation.baseviewmodel",
+        "core.error"
+      ],
+      "desc": "ViewModel del Cotizador de Envíos: evalúa Starken, Chilexpress y DHL en tiempo real y soporta escenarios EC-SHIP-01 y EC-SHIP-05"
     }
   ],
   "options": {

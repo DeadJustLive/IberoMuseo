@@ -2,7 +2,7 @@
 // @id(settings.profilecard)
 // @kind(component)
 // @limit(lines: 110)
-// @contract(composable: SettingsProfileCard(profile, onEditProfile, modifier))
+// @contract(composable: SettingsProfileCard(profile, onEditProfile, modifier)
 // @relates(settings.models)
 // @relates(core.theme)
 // @desc(Tarjeta de perfil sintético con avatar de iniciales, nombre, rol, correo y acceso a edición)

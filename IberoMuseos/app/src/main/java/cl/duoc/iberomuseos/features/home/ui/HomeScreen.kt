@@ -2,7 +2,7 @@
 // @id(home.screen)
 // @kind(component)
 // @limit(lines: 190)
-// @contract(composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier))
+// @contract(composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier)
 // @relates(home.uistate)
 // @relates(home.models)
 // @relates(home.artpanel)

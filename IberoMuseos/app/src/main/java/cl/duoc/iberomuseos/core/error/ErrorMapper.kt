@@ -2,7 +2,7 @@
 // @id(core.error.mapper)
 // @kind(util)
 // @limit(lines: 46)
-// @contract(mapper: map(throwable): AppError)
+// @contract(mapper: map(throwable)
 // @relates(core.error)
 // @relates(core.network.error)
 // @desc(Fuente única que traduce cualquier Throwable a un AppError tipado de forma idempotente)

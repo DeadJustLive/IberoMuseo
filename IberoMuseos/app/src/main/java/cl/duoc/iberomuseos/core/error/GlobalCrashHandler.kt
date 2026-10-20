@@ -2,7 +2,7 @@
 // @id(core.error.crashhandler)
 // @kind(service)
 // @limit(lines: 51)
-// @contract(handler: lastHandledError, uncaughtException(thread, throwable))
+// @contract(handler: lastHandledError, uncaughtException(thread, throwable)
 // @relates(core.error)
 // @relates(core.error.mapper)
 // @desc(Red de seguridad global anti-crash que mapea, registra y conserva la última excepción no controlada)

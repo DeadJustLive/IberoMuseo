@@ -2,7 +2,7 @@
 // @id(core.network.safecall)
 // @kind(util)
 // @limit(lines: 45)
-// @contract(safeApiCall(dispatcher, apiCall): Result<T>)
+// @contract(safeApiCall(dispatcher, apiCall)
 // @relates(core.network.error)
 // @relates(core.error.mapper)
 // @desc(Función segura que ejecuta una llamada de red y delega el mapeo de errores en ErrorMapper)

@@ -2,7 +2,7 @@
 // @id(settings.group)
 // @kind(component)
 // @limit(lines: 80)
-// @contract(composable: SettingsGroup(title, modifier, content); SettingsDivider(modifier))
+// @contract(composable: SettingsGroup(title, modifier, content)
 // @relates(core.theme)
 // @desc(Contenedor de grupo de ajustes con título y divisor sutil reutilizable entre filas)
 // @pca:end

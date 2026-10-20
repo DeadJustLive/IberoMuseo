@@ -2,7 +2,7 @@
 // @id(data.assetreader)
 // @kind(service)
 // @limit(lines: 48)
-// @contract(reader: readText(assetPath))
+// @contract(reader: readText(assetPath)
 // @relates(core.error)
 // @desc(Contrato e implementación de lectura de assets JSON fuera del hilo principal con AppError ante fallo)
 // @pca:end

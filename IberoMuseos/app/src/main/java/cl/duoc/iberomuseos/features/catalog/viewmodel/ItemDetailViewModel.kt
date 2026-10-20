@@ -1,17 +1,20 @@
 // @pca:start
 // @id(feature.catalog.detail.viewmodel)
 // @kind(component)
-// @limit(lines: 80)
+// @limit(lines: 115)
+// @contract(viewmodel: uiState, loadItem(itemId)
 // @relates(feature.catalog.detail.state)
 // @relates(feature.catalog.detail.route)
 // @relates(feature.catalog.sampledata)
-// @desc(ViewModel del detalle de ítem: StateFlow con ítem de muestra y favorito en memoria)
+// @relates(feature.catalog.model)
+// @desc(ViewModel del detalle de ítem: carga producto por itemId desde CatalogSampleData, sincroniza favoritos y gestiona cantidad)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.iberomuseos.features.catalog.data.CatalogSampleData
+import cl.duoc.iberomuseos.features.catalog.model.formatClpPrice
 import cl.duoc.iberomuseos.features.catalog.ui.detail.ItemDetailUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,57 +22,70 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/**
- * Carga un ítem de muestra en `init` y alterna el favorito solo en memoria.
- * La persistencia (Room / Wishlist) se difiere a un ticket posterior.
- */
 class ItemDetailViewModel : ViewModel() {
     private val _uiState = MutableStateFlow<ItemDetailUiState>(ItemDetailUiState.Loading)
     val uiState: StateFlow<ItemDetailUiState> = _uiState.asStateFlow()
+    private var currentItemId: String? = null
 
     init {
-        loadSampleItem()
+        loadItem(null)
     }
 
-    /** Alterna el favorito en memoria; solo actúa sobre un estado [ItemDetailUiState.Success]. */
-    fun onToggleFavorite() {
-        val current = _uiState.value
-        if (current is ItemDetailUiState.Success) {
-            _uiState.value = current.copy(isFavorite = !current.isFavorite)
+    fun loadItem(itemId: String?) {
+        if (itemId != null && itemId == currentItemId && _uiState.value is ItemDetailUiState.Success) {
+            return
         }
-    }
-
-    /** Reintenta la carga del ítem de muestra desde el estado de error. */
-    fun retry() {
-        loadSampleItem()
-    }
-
-    private fun loadSampleItem() {
+        currentItemId = itemId
         _uiState.value = ItemDetailUiState.Loading
         viewModelScope.launch {
-            delay(SAMPLE_DELAY_MS)
-            _uiState.value = CatalogSampleData.courses.firstOrNull()?.let { course ->
-                ItemDetailUiState.Success(
-                    id = course.id,
-                    type = TYPE_COURSE,
-                    title = course.title,
-                    description = course.description,
-                    priceLabel = formatPrice(course.price),
-                    imageUrl = course.imageUrl,
-                    isFavorite = false
-                )
-            } ?: ItemDetailUiState.Error("No se pudo cargar el ítem")
+            delay(150L)
+            val product = CatalogSampleData.findProductById(itemId)
+            val isFav = product.id in CatalogSampleData.favoriteIds.value
+            _uiState.value = ItemDetailUiState.Success(
+                id = product.id,
+                type = product.category.name,
+                title = product.title,
+                description = product.description,
+                priceLabel = "${formatClpPrice(product.price)} CLP",
+                imageUrl = product.imageUrl,
+                isFavorite = isFav,
+                unitPrice = product.price,
+                weightKg = product.weightKg,
+                quantity = 1,
+                specs = product.specs
+            )
         }
     }
 
-    /** Formatea el precio en pesos chilenos sin depender del locale (evita el I/O de ICU). */
-    private fun formatPrice(value: Double): String {
-        val grouped = value.toLong().toString().reversed().chunked(3).joinToString(".").reversed()
-        return "\$$grouped"
+    fun onToggleFavorite() {
+        val current = _uiState.value as? ItemDetailUiState.Success ?: return
+        CatalogSampleData.toggleFavorite(current.id)
+        val isFav = current.id in CatalogSampleData.favoriteIds.value
+        _uiState.value = current.copy(isFavorite = isFav)
     }
 
-    private companion object {
-        const val SAMPLE_DELAY_MS = 200L
-        const val TYPE_COURSE = "COURSES"
+    fun onIncrementQty() {
+        val current = _uiState.value as? ItemDetailUiState.Success ?: return
+        if (!current.isVirtual && current.quantity < 20) {
+            _uiState.value = current.copy(quantity = current.quantity + 1, addedFeedback = null)
+        }
+    }
+
+    fun onDecrementQty() {
+        val current = _uiState.value as? ItemDetailUiState.Success ?: return
+        if (!current.isVirtual && current.quantity > 1) {
+            _uiState.value = current.copy(quantity = current.quantity - 1, addedFeedback = null)
+        }
+    }
+
+    fun onAddToCartFeedback() {
+        val current = _uiState.value as? ItemDetailUiState.Success ?: return
+        _uiState.value = current.copy(
+            addedFeedback = "✓ Añadido al carrito (${current.quantity} ud. · ${current.subtotalLabel})"
+        )
+    }
+
+    fun retry() {
+        loadItem(currentItemId)
     }
 }

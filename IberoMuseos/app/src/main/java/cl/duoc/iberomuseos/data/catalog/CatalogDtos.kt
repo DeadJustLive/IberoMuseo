@@ -2,7 +2,7 @@
 // @id(data.catalog.dto)
 // @kind(model)
 // @limit(lines: 95)
-// @contract(dtos: CatalogDataDto, CatalogMetadataDto, CatalogItemDto, toDomain())
+// @contract(dtos: CatalogDataDto, CatalogMetadataDto, CatalogItemDto, toDomain()
 // @relates(data.catalog.model)
 // @desc(DTOs Gson del asset de catálogo y su mapeo validado hacia el modelo de dominio)
 // @pca:end

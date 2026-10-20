@@ -2,7 +2,7 @@
 // @id(feature.map.peek.card)
 // @kind(component)
 // @limit(lines: 130)
-// @contract(composable: MapMuseumPeekCard(museum, onDismiss, onExpandDetails, onShare, modifier); countryFlag(country))
+// @contract(composable: MapMuseumPeekCard(museum, onDismiss, onExpandDetails, onShare, modifier)
 // @relates(feature.map.screen)
 // @relates(feature.map.model)
 // @relates(core.theme)

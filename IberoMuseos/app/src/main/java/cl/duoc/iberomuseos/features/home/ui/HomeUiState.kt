@@ -2,7 +2,7 @@
 // @id(home.uistate)
 // @kind(model)
 // @limit(lines: 60)
-// @contract(states: Loading, Success(panels, activeOrder, featuredCourse), Empty, Error(message))
+// @contract(states: Loading, Success(panels, activeOrder, featuredCourse)
 // @relates(home.models)
 // @desc(Estado inmutable del Home con los cuatro estados de UI y el slot de solicitud activa o destacado)
 // @pca:end

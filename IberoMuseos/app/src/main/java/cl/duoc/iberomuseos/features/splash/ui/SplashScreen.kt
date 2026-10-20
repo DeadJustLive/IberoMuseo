@@ -2,7 +2,7 @@
 // @id(splash.screen)
 // @kind(component)
 // @limit(lines: 175)
-// @contract(composable: SplashScreen(uiState, onEnterApp, modifier))
+// @contract(composable: SplashScreen(uiState, onEnterApp, modifier)
 // @relates(splash.uistate)
 // @relates(core.theme)
 // @desc(Pantalla de bienvenida stateless: fondo con overlay, marca institucional y bloque inferior de carga o de ingreso)

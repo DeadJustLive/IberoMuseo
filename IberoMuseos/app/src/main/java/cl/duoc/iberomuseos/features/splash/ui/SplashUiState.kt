@@ -2,7 +2,7 @@
 // @id(splash.uistate)
 // @kind(model)
 // @limit(lines: 30)
-// @contract(states: Loading(message, progress), Ready)
+// @contract(states: Loading(message, progress)
 // @desc(Estados de la pantalla de bienvenida: inicialización simulada en curso y lista para ingresar)
 // @pca:end
 package cl.duoc.iberomuseos.features.splash.ui

@@ -3,7 +3,7 @@
 // @kind(theme)
 // @limit(lines: 50)
 // @contract(spacing: xxs, xs, sm, md, lg, xl, xxl, LocalSpacing)
-// @desc(Escala de espaciado sobre grilla de 4dp expuesta vía CompositionLocal (LocalSpacing))
+// @desc(Escala de espaciado sobre grilla de 4dp expuesta vía CompositionLocal (LocalSpacing)
 // @pca:end
 package cl.duoc.iberomuseos.core.theme
 

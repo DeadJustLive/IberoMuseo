@@ -2,7 +2,7 @@
 // @id(core.presentation.baseviewmodel)
 // @kind(view)
 // @limit(lines: 40)
-// @contract(viewmodel: exceptionHandler, handleErrorState(error))
+// @contract(viewmodel: exceptionHandler, handleErrorState(error)
 // @relates(core.error)
 // @relates(core.error.mapper)
 // @desc(Base de ViewModels con CoroutineExceptionHandler como red de seguridad que degrada a estado Error)

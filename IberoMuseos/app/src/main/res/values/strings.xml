@@ -11,6 +11,8 @@
     <!-- Navegación: rutas secundarias (engranaje del TopAppBar y carrito del encabezado de marca) -->
     <string name="nav_settings">Ajustes</string>
     <string name="nav_cart">Carrito</string>
+    <string name="nav_favorites">Mis Favoritos</string>
+    <string name="nav_checkout">Pasarela de Pago</string>
 
     <!-- Encabezado de marca del Inicio (BrandTopBar) -->
     <string name="home_brand_name">Museo de los Museos</string>
@@ -94,4 +96,42 @@
     <string name="settings_profile_edit">Editar datos del perfil</string>
     <string name="settings_footer_org">Desarrollado para Museo de los Museos · Duoc UC</string>
     <string name="settings_footer_legal">Proyecto DSY1105 · Todos los derechos reservados</string>
+
+    <!-- Carrito de compras (US-05 / T15-01) -->
+    <string name="cart_loading">Cargando tu carrito…</string>
+    <string name="cart_list_header">Productos en el carrito</string>
+    <string name="cart_clear_action">Vaciar</string>
+    <string name="cart_modality_virtual">💻 Virtual · 0 kg</string>
+    <string name="cart_modality_physical">📦 Físico · %1$s kg</string>
+    <string name="cart_decrement_cd">Disminuir cantidad</string>
+    <string name="cart_increment_cd">Aumentar cantidad</string>
+    <string name="cart_subtotal_line">Subtotal %1$s</string>
+    <string name="cart_remove_action">Eliminar</string>
+    <string name="cart_capa8_banner">Aviso: El cálculo de envío aplica únicamente a los productos físicos. Los cursos de formación se imparten en modalidad virtual y no generan costo de despacho.</string>
+    <string name="cart_summary_title">Resumen del pedido</string>
+    <string name="cart_summary_items_label">Ítems</string>
+    <plurals name="cart_summary_items_value">
+        <item quantity="one">%1$d ítem</item>
+        <item quantity="other">%1$d ítems</item>
+    </plurals>
+    <string name="cart_summary_subtotal_label">Subtotal</string>
+    <string name="cart_summary_weight_label">Peso físico total</string>
+    <string name="cart_summary_weight_value">%1$s kg</string>
+    <string name="cart_summary_shipping_label">Envío</string>
+    <string name="cart_summary_shipping_calculated">Se calcula al cotizar</string>
+    <string name="cart_summary_shipping_not_applicable">No aplica · ítem virtual</string>
+    <string name="cart_summary_total_label">Total</string>
+    <string name="cart_cta_continue">Continuar a cotización</string>
+    <string name="cart_cta_explore">Seguir comprando</string>
+    <string name="cart_empty_title">Tu carrito está vacío</string>
+    <string name="cart_empty_message">Aún no has añadido ítems. Explora el catálogo de cursos, publicaciones y materiales de conservación.</string>
+    <string name="cart_empty_cta">Explorar catálogo</string>
+    <string name="cart_error_title">No pudimos cargar el carrito</string>
+    <string name="cart_retry">Reintentar</string>
+    <string name="cart_clear_dialog_title">¿Vaciar el carrito?</string>
+    <string name="cart_clear_dialog_text">Se eliminarán todos los ítems guardados. Esta acción no se puede deshacer.</string>
+    <string name="cart_clear_dialog_confirm">Vaciar</string>
+    <string name="cart_clear_dialog_cancel">Cancelar</string>
+    <string name="cart_snackbar_removed">Se eliminó «%1$s»</string>
+    <string name="cart_snackbar_undo">Deshacer</string>
 </resources>

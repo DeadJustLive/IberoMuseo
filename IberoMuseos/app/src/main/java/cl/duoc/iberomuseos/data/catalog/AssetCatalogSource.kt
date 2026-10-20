@@ -2,7 +2,7 @@
 // @id(data.catalog.source)
 // @kind(service)
 // @limit(lines: 70)
-// @contract(source: loadItems(): Result<List<CatalogItem>>, loadFeaturedItem(): Result<CatalogItem>)
+// @contract(source: loadItems()
 // @relates(data.assetreader)
 // @relates(data.catalog.dto)
 // @relates(data.catalog.model)

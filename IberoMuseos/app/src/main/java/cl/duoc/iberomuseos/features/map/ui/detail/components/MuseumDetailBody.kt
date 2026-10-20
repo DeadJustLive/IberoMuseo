@@ -2,7 +2,7 @@
 // @id(feature.map.detail.body)
 // @kind(component)
 // @limit(lines: 165)
-// @contract(composable: MuseumDetailBody(item, modifier))
+// @contract(composable: MuseumDetailBody(item, modifier)
 // @relates(feature.map.detail.screen)
 // @relates(feature.map.detail.state)
 // @relates(core.theme)

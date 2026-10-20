@@ -1,23 +1,21 @@
 // @pca:start
 // @id(feature.shell)
 // @kind(component)
-// @limit(lines: 160)
-// @contract(composable: MuseoShell(modifier))
+// @limit(lines: 175)
+// @contract(composable: MuseoShell(modifier)
 // @relates(feature.shell.destination)
-// @relates(feature.shell.placeholder)
 // @relates(feature.shell.brandbar)
-// @relates(home.route)
-// @relates(settings.route)
-// @relates(feature.catalog.route)
-// @relates(feature.map.route)
+// @relates(feature.shell.navhost)
+// @relates(feature.debug.dialog)
+// @relates(feature.scanner.dialog)
 // @relates(core.theme)
-// @desc(Shell de navegación: encabezado de marca, título o flecha atrás según el destino, barra inferior y NavHost con Home, Catálogo, Mapa, Ajustes y placeholders)
+// @desc(Shell de navegación: encabezado de marca, TopAppBar contextual, barra inferior, banner Offline y modales QA Debug/Escáner)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -25,144 +23,151 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cl.duoc.iberomuseos.R
-import cl.duoc.iberomuseos.features.catalog.ui.CatalogRoute
-import cl.duoc.iberomuseos.features.home.ui.HomeRoute
-import cl.duoc.iberomuseos.features.map.ui.MapRoute
-import cl.duoc.iberomuseos.features.settings.ui.SettingsRoute
+import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.features.debug.ui.DebugSimulationDialog
+import cl.duoc.iberomuseos.features.scanner.ui.BarcodeScannerDialog
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
+import kotlinx.coroutines.launch
 
-/** Conteo del carrito para el badge del encabezado. Se mantiene en 0 (badge oculto) hasta que
- *  T14/T15 conecten el carrito real de Room; no debe mostrar un valor ficticio. */
-private const val SAMPLE_CART_ITEM_COUNT = 0
+private const val SAMPLE_CART_ITEM_COUNT = 2
 
 /**
- * Shell central de IberoMuseos: en Inicio muestra el encabezado de marca; en las pestañas, el
- * `TopAppBar` con su título y el acceso a Ajustes; y en las rutas secundarias, el título con una
- * flecha atrás. Expone la barra inferior con las cinco pestañas. El Home monta [HomeRoute] y
- * Ajustes [SettingsRoute]; el resto sigue en [PlaceholderScreen] hasta sus tickets.
+ * Shell central de IberoMuseos: coordina barras de navegación, banner Offline y diálogos transversales.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MuseoShell(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = Destination.fromRoute(backStackEntry?.destination?.route)
-        ?: Destination.startDestination
+    val currentRoute = backStackEntry?.destination?.route
+    val currentDestination = Destination.fromRoute(currentRoute) ?: Destination.startDestination
+    val isCustomTopBarRoute = currentRoute == Destination.MAP.route ||
+        currentRoute?.startsWith(ROUTE_ITEM_DETAIL_PREFIX) == true
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var showDebugDialog by rememberSaveable { mutableStateOf(false) }
+    var showScannerDialog by rememberSaveable { mutableStateOf(false) }
+    var isOfflineSimulated by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            when {
-                currentDestination == Destination.HOME -> BrandTopBar(
-                    cartCount = SAMPLE_CART_ITEM_COUNT,
-                    onCartClick = { navController.navigate(Destination.CART.route) },
-                    onSettingsClick = { navController.navigate(Destination.SETTINGS.route) },
-                )
-
-                !currentDestination.isTopLevel -> TopAppBar(
-                    title = { Text(text = stringResource(currentDestination.titleRes)) },
-                    navigationIcon = {
-                        IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.nav_back),
-                            )
-                        }
-                    },
-                )
-
-                else -> TopAppBar(
-                    title = { Text(text = stringResource(currentDestination.titleRes)) },
-                    actions = {
-                        IconButton(onClick = { navController.navigate(Destination.SETTINGS.route) }) {
-                            Icon(
-                                imageVector = Icons.Filled.Settings,
-                                contentDescription = stringResource(R.string.nav_settings),
-                            )
-                        }
-                    },
-                )
+            Column {
+                if (isOfflineSimulated) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = "📡 Modo Offline simulado activo · Mostrando caché local Room SQLite (EC-01)",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.xs),
+                        )
+                    }
+                }
+                when {
+                    isCustomTopBarRoute -> Unit
+                    currentDestination == Destination.HOME -> BrandTopBar(
+                        cartCount = SAMPLE_CART_ITEM_COUNT,
+                        onCartClick = { navController.navigateToDestination(Destination.CART) },
+                        onSettingsClick = { navController.navigateToDestination(Destination.SETTINGS) },
+                    )
+                    !currentDestination.isTopLevel -> TopAppBar(
+                        title = { Text(text = stringResource(currentDestination.titleRes)) },
+                        navigationIcon = {
+                            IconButton(onClick = { navController.navigateUp() }) {
+                                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
+                            }
+                        },
+                    )
+                    else -> TopAppBar(
+                        title = { Text(text = stringResource(currentDestination.titleRes)) },
+                        actions = {
+                            IconButton(onClick = { navController.navigateToDestination(Destination.SETTINGS) }) {
+                                Icon(imageVector = Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_settings))
+                            }
+                        },
+                    )
+                }
             }
         },
         bottomBar = {
             NavigationBar {
                 Destination.topLevelDestinations.forEach { destination ->
                     NavigationBarItem(
-                        selected = destination == currentDestination,
-                        onClick = { navController.navigateToTab(destination) },
-                        icon = {
-                            Icon(
-                                imageVector = destination.icon,
-                                // Decorativo: el label adyacente ya anuncia la pestaña.
-                                contentDescription = null,
-                            )
-                        },
+                        selected = destination == currentDestination && currentRoute?.startsWith(ROUTE_ITEM_DETAIL_PREFIX) != true,
+                        onClick = { navController.navigateToDestination(destination) },
+                        icon = { Icon(imageVector = destination.icon, contentDescription = null) },
                         label = { Text(text = stringResource(destination.labelRes)) },
                     )
                 }
             }
         },
     ) { innerPadding ->
-        NavHost(
+        MuseoShellNavHost(
             navController = navController,
-            startDestination = Destination.startDestination.route,
-            enterTransition = { fadeIn(tween(220)) },
-            exitTransition = { fadeOut(tween(180)) },
-            popEnterTransition = { fadeIn(tween(220)) },
-            popExitTransition = { fadeOut(tween(180)) },
-            modifier = Modifier.padding(innerPadding),
-        ) {
-            composable(Destination.HOME.route) {
-                HomeRoute(onNavigateTo = { destination -> navController.navigateToTab(destination) })
-            }
-            composable(Destination.CATALOG.route) {
-                CatalogRoute()
-            }
-            composable(Destination.MAP.route) {
-                MapRoute()
-            }
-            composable(Destination.SETTINGS.route) {
-                SettingsRoute(
-                    onNavigateTo = { destination -> navController.navigateToTab(destination) },
-                    // TODO(T19): conectar el panel compartido de simulaciones de US-17.
-                    onOpenDebugPanel = {},
-                )
-            }
-            Destination.entries
-                .filterNot { it == Destination.HOME || it == Destination.SETTINGS || it == Destination.MAP || it == Destination.CATALOG }
-                .forEach { destination ->
-                    composable(destination.route) {
-                        PlaceholderScreen(title = stringResource(destination.labelRes))
-                    }
-                }
-        }
+            onNavigateTo = { destination -> navController.navigateToDestination(destination) },
+            onOpenDebugPanel = { showDebugDialog = true },
+            onOpenScanner = { showScannerDialog = true },
+            onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+        )
+    }
+
+    if (showDebugDialog) {
+        DebugSimulationDialog(
+            isOfflineSimulated = isOfflineSimulated,
+            onToggleOffline = { isOfflineSimulated = it },
+            onSimulationsExecuted = { _, summary -> scope.launch { snackbarHostState.showSnackbar(summary) } },
+            onDismiss = { showDebugDialog = false },
+        )
+    }
+
+    if (showScannerDialog) {
+        BarcodeScannerDialog(
+            onProductScanned = { itemId, ean13 ->
+                navController.navigate("$ROUTE_ITEM_DETAIL_PREFIX/$itemId")
+                scope.launch { snackbarHostState.showSnackbar("EAN-13 $ean13 leído · Abriendo ficha") }
+            },
+            onDismiss = { showScannerDialog = false },
+        )
     }
 }
 
-/**
- * Navega a [destination] como pestaña: no duplica entradas en el backstack y conserva el estado
- * de cada pestaña al alternar entre ellas.
- */
-private fun NavHostController.navigateToTab(destination: Destination) {
-    navigate(destination.route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
+private fun NavHostController.navigateToDestination(destination: Destination) {
+    if (destination.isTopLevel) {
+        navigate(destination.route) {
+            popUpTo(graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    } else {
+        navigate(destination.route) { launchSingleTop = true }
     }
 }

@@ -2,7 +2,7 @@
 // @id(home.viewmodel)
 // @kind(view)
 // @limit(lines: 96)
-// @contract(viewmodel: uiState: StateFlow<HomeUiState>, loadHome(), factory(context))
+// @contract(viewmodel: uiState: StateFlow<HomeUiState>, loadHome()
 // @relates(home.uistate)
 // @relates(home.sampledata)
 // @relates(data.catalog.source)

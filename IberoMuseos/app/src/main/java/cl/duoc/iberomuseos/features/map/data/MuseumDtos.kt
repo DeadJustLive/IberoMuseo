@@ -2,7 +2,7 @@
 // @id(feature.map.data.dto)
 // @kind(dto)
 // @limit(lines: 60)
-// @contract(gson: VirtualMuseumsDto, MuseumDto, toDomain())
+// @contract(gson: VirtualMuseumsDto, MuseumDto, toDomain()
 // @relates(feature.map.data.source)
 // @desc(DTOs Gson para parsing de virtual_museums.json)
 // @pca:end

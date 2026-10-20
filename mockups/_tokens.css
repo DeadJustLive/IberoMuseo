@@ -42,6 +42,9 @@
   --md-inverse-surface:      #2F3033;   /* MaterialTheme.colorScheme.inverseSurface    */
   --md-inverse-on-surface:   #F1F0F4;   /* MaterialTheme.colorScheme.inverseOnSurface  */
 
+  /* Capa de oscurecimiento tras diálogos y modales (AlertDialog / Dialog)  */
+  --md-scrim:                rgba(0, 0, 0, 0.55); /* MaterialTheme.colorScheme.scrim    */
+
   /* Estado deshabilitado (alpha 0.38 sobre --md-on-surface)              */
   --md-disabled-content:     rgba(26, 28, 30, 0.38);
   --md-disabled-container:   rgba(26, 28, 30, 0.12);

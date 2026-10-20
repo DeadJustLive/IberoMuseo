@@ -2,7 +2,7 @@
 // @id(settings.accountgroup)
 // @kind(component)
 // @limit(lines: 115)
-// @contract(composable: SettingsAccountGroup(onNavigateTo, modifier))
+// @contract(composable: SettingsAccountGroup(onNavigateTo, modifier)
 // @relates(settings.group)
 // @relates(settings.row)
 // @relates(feature.shell.destination)
@@ -21,9 +21,8 @@ import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
 /**
- * Grupo "Gestión de Cuenta": datos personales (informativo por ahora, sin ripple), historial de
- * solicitudes y favoritos. Las dos últimas filas navegan a [Destination.ORDERS] y
- * [Destination.CATALOG] a través de [onNavigateTo].
+ * Grupo "Gestión de Cuenta": datos personales, historial de solicitudes y favoritos.
+ * Las dos últimas filas navegan a [Destination.ORDERS] y [Destination.FAVORITES] por [onNavigateTo].
  */
 @Composable
 fun SettingsAccountGroup(
@@ -51,7 +50,7 @@ fun SettingsAccountGroup(
             icon = Icons.Filled.Favorite,
             title = stringResource(R.string.settings_wishlist),
             description = stringResource(R.string.settings_wishlist_desc),
-            onClick = { onNavigateTo(Destination.CATALOG) },
+            onClick = { onNavigateTo(Destination.FAVORITES) },
         )
     }
 }

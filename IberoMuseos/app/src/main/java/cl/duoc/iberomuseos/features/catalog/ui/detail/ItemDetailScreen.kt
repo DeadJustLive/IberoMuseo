@@ -1,14 +1,14 @@
 // @pca:start
 // @id(feature.catalog.detail.screen)
 // @kind(component)
-// @limit(lines: 120)
-// @contract(composable: ItemDetailScreen(uiState, onBack, onToggleFavorite, onAddToCart, onRetry, modifier))
+// @limit(lines: 140)
+// @contract(composable: ItemDetailScreen(uiState, onBack, onToggleFavorite, onAddToCart, onRetry, modifier, onDecrementQty, onIncrementQty)
 // @relates(feature.catalog.detail.route)
 // @relates(feature.catalog.detail.state)
 // @relates(feature.catalog.detail.body)
 // @relates(feature.catalog.screen)
 // @relates(core.theme)
-// @desc(ItemDetailScreen stateless: TopAppBar con volver/favorito y render de estados del ítem)
+// @desc(ItemDetailScreen stateless: TopAppBar con volver/favorito, selector de cantidad y footer con subtotal calculado)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.detail
 
@@ -43,25 +43,24 @@ import cl.duoc.iberomuseos.features.catalog.ui.detail.components.ItemDetailBody
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItemDetailScreen(
-    modifier: Modifier = Modifier,
     uiState: ItemDetailUiState,
     onBack: () -> Unit,
     onToggleFavorite: () -> Unit,
     onAddToCart: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    onDecrementQty: () -> Unit = {},
+    onIncrementQty: () -> Unit = {}
 ) {
     val success = uiState as? ItemDetailUiState.Success
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(text = "Detalle", style = MaterialTheme.typography.titleLarge) },
+                title = { Text(text = "Detalle del Ítem", style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver"
-                        )
+                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
                 },
                 actions = {
@@ -70,11 +69,7 @@ fun ItemDetailScreen(
                             Icon(
                                 imageVector = if (success.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                                 contentDescription = if (success.isFavorite) "Quitar de favoritos" else "Añadir a favoritos",
-                                tint = if (success.isFavorite) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
+                                tint = if (success.isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -84,18 +79,26 @@ fun ItemDetailScreen(
         },
         bottomBar = {
             if (success != null) {
-                ItemDetailAddToCartBar(isProcessing = success.isProcessing, onAddToCart = onAddToCart)
+                ItemDetailAddToCartBar(
+                    isProcessing = success.isProcessing,
+                    subtotalLabel = success.subtotalLabel,
+                    quantity = success.quantity,
+                    isVirtual = success.isVirtual,
+                    addedFeedback = success.addedFeedback,
+                    onAddToCart = onAddToCart
+                )
             }
         }
     ) { paddingValues ->
-        Box(
-            modifier = Modifier.fillMaxSize().padding(paddingValues),
-            contentAlignment = Alignment.Center
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
             when (uiState) {
                 is ItemDetailUiState.Loading -> CircularProgressIndicator()
                 is ItemDetailUiState.Error -> ItemDetailMessage(message = uiState.message, onRetry = onRetry)
-                is ItemDetailUiState.Success -> ItemDetailBody(item = uiState)
+                is ItemDetailUiState.Success -> ItemDetailBody(
+                    item = uiState,
+                    onDecrementQty = onDecrementQty,
+                    onIncrementQty = onIncrementQty
+                )
             }
         }
     }

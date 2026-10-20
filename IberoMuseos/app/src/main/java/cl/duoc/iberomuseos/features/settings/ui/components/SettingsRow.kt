@@ -2,7 +2,7 @@
 // @id(settings.row)
 // @kind(component)
 // @limit(lines: 135)
-// @contract(composable: SettingsRow(icon, title, description, modifier, trailing, onClick); SettingsRowValue(text, modifier, color))
+// @contract(composable: SettingsRow(icon, title, description, modifier, trailing, onClick)
 // @relates(core.theme)
 // @desc(Fila reutilizable de ajustes con ícono, título, descripción, valor y click opcional)
 // @pca:end

@@ -2,14 +2,14 @@
 // @id(feature.map.viewmodel)
 // @kind(viewmodel)
 // @limit(lines: 140)
-// @contract(viewmodel: init(carga con delay), loadMuseums, selectMuseum, setFilterCountry, setSearchQuery, toggleControlsExpanded, openVirtualVisit, shareMuseum, factory(context))
+// @contract(viewmodel: init(carga con delay)
 // @relates(feature.map.model)
 // @relates(feature.map.data.source)
 // @relates(feature.map.sampledata)
 // @relates(feature.map.state)
 // @relates(core.presentation.baseviewmodel)
 // @relates(core.error)
-// @desc(ViewModel que carga en init desde assets con muestra sintética de respaldo, filtra por país y gestiona selección (BaseViewModel))
+// @desc(ViewModel que carga en init desde assets con muestra sintética de respaldo, filtra por país y gestiona selección (BaseViewModel)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.viewmodel
 

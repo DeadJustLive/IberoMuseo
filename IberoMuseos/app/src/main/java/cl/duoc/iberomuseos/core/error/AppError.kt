@@ -2,8 +2,8 @@
 // @id(core.error)
 // @kind(model)
 // @limit(lines: 76)
-// @contract(errors: Database(ReadError, WriteError), Domain(InvalidWeight, EmptyCart, UnsupportedZone), Unknown(cause); val userMessage)
-// @desc(Jerarquía sellada de errores de la app (datos locales, dominio e inesperados) con mensaje al usuario en español)
+// @contract(errors: Database(ReadError, WriteError)
+// @desc(Jerarquía sellada de errores de la app (datos locales, dominio e inesperados)
 // @pca:end
 package cl.duoc.iberomuseos.core.error
 

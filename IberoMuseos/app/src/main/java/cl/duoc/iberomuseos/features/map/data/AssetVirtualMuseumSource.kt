@@ -2,7 +2,7 @@
 // @id(feature.map.data.source)
 // @kind(data)
 // @limit(lines: 90)
-// @contract(source: getVirtualMuseums(): Result<List<VirtualMuseum>>)
+// @contract(source: getVirtualMuseums()
 // @relates(feature.map.model)
 // @relates(feature.map.data.dto)
 // @relates(data.assetreader)

@@ -2,7 +2,7 @@
 // @id(feature.map.detail.screen)
 // @kind(component)
 // @limit(lines: 120)
-// @contract(composable: MuseumDetailScreen(uiState, onBack, onOpenVirtualVisit, onShare, onRetry, modifier))
+// @contract(composable: MuseumDetailScreen(uiState, onBack, onOpenVirtualVisit, onShare, onRetry, modifier)
 // @relates(feature.map.detail.route)
 // @relates(feature.map.detail.state)
 // @relates(feature.map.detail.body)

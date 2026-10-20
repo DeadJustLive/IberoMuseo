@@ -2,7 +2,7 @@
 // @id(home.activeordercard)
 // @kind(component)
 // @limit(lines: 130)
-// @contract(composable: ActiveOrderCard(order, onClick, modifier))
+// @contract(composable: ActiveOrderCard(order, onClick, modifier)
 // @relates(home.models)
 // @relates(core.theme)
 // @desc(Tarjeta de trazabilidad de la solicitud activa con estado y barra de progreso)

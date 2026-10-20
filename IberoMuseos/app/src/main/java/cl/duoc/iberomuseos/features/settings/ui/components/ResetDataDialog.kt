@@ -2,7 +2,7 @@
 // @id(settings.resetdialog)
 // @kind(component)
 // @limit(lines: 80)
-// @contract(composable: ResetDataDialog(onConfirm, onDismiss, modifier))
+// @contract(composable: ResetDataDialog(onConfirm, onDismiss, modifier)
 // @relates(core.theme)
 // @desc(Diálogo de confirmación para restablecer los datos locales de prueba, con acción en color error)
 // @pca:end

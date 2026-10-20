@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<!--
+  shipping_calculator.html — Cotizador de Envíos Iberoamericano (US-11, US-12, US-13)
+  ===================================================================================
+  TICKETS: T13-01 · Sprint 2 / 3 · F3
+  ESTADOS: Success (Cotización comparativa mixta) · Success (Casos límite EC-SHIP-05
+           y EC-SHIP-01) · Loading / Retraso de API · Error / Timeout API
+
+  REQUISITOS CUBIERTOS:
+  - Teléfono 1 (Success comparativa mixta): Selector de Destino (Chile / países de
+    Iberoamérica), input de Peso físico en kg, Banner anti-error Capa 8 (explicando
+    qué ítems suman peso y que los cursos virtuales pesan 0.0 kg), y las 3 tarjetas
+    de couriers:
+      * Starken (Exito: habilitada, $3.900 CLP, 3–5 días hábiles, "Base $3.500 + 2.0 kg × $200")
+      * Chilexpress (PesoExcedido: opacity: 0.38, ícono ⚠️ y motivo "Peso máx. 15 kg · Tu pedido: 18 kg")
+      * DHL Express (Exito: habilitada, cobertura internacional Iberoamérica, desglose)
+    Footer con botones "Continuar al pago" y "🔗 Compartir cotización".
+  - Teléfono 2 (Success Casos Límite EC-SHIP-05 y EC-SHIP-01):
+      * EC-SHIP-05: Todos los couriers inviables (ej. 60 kg) + aviso de dividir pedido.
+      * EC-SHIP-01: Solo cursos virtuales (0.0 kg) — exento de envío, paso directo a pago.
+  - Teléfono 3 (Loading / Retraso de API de Tarifas): Spinner + aviso
+    "Consultando tarifas de couriers... El servicio presenta demora".
+  - Teléfono 4 (Error de Cotización / Timeout API): Mensaje claro + botón
+    "Reintentar cálculo" + opción de usar tarifas locales en caché.
+  - ESTADO EMPTY: No aplica. El cotizador siempre muestra los 3 couriers evaluados o el aviso de exención digital.
+
+  Compose: ShippingScreen(uiState = ShippingUiState, onDestinationChange,
+           onWeightChange, onSelectCourier, onContinueToCheckout, onShareQuote, onRetry)
+  Archivo: features/shipping/ui/ShippingScreen.kt
+
+  Regla de tokens: solo variables/clases de _tokens.css (nunca valores
+  hardcodeados de color).
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador de Envíos — Mockup · Museo de los Museos</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--md-inverse-surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-32);
+      padding: var(--sp-32);
+      justify-content: center;
+      align-items: flex-start;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    .phone-label {
+      color: var(--md-outline-variant);
+      font-size: var(--type-body-small);
+      font-family: monospace;
+      text-align: center;
+      margin-bottom: var(--sp-8);
+    }
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--md-background);
+      border: 2px solid var(--md-outline);
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--elevation-3);
+      flex-shrink: 0;
+    }
+
+    .status-bar {
+      height: 44px;
+      background: var(--md-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 var(--sp-24);
+      flex-shrink: 0;
+      font-size: var(--type-label-medium);
+      font-weight: 600;
+      color: var(--md-on-surface);
+    }
+
+    .top-bar {
+      min-height: 64px;
+      background: var(--md-surface);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--sp-16);
+      gap: var(--sp-8);
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--md-outline-variant);
+    }
+    .icon-btn {
+      width: var(--touch-target);
+      height: var(--touch-target);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--md-on-surface);
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .top-bar-title {
+      font-size: var(--type-title-large);
+      font-weight: 500;
+      color: var(--md-on-surface);
+      flex: 1;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-16);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-12);
+      background: var(--md-background);
+    }
+
+    .bottom-nav {
+      height: 80px;
+      background: var(--md-surface);
+      border-top: 1px solid var(--md-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-4);
+      flex: 1;
+      height: 100%;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--md-on-surface-variant);
+    }
+    .nav-item.active { color: var(--md-primary); }
+    .nav-icon {
+      width: 64px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .nav-item.active .nav-icon { background: var(--md-primary-container); }
+
+    /* Controles de entrada (Destino + Peso) */
+    .input-row {
+      display: flex;
+      gap: var(--sp-8);
+    }
+    .field-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+    }
+    .field-label {
+      font-size: var(--type-label-small);
+      font-weight: 600;
+      color: var(--md-on-surface-variant);
+    }
+    .control-surface {
+      min-height: var(--touch-target);
+      padding: var(--sp-8) var(--sp-12);
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--type-body-medium);
+      font-weight: 500;
+      color: var(--md-on-surface);
+    }
+
+    /* Banner anti-error Capa 8 */
+    .capa8-banner {
+      display: flex;
+      gap: var(--sp-8);
+      align-items: flex-start;
+      background: var(--md-secondary-container);
+      color: var(--md-on-surface);
+      border-radius: var(--radius-md);
+      padding: var(--sp-12);
+      font-size: var(--type-body-small);
+      line-height: 1.45;
+    }
+
+    /* Tarjeta de Courier */
+    .courier-card {
+      background: var(--md-surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--md-outline-variant);
+      box-shadow: var(--elevation-1);
+      padding: var(--sp-12);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-8);
+      cursor: pointer;
+    }
+    .courier-card-selected {
+      border: 2px solid var(--md-primary);
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+    }
+    .courier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--sp-8);
+    }
+    .courier-name {
+      font-size: var(--type-title-medium);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: var(--sp-8);
+    }
+    .courier-price {
+      font-size: var(--type-title-medium);
+      font-weight: 700;
+      color: var(--md-primary);
+    }
+    .courier-card-selected .courier-price {
+      color: var(--md-on-primary-container);
+    }
+    .courier-meta {
+      font-size: var(--type-body-small);
+      color: var(--md-on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .courier-card-selected .courier-meta {
+      color: var(--md-on-primary-container);
+    }
+    .courier-breakdown {
+      font-size: var(--type-label-small);
+      padding: var(--sp-4) var(--sp-8);
+      border-radius: var(--radius-xs);
+      background: var(--md-surface-variant);
+      color: var(--md-on-surface-variant);
+      align-self: flex-start;
+    }
+    .courier-warning {
+      font-size: var(--type-label-medium);
+      font-weight: 600;
+      color: var(--md-error);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-4);
+    }
+
+    /* Caja destacada para exención de envío (EC-SHIP-01) */
+    .digital-exempt-card {
+      background: var(--md-success-container);
+      color: var(--md-on-surface);
+      border-radius: var(--radius-md);
+      padding: var(--sp-12);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-8);
+    }
+
+    /* Estados centrados */
+    .center-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: var(--sp-16);
+      padding: var(--sp-32) var(--sp-16);
+      flex: 1;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--md-surface-variant);
+      border-top-color: var(--md-primary);
+      border-radius: var(--radius-full);
+    }
+    .divider {
+      height: 1px;
+      background: var(--md-outline-variant);
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 1: STATE: Success (Cotización comparativa mixta)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">1. SHIPPING — STATE: Success (Comparativa Mixta)</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Cotizador de Envíos") }, navigationIcon = { ArrowBack() }) -->
+      <div class="top-bar">
+        <div class="icon-btn" aria-label="Volver">←</div>
+        <div class="top-bar-title">Cotizador de Envíos</div>
+      </div>
+
+      <!-- Compose: LazyColumn(
+             modifier = Modifier.fillMaxSize().padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(12.dp)
+           ) -->
+      <div class="content">
+
+        <!-- Selector de Destino + Input de Peso -->
+        <!-- Compose: Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) -->
+        <div class="input-row">
+          <!-- Compose: ExposedDropdownMenuBox(expanded = ..., onExpandedChange = ..., modifier = Modifier.weight(1.3f)) -->
+          <div class="field-box" style="flex: 1.3;">
+            <label class="field-label">Destino (Iberoamérica)</label>
+            <div class="control-surface">
+              <span>🇨🇱 Chile (Nacional)</span>
+              <span aria-hidden="true">▾</span>
+            </div>
+          </div>
+          <!-- Compose: OutlinedTextField(value = weightKg, onValueChange = onWeightChange, label = { Text("Peso físico") }, suffix = { Text("kg") }, modifier = Modifier.weight(0.9f)) -->
+          <div class="field-box" style="flex: 0.9;">
+            <label class="field-label">Peso físico (kg)</label>
+            <div class="control-surface">
+              <span>2.0</span>
+              <span class="text-body-small">kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner anti-error Capa 8 -->
+        <!-- Compose: Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) { Row { Icon(Info) + Text(...) } } -->
+        <div class="capa8-banner" role="note">
+          <span aria-hidden="true">ℹ️</span>
+          <span>
+            <strong>Regla Capa 8:</strong> Solo los libros y materiales físicos suman peso (2.0 kg). Los cursos virtuales pesan <strong>0.0 kg</strong> y están exentos de flete.
+          </span>
+        </div>
+
+        <!-- Tarjeta 1: Starken (Exito - Seleccionado) -->
+        <!-- Compose: CourierQuoteCard(quote = starkenQuote, selected = true, onSelect = { onSelectCourier(Courier.STARKEN) }) -->
+        <article class="courier-card courier-card-selected" role="radio" aria-checked="true">
+          <div class="courier-header">
+            <div class="courier-name"><span>🚚 Starken</span></div>
+            <div class="courier-price">$3.900 CLP</div>
+          </div>
+          <div class="courier-meta">
+            <span>Plazo estimado: <strong>3–5 días hábiles</strong></span>
+            <span>✓ Disponible</span>
+          </div>
+          <div class="courier-breakdown">Desglose: Base $3.500 + 2.0 kg × $200</div>
+        </article>
+
+        <!-- Tarjeta 2: Chilexpress (Ejemplo de restricción PesoExcedido con opacity 0.38) -->
+        <!-- Compose: CourierQuoteCard(quote = chilexpressRestrictedQuote, selected = false, enabled = false, modifier = Modifier.alpha(0.38f)) -->
+        <article class="courier-card disabled" role="radio" aria-checked="false" aria-disabled="true">
+          <div class="courier-header">
+            <div class="courier-name"><span>📦 Chilexpress</span></div>
+            <div class="courier-price">$12.200 CLP</div>
+          </div>
+          <div class="courier-meta">
+            <span>Plazo: 1–2 días hábiles · Express</span>
+          </div>
+          <div class="courier-warning">
+            <span aria-hidden="true">⚠️</span>
+            <span>Peso máx. 15 kg · Tu pedido: 18 kg</span>
+          </div>
+        </article>
+
+        <!-- Tarjeta 3: DHL Express (Exito - Cobertura Internacional Iberoamérica) -->
+        <!-- Compose: CourierQuoteCard(quote = dhlQuote, selected = false, onSelect = { onSelectCourier(Courier.DHL) }) -->
+        <article class="courier-card" role="radio" aria-checked="false">
+          <div class="courier-header">
+            <div class="courier-name"><span>✈️ DHL Express</span></div>
+            <div class="courier-price">$21.000 CLP</div>
+          </div>
+          <div class="courier-meta">
+            <span>Cobertura Iberoamérica · <strong>2–4 días hábiles</strong></span>
+          </div>
+          <div class="courier-breakdown">Desglose: Base $15.000 + 2.0 kg × $3.000</div>
+        </article>
+
+        <!-- Footer de acciones -->
+        <!-- Compose: Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) -->
+        <div class="col-gap-8 fill-width" style="margin-top: var(--sp-4);">
+          <!-- Compose: Button(onClick = onContinueToCheckout, modifier = Modifier.fillMaxWidth()) { Text("Continuar al pago") } -->
+          <button class="btn-primary fill-width" type="button">Continuar al pago ($3.900 CLP)</button>
+          <!-- Compose: OutlinedButton(onClick = onShareQuote, modifier = Modifier.fillMaxWidth()) { Text("🔗 Compartir cotización") } -->
+          <button class="btn-outline fill-width" type="button">🔗 Compartir cotización</button>
+        </div>
+
+      </div><!-- /content -->
+
+      <!-- Compose: NavigationBar { NavigationBarItem × 5 } -->
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item active"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 2: STATE: Success · Casos Límite EC-SHIP-05 y EC-SHIP-01
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">2. SHIPPING — EC-SHIP-05 (60 kg) + EC-SHIP-01 (0 kg)</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Casos Límite de Envío") }, navigationIcon = { ArrowBack() }) -->
+      <div class="top-bar">
+        <div class="icon-btn" aria-label="Volver">←</div>
+        <div class="top-bar-title">Casos Límite de Envío</div>
+      </div>
+
+      <!-- Compose: LazyColumn(
+             modifier = Modifier.fillMaxSize().padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(12.dp)
+           ) -->
+      <div class="content">
+
+        <!-- ── BLOQUE A: EC-SHIP-05 (Todos los couriers inviables, ej. 60 kg) ── -->
+        <!-- Compose: Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) -->
+        <div class="card col-gap-8 fill-width">
+          <div class="row-between">
+            <span class="text-title-medium">Caso A: EC-SHIP-05 (60.0 kg)</span>
+            <span class="badge-pending">Carga Pesada</span>
+          </div>
+          <span class="text-body-small">Destino: 🇲🇽 México · Peso físico: <strong>60.0 kg</strong></span>
+
+          <!-- Couriers todos deshabilitados -->
+          <!-- Compose: Column(verticalArrangement = Arrangement.spacedBy(8.dp)) -->
+          <div class="col-gap-8">
+            <div class="courier-card disabled" style="padding: var(--sp-8);">
+              <div class="courier-header">
+                <span class="text-body-medium" style="font-weight: 600;">🚚 Starken</span>
+                <span class="courier-warning">⚠️ Sin cobertura internacional (Solo Chile)</span>
+              </div>
+            </div>
+            <div class="courier-card disabled" style="padding: var(--sp-8);">
+              <div class="courier-header">
+                <span class="text-body-medium" style="font-weight: 600;">📦 Chilexpress</span>
+                <span class="courier-warning">⚠️ Peso máx. 15 kg · Tu pedido: 60 kg</span>
+              </div>
+            </div>
+            <div class="courier-card disabled" style="padding: var(--sp-8);">
+              <div class="courier-header">
+                <span class="text-body-medium" style="font-weight: 600;">✈️ DHL Express</span>
+                <span class="courier-warning">⚠️ Peso máx. 50 kg · Tu pedido: 60 kg</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner de bloqueo cuando los 3 couriers fallan -->
+          <!-- Compose: Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(8.dp)) -->
+          <div class="offline-banner" style="border-radius: var(--radius-sm); text-align: left;">
+            ⚠️ <strong>Ningún courier disponible (EC-SHIP-05):</strong> Reduce la cantidad de unidades físicas en tu carrito (máx. 50 kg internacional / 30 kg nacional) para habilitar el despacho.
+          </div>
+
+          <!-- Compose: Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().alpha(0.38f)) { Text("Continuar al pago") } -->
+          <button class="btn-primary fill-width disabled" type="button" disabled>Continuar al pago (Sin courier viable)</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ── BLOQUE B: EC-SHIP-01 (Solo cursos virtuales 0.0 kg) ── -->
+        <!-- Compose: Surface(color = Color(0xFFB7F1C3), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) -->
+        <div class="digital-exempt-card">
+          <div class="row-between">
+            <span class="text-title-medium" style="font-weight: 700;">Caso B: EC-SHIP-01 (0.0 kg)</span>
+            <span class="badge-done">Exento de Envío</span>
+          </div>
+          <p class="text-body-small" style="color: var(--md-on-surface);">
+            💻 Tu carrito contiene únicamente <strong>Cursos Virtuales (0.0 kg)</strong>. No requiere selección de courier ni genera cobro de despacho ($0 CLP).
+          </p>
+          <!-- Compose: Button(onClick = onDirectToPayment, modifier = Modifier.fillMaxWidth()) { Text("Pasar directo al pago ($0 Envío)") } -->
+          <button class="btn-primary fill-width" type="button">Pasar directo al pago ($0 Envío) →</button>
+        </div>
+
+      </div><!-- /content -->
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item active"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 3: STATE: Loading / Retraso de API de Tarifas
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">3. SHIPPING — STATE: Loading / Demora de API</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Cotizador de Envíos") }, navigationIcon = { ArrowBack() }) -->
+      <div class="top-bar">
+        <div class="icon-btn" aria-label="Volver">←</div>
+        <div class="top-bar-title">Cotizador de Envíos</div>
+      </div>
+
+      <!-- Compose: Column(
+             modifier = Modifier.fillMaxSize().padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(16.dp),
+             horizontalAlignment = Alignment.CenterHorizontally
+           ) -->
+      <div class="content">
+
+        <!-- Aviso de demora de API -->
+        <!-- Compose: Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) -->
+        <div class="capa8-banner" style="background: var(--md-primary-container); color: var(--md-on-primary-container);" role="status">
+          <span aria-hidden="true">⏳</span>
+          <span>
+            <strong>Consultando tarifas de couriers...</strong><br>
+            El servicio presenta demora al validar cobertura internacional para Iberoamérica.
+          </span>
+        </div>
+
+        <!-- Compose: Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { Column(horizontalAlignment = CenterHorizontally) { CircularProgressIndicator() + Text(...) } } -->
+        <div class="center-state">
+          <div class="spinner" role="status" aria-label="Calculando tarifas"></div>
+          <span class="text-title-medium">Verificando Starken, Chilexpress y DHL</span>
+          <p class="text-body-small">
+            Evaluando reglas de peso físico (2.85 kg) y aranceles de destino...
+          </p>
+        </div>
+
+        <!-- Skeletons de tarjetas de courier -->
+        <!-- Compose: Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) -->
+        <div class="col-gap-8 fill-width">
+          <div class="skeleton" style="height: 68px;"></div>
+          <div class="skeleton" style="height: 68px;"></div>
+        </div>
+
+      </div><!-- /content -->
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item active"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 4: STATE: Error de Cotización / Timeout API
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">4. SHIPPING — STATE: Error / Timeout API</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Cotizador de Envíos") }, navigationIcon = { ArrowBack() }) -->
+      <div class="top-bar">
+        <div class="icon-btn" aria-label="Volver">←</div>
+        <div class="top-bar-title">Cotizador de Envíos</div>
+      </div>
+
+      <!-- Compose: Box(modifier = Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) { ErrorStateContent(...) } -->
+      <div class="content" style="justify-content: center;">
+
+        <!-- Compose: Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) -->
+        <div class="center-state">
+          <div style="font-size: 56px;" aria-hidden="true">⚠️</div>
+          <h2 class="text-title-large" style="color: var(--md-error);">Error al consultar tarifas</h2>
+          <p class="text-body-medium" style="color: var(--md-on-surface-variant); line-height: 1.5;">
+            El servicio remoto de cotización agotó el tiempo de espera (Timeout). Puedes reintentar la conexión o calcular usando el motor determinista local en caché.
+          </p>
+
+          <!-- Compose: Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) -->
+          <div class="col-gap-8 fill-width">
+            <!-- Compose: Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text("Reintentar cálculo") } -->
+            <button class="btn-primary fill-width" type="button">🔄 Reintentar cálculo</button>
+            <!-- Compose: OutlinedButton(onClick = onUseCachedRates, modifier = Modifier.fillMaxWidth()) { Text("Usar tarifas locales en caché (Offline)") } -->
+            <button class="btn-outline fill-width" type="button">📦 Usar tarifas locales en caché</button>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item active"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+</body>
+</html>

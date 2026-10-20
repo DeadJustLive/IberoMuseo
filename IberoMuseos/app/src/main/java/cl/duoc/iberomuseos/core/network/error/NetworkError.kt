@@ -2,7 +2,7 @@
 // @id(core.network.error)
 // @kind(model)
 // @limit(lines: 49)
-// @contract(errors: NoInternet, Timeout, ServerError(code), SerializationError, Unknown(cause))
+// @contract(errors: NoInternet, Timeout, ServerError(code)
 // @relates(core.error)
 // @desc(Errores tipados de red y API que heredan de AppError con su mensaje al usuario)
 // @pca:end

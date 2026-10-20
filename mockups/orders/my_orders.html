@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<!--
+  my_orders.html — Mis Solicitudes y Trazabilidad (US-07)
+  =======================================================
+  TICKET: T17-01 · Sprint 3 · F3
+  ESTADOS: Success (Listado de Solicitudes) · Success + Modal/Bottom Sheet de Detalle
+           · Empty + Loading · Error de Sincronización / Retraso API (con Room local)
+
+  REQUISITOS CUBIERTOS:
+  - Teléfono 1 (Success - Listado de Solicitudes): Tarjetas para solicitudes en
+    estado Pendiente, En proceso y Completada (código #2026-XX, fecha, cantidad
+    de ítems, courier, total y badge semántico).
+  - Teléfono 2 (Modal / Bottom Sheet de Detalle de Solicitud): Línea de tiempo de
+    trazabilidad (Pendiente → En proceso → Completada), lista de ítems adquiridos
+    (cursos + físicos), desglose de pago y flete.
+  - Teléfono 3 (Empty y Loading): Estado vacío ("Aún no tienes solicitudes
+    registradas" + CTA "Ir al Catálogo") y vista de carga (Skeleton / Spinner).
+  - Teléfono 4 (Error de Sincronización / Retraso API): Con aviso de datos locales
+    Room y botón "Reintentar".
+
+  Compose: OrdersScreen(uiState = OrdersUiState, onOrderClick, onDismissDetail,
+           onExploreCatalog, onRetry)
+  Archivo: features/orders/ui/OrdersScreen.kt
+
+  Regla de tokens: solo variables/clases de _tokens.css (nunca valores
+  hardcodeados de color).
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Solicitudes — Mockup · Museo de los Museos</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--md-inverse-surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-32);
+      padding: var(--sp-32);
+      justify-content: center;
+      align-items: flex-start;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    .phone-label {
+      color: var(--md-outline-variant);
+      font-size: var(--type-body-small);
+      font-family: monospace;
+      text-align: center;
+      margin-bottom: var(--sp-8);
+    }
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--md-background);
+      border: 2px solid var(--md-outline);
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--elevation-3);
+      flex-shrink: 0;
+    }
+
+    .status-bar {
+      height: 44px;
+      background: var(--md-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 var(--sp-24);
+      flex-shrink: 0;
+      font-size: var(--type-label-medium);
+      font-weight: 600;
+      color: var(--md-on-surface);
+    }
+
+    .top-bar {
+      min-height: 64px;
+      background: var(--md-surface);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--sp-16);
+      gap: var(--sp-8);
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--md-outline-variant);
+    }
+    .icon-btn {
+      width: var(--touch-target);
+      height: var(--touch-target);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--md-on-surface);
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .top-bar-title {
+      font-size: var(--type-title-large);
+      font-weight: 500;
+      color: var(--md-on-surface);
+      flex: 1;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-16);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-12);
+      background: var(--md-background);
+    }
+
+    .bottom-nav {
+      height: 80px;
+      background: var(--md-surface);
+      border-top: 1px solid var(--md-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-4);
+      flex: 1;
+      height: 100%;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--md-on-surface-variant);
+    }
+    .nav-item.active { color: var(--md-primary); }
+    .nav-icon {
+      width: 64px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .nav-item.active .nav-icon { background: var(--md-primary-container); }
+
+    /* Tarjeta de Solicitud */
+    .order-card {
+      background: var(--md-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--elevation-1);
+      border: 1px solid var(--md-outline-variant);
+      padding: var(--sp-16);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-8);
+      cursor: pointer;
+    }
+    .order-code {
+      font-size: var(--type-title-medium);
+      font-weight: 700;
+      color: var(--md-on-surface);
+    }
+    .order-meta {
+      font-size: var(--type-body-small);
+      color: var(--md-on-surface-variant);
+    }
+    .order-total {
+      font-size: var(--type-title-medium);
+      font-weight: 700;
+      color: var(--md-primary);
+    }
+
+    /* Bottom Sheet Modal para detalle de solicitud */
+    .sheet-scrim {
+      position: absolute;
+      inset: 0;
+      background: var(--md-scrim);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      z-index: 25;
+    }
+    .bottom-sheet {
+      background: var(--md-surface);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      padding: var(--sp-20) var(--sp-16);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-12);
+      box-shadow: var(--elevation-3);
+    }
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      background: var(--md-outline-variant);
+      border-radius: var(--radius-full);
+      align-self: center;
+      margin-bottom: var(--sp-4);
+    }
+
+    /* Línea de tiempo de trazabilidad */
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--md-surface-variant);
+      border-radius: var(--radius-md);
+      padding: var(--sp-12);
+      gap: var(--sp-4);
+    }
+    .timeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-4);
+      font-size: var(--type-label-small);
+      font-weight: 600;
+      flex: 1;
+      text-align: center;
+    }
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--type-label-small);
+      background: var(--md-outline-variant);
+      color: var(--md-on-surface-variant);
+    }
+    .step-active .step-dot {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+    .step-done .step-dot {
+      background: var(--md-success);
+      color: var(--md-on-primary);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--md-outline-variant);
+      width: 100%;
+    }
+    .spinner-sm {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--md-surface-variant);
+      border-top-color: var(--md-primary);
+      border-radius: var(--radius-full);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 1: STATE: Success (Listado de Solicitudes)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">1. ORDERS — STATE: Success (Listado)</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Mis Solicitudes") }) -->
+      <div class="top-bar">
+        <div class="top-bar-title">Mis Solicitudes</div>
+        <div class="icon-btn" aria-label="Actualizar">🔄</div>
+      </div>
+
+      <!-- Compose: LazyColumn(
+             modifier = Modifier.fillMaxSize().padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(12.dp)
+           ) -->
+      <div class="content">
+
+        <!-- Solicitud 1: Estado Pendiente -->
+        <!-- Compose: OrderSummaryCard(order = order2026_05, onClick = { onOrderClick("2026-05") }) -->
+        <article class="order-card">
+          <div class="row-between">
+            <span class="order-code">Solicitud #2026-05</span>
+            <span class="badge-pending">Pendiente</span>
+          </div>
+          <div class="order-meta">📅 20 Oct 2026 · 4 ítems (1 curso virtual + 3 físicos)</div>
+          <div class="order-meta">🚚 Courier: Starken Nacional (2.85 kg)</div>
+          <div class="divider"></div>
+          <div class="row-between">
+            <span class="text-body-small">Total pagado (Webpay)</span>
+            <span class="order-total">$123.570 CLP</span>
+          </div>
+        </article>
+
+        <!-- Solicitud 2: Estado En proceso -->
+        <!-- Compose: OrderSummaryCard(order = order2026_04, onClick = { onOrderClick("2026-04") }) -->
+        <article class="order-card">
+          <div class="row-between">
+            <span class="order-code">Solicitud #2026-04</span>
+            <span class="badge-progress">En proceso</span>
+          </div>
+          <div class="order-meta">📅 18 Oct 2026 · 2 ítems físicos</div>
+          <div class="order-meta">✈️ Courier: DHL Express · Destino: 🇲🇽 México (1.5 kg)</div>
+          <div class="divider"></div>
+          <div class="row-between">
+            <span class="text-body-small">Total pagado (Transferencia)</span>
+            <span class="order-total">$68.500 CLP</span>
+          </div>
+        </article>
+
+        <!-- Solicitud 3: Estado Completada -->
+        <!-- Compose: OrderSummaryCard(order = order2026_03, onClick = { onOrderClick("2026-03") }) -->
+        <article class="order-card">
+          <div class="row-between">
+            <span class="order-code">Solicitud #2026-03</span>
+            <span class="badge-done">Completada</span>
+          </div>
+          <div class="order-meta">📅 10 Oct 2026 · 1 curso virtual</div>
+          <div class="order-meta">💻 Exento de envío (0.0 kg · Modalidad Digital)</div>
+          <div class="divider"></div>
+          <div class="row-between">
+            <span class="text-body-small">Total pagado (Convenio)</span>
+            <span class="order-total">$45.000 CLP</span>
+          </div>
+        </article>
+
+      </div><!-- /content -->
+
+      <!-- Compose: NavigationBar { NavigationBarItem × 5 } -->
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item active"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 2: Modal / Bottom Sheet de Detalle de Solicitud
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">2. ORDERS — Modal / Bottom Sheet de Detalle</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="top-bar-title">Mis Solicitudes</div>
+      </div>
+
+      <!-- Fondo atenuado tras el ModalBottomSheet -->
+      <div class="content">
+        <article class="order-card">
+          <div class="row-between">
+            <span class="order-code">Solicitud #2026-04</span>
+            <span class="badge-progress">En proceso</span>
+          </div>
+          <div class="order-meta">📅 18 Oct 2026 · 2 ítems</div>
+        </article>
+      </div>
+
+      <!-- ModalBottomSheet de Detalle de Solicitud -->
+      <!-- Compose: ModalBottomSheet(onDismissRequest = onDismissDetail) { OrderDetailSheetContent(order = selectedOrder) } -->
+      <div class="sheet-scrim">
+        <div class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Detalle de Solicitud #2026-04">
+          <div class="sheet-handle"></div>
+
+          <div class="row-between">
+            <div>
+              <h2 class="text-title-large">Solicitud #2026-04</h2>
+              <span class="text-body-small">Emitida el 18 Oct 2026 · 14:35 hrs</span>
+            </div>
+            <span class="badge-progress">En proceso</span>
+          </div>
+
+          <!-- Línea de tiempo de trazabilidad: Pendiente → En proceso → Completada -->
+          <!-- Compose: OrderTraceabilityTimeline(currentStatus = OrderStatus.IN_PROGRESS) -->
+          <div class="timeline" aria-label="Trazabilidad del estado">
+            <div class="timeline-step step-done">
+              <div class="step-dot">✓</div>
+              <span>Pendiente</span>
+            </div>
+            <span aria-hidden="true">→</span>
+            <div class="timeline-step step-active">
+              <div class="step-dot">2</div>
+              <span>En proceso</span>
+            </div>
+            <span aria-hidden="true">→</span>
+            <div class="timeline-step">
+              <div class="step-dot">3</div>
+              <span>Completada</span>
+            </div>
+          </div>
+
+          <!-- Lista de ítems adquiridos -->
+          <!-- Compose: Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { OrderLineItemRow × N } -->
+          <div class="col-gap-8">
+            <span class="text-title-medium">Ítems Adquiridos</span>
+            <div class="row-between">
+              <span class="text-body-small">💻 Curso: Curaduría Digital (0 kg)</span>
+              <span class="text-body-small" style="font-weight: 600;">$35.000</span>
+            </div>
+            <div class="row-between">
+              <span class="text-body-small">📕 Catálogo Patrimonial Iberoamericano (1.5 kg)</span>
+              <span class="text-body-small" style="font-weight: 600;">$14.000</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Desglose de pago y flete -->
+          <!-- Compose: Column(verticalArrangement = Arrangement.spacedBy(4.dp)) -->
+          <div class="col-gap-8">
+            <div class="row-between">
+              <span class="text-body-small">Subtotal Ítems</span>
+              <span class="text-body-small">$49.000 CLP</span>
+            </div>
+            <div class="row-between">
+              <span class="text-body-small">Flete (DHL Express · México · 1.5 kg)</span>
+              <span class="text-body-small">$19.500 CLP</span>
+            </div>
+            <div class="row-between">
+              <span class="text-title-medium" style="font-weight: 700;">Total Pagado</span>
+              <span class="order-total">$68.500 CLP</span>
+            </div>
+          </div>
+
+          <!-- Compose: OutlinedButton(onClick = onDismissDetail, modifier = Modifier.fillMaxWidth()) { Text("Cerrar detalle") } -->
+          <button class="btn-outline fill-width" type="button">Cerrar detalle</button>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item active"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 3: STATE: Empty + STATE: Loading
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">3. ORDERS — STATE: Empty &amp; STATE: Loading</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="top-bar-title">Mis Solicitudes</div>
+      </div>
+
+      <!-- Compose: Column(
+             modifier = Modifier.fillMaxSize().padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(16.dp)
+           ) -->
+      <div class="content">
+
+        <!-- Mitad superior: STATE Empty -->
+        <!-- Compose: EmptyStateContent(message = "Aún no tienes solicitudes registradas", actionLabel = "Ir al Catálogo", onAction = onExploreCatalog) -->
+        <div class="card-lg col-gap-12 fill-width" style="align-items: center; text-align: center; padding: var(--sp-24) var(--sp-16);">
+          <span class="text-label-large" style="color: var(--md-primary);">VISTA A · STATE: Empty</span>
+          <div style="font-size: 48px;" aria-hidden="true">📭</div>
+          <h2 class="text-title-medium" style="font-weight: 700;">Aún no tienes solicitudes registradas</h2>
+          <p class="text-body-small">
+            Cuando adquieras cursos virtuales o materiales de conservación, podrás seguir su trazabilidad aquí.
+          </p>
+          <!-- Compose: Button(onClick = onExploreCatalog, modifier = Modifier.fillMaxWidth()) { Text("Ir al Catálogo") } -->
+          <button class="btn-primary fill-width" type="button">🏛️ Ir al Catálogo</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Mitad inferior: STATE Loading -->
+        <!-- Compose: Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) { CircularProgressIndicator() + ShimmerOrderCard() } -->
+        <div class="card-lg col-gap-12 fill-width">
+          <div class="row-between">
+            <span class="text-label-large" style="color: var(--md-primary);">VISTA B · STATE: Loading</span>
+            <div class="spinner-sm" role="status" aria-label="Cargando solicitudes"></div>
+          </div>
+          <span class="text-body-small">Sincronizando historial de solicitudes desde Room...</span>
+          <div class="skeleton" style="height: 84px;"></div>
+          <div class="skeleton" style="height: 84px;"></div>
+        </div>
+
+      </div><!-- /content -->
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item active"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 4: STATE: Error de Sincronización / Retraso API (con caché Room)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">4. ORDERS — STATE: Error de Sincronización / Room</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="top-bar-title">Mis Solicitudes</div>
+      </div>
+
+      <!-- Banner Offline / Error de sincronización con respaldo Room -->
+      <!-- Compose: Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) { Text(...) } -->
+      <div style="background: var(--md-error-container); color: var(--md-error); padding: var(--sp-8) var(--sp-16); font-size: var(--type-body-small); font-weight: 600; text-align: center;">
+        📡 Sin conexión con API · Mostrando respaldo local (Room SQLite)
+      </div>
+
+      <!-- Compose: Column(
+             modifier = Modifier.fillMaxSize().padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(12.dp)
+           ) -->
+      <div class="content">
+
+        <!-- Tarjeta de error de sincronización con botón Reintentar -->
+        <!-- Compose: Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { ErrorSyncBanner(onRetry = onRetry) } -->
+        <div class="card-lg col-gap-12 fill-width" style="border: 1px solid var(--md-error);">
+          <div class="row-gap-8">
+            <span aria-hidden="true" style="font-size: 24px;">⚠️</span>
+            <span class="text-title-medium" style="color: var(--md-error); font-weight: 700;">Retraso o caída del servidor</span>
+          </div>
+          <p class="text-body-small" style="color: var(--md-on-surface);">
+            No pudimos actualizar los cambios de estado remotos. Tus solicitudes guardadas en <strong>Room (persistencia local)</strong> siguen disponibles para consulta offline.
+          </p>
+          <!-- Compose: OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text("Reintentar sincronización") } -->
+          <button class="btn-outline fill-width" type="button">🔄 Reintentar</button>
+        </div>
+
+        <!-- Solicitud local recuperada desde Room -->
+        <!-- Compose: OrderSummaryCard(order = cachedOrder2026_05, onClick = { onOrderClick("2026-05") }) -->
+        <article class="order-card">
+          <div class="row-between">
+            <span class="order-code">Solicitud #2026-05 (Caché Room)</span>
+            <span class="badge-pending">Pendiente</span>
+          </div>
+          <div class="order-meta">📅 20 Oct 2026 · 4 ítems · Starken Nacional</div>
+          <div class="row-between">
+            <span class="text-body-small">Respaldo local verificado</span>
+            <span class="order-total">$123.570 CLP</span>
+          </div>
+        </article>
+
+      </div><!-- /content -->
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item active"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+</body>
+</html>

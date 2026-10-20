@@ -2,7 +2,7 @@
 // @id(home.featuredcoursecard)
 // @kind(component)
 // @limit(lines: 110)
-// @contract(composable: FeaturedCourseCard(course, onClick, modifier))
+// @contract(composable: FeaturedCourseCard(course, onClick, modifier)
 // @relates(home.models)
 // @relates(core.theme)
 // @desc(Card destacada de curso con imagen, textos y llamada a la acción al catálogo)

@@ -2,7 +2,7 @@
 // @id(feature.shell.placeholder)
 // @kind(component)
 // @limit(lines: 50)
-// @contract(composable: PlaceholderScreen(title, modifier))
+// @contract(composable: PlaceholderScreen(title, modifier)
 // @relates(core.theme)
 // @desc(Pantalla provisional que centra el nombre del destino mientras las features reales no existen)
 // @pca:end

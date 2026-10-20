@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<!--
+  favorites_screen.html — Mis Favoritos / Wishlist (US-04)
+  ========================================================
+  TICKET: T10-01 · Sprint 2 / 3 · F3
+  ESTADOS: Success (Lista/Grilla de favoritos guardados con ❤️)
+           · Empty + Loading + Error
+
+  REQUISITOS CUBIERTOS:
+  - Teléfono 1 (Success): Listado/grilla de ítems guardados con ❤️ en Room,
+    distintivo de modalidad (Virtual 0 kg vs Físico con peso), botón rápido
+    "Añadir al carrito" y botón para quitar de favoritos.
+  - Teléfono 2 (Empty, Loading y Error):
+      * Empty: "Tu lista de favoritos está vacía" + CTA "Explorar catálogo".
+      * Loading: Indicador de carga / Skeleton de tarjetas.
+      * Error: Mensaje de error de lectura local + botón "Reintentar".
+
+  Compose: FavoritesScreen(uiState = FavoritesUiState, onAddToCart,
+           onRemoveFavorite, onExploreCatalog, onRetry)
+  Archivo: features/catalog/ui/FavoritesScreen.kt
+
+  Regla de tokens: solo variables/clases de _tokens.css (nunca valores
+  hardcodeados de color).
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Favoritos — Mockup · Museo de los Museos</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--md-inverse-surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-32);
+      padding: var(--sp-32);
+      justify-content: center;
+      align-items: flex-start;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    .phone-label {
+      color: var(--md-outline-variant);
+      font-size: var(--type-body-small);
+      font-family: monospace;
+      text-align: center;
+      margin-bottom: var(--sp-8);
+    }
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--md-background);
+      border: 2px solid var(--md-outline);
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--elevation-3);
+      flex-shrink: 0;
+    }
+
+    .status-bar {
+      height: 44px;
+      background: var(--md-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 var(--sp-24);
+      flex-shrink: 0;
+      font-size: var(--type-label-medium);
+      font-weight: 600;
+      color: var(--md-on-surface);
+    }
+
+    .top-bar {
+      min-height: 64px;
+      background: var(--md-surface);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--sp-16);
+      gap: var(--sp-8);
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--md-outline-variant);
+    }
+    .icon-btn {
+      width: var(--touch-target);
+      height: var(--touch-target);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--md-on-surface);
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .top-bar-title {
+      font-size: var(--type-title-large);
+      font-weight: 500;
+      color: var(--md-on-surface);
+      flex: 1;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-16);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-12);
+      background: var(--md-background);
+    }
+
+    .bottom-nav {
+      height: 80px;
+      background: var(--md-surface);
+      border-top: 1px solid var(--md-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-4);
+      flex: 1;
+      height: 100%;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--md-on-surface-variant);
+    }
+    .nav-item.active { color: var(--md-primary); }
+    .nav-icon {
+      width: 64px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .nav-item.active .nav-icon { background: var(--md-primary-container); }
+
+    /* Tarjeta de Favorito */
+    .fav-card {
+      background: var(--md-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--elevation-1);
+      border: 1px solid var(--md-outline-variant);
+      padding: var(--sp-12);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-8);
+    }
+    .fav-thumb {
+      width: 60px;
+      height: 60px;
+      border-radius: var(--radius-sm);
+      background: var(--md-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .fav-heart-btn {
+      width: var(--touch-target);
+      height: var(--touch-target);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modality-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--sp-2) var(--sp-8);
+      border-radius: var(--radius-xs);
+      background: var(--md-secondary-container);
+      color: var(--md-on-surface);
+      font-size: var(--type-label-small);
+      font-weight: 600;
+      align-self: flex-start;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--md-outline-variant);
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 1: STATE: Success (Listado / Grilla de Favoritos con ❤️)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">1. FAVORITES — STATE: Success (Ítems con ❤️)</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <!-- Compose: TopAppBar(title = { Text("Mis Favoritos") }, navigationIcon = { ArrowBack() }) -->
+      <div class="top-bar">
+        <div class="icon-btn" aria-label="Volver">←</div>
+        <div class="top-bar-title">Mis Favoritos (3)</div>
+      </div>
+
+      <!-- Compose: LazyColumn(
+             modifier = Modifier.fillMaxSize().padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(12.dp)
+           ) -->
+      <div class="content">
+
+        <!-- Favorito 1: Curso Virtual -->
+        <!-- Compose: FavoriteItemCard(product = item1, onAddToCart = { onAddToCart(item1.id) }, onRemoveFavorite = { onRemoveFavorite(item1.id) }) -->
+        <article class="fav-card">
+          <div class="row-gap-16">
+            <div class="fav-thumb">🏛️</div>
+            <div class="col" style="flex: 1; gap: var(--sp-4);">
+              <span class="text-title-medium" style="font-weight: 600;">Curso: Museografía Contemporánea</span>
+              <span class="modality-tag">💻 Virtual · 0.0 kg</span>
+              <span class="text-title-medium" style="color: var(--md-primary); font-weight: 700;">$45.000 CLP</span>
+            </div>
+            <!-- Compose: IconButton(onClick = { onRemoveFavorite(item.id) }) { Icon(Icons.Filled.Favorite, contentDescription = "Quitar de favoritos") } -->
+            <button class="fav-heart-btn" type="button" aria-label="Quitar de favoritos">❤️</button>
+          </div>
+          <!-- Compose: Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) -->
+          <div class="row-gap-8 fill-width">
+            <!-- Compose: Button(onClick = { onAddToCart(item.id) }, modifier = Modifier.weight(1f)) { Text("🛒 Añadir al carrito") } -->
+            <button class="btn-primary" style="flex: 1;" type="button">🛒 Añadir al carrito</button>
+            <!-- Compose: TextButton(onClick = { onRemoveFavorite(item.id) }) { Text("Quitar") } -->
+            <button class="btn-text" type="button">Quitar</button>
+          </div>
+        </article>
+
+        <!-- Favorito 2: Libro Físico -->
+        <!-- Compose: FavoriteItemCard(product = item2, onAddToCart = { onAddToCart(item2.id) }, onRemoveFavorite = { onRemoveFavorite(item2.id) }) -->
+        <article class="fav-card">
+          <div class="row-gap-16">
+            <div class="fav-thumb">📕</div>
+            <div class="col" style="flex: 1; gap: var(--sp-4);">
+              <span class="text-title-medium" style="font-weight: 600;">Guía de Conservación Preventiva</span>
+              <span class="modality-tag">📦 Físico · 0.45 kg</span>
+              <span class="text-title-medium" style="color: var(--md-primary); font-weight: 700;">$18.500 CLP</span>
+            </div>
+            <button class="fav-heart-btn" type="button" aria-label="Quitar de favoritos">❤️</button>
+          </div>
+          <div class="row-gap-8 fill-width">
+            <button class="btn-primary" style="flex: 1;" type="button">🛒 Añadir al carrito</button>
+            <button class="btn-text" type="button">Quitar</button>
+          </div>
+        </article>
+
+        <!-- Favorito 3: Kit de Restauración -->
+        <!-- Compose: FavoriteItemCard(product = item3, onAddToCart = { onAddToCart(item3.id) }, onRemoveFavorite = { onRemoveFavorite(item3.id) }) -->
+        <article class="fav-card">
+          <div class="row-gap-16">
+            <div class="fav-thumb">🧰</div>
+            <div class="col" style="flex: 1; gap: var(--sp-4);">
+              <span class="text-title-medium" style="font-weight: 600;">Kit Básico de Limpieza Textil</span>
+              <span class="modality-tag">📦 Físico · 1.10 kg</span>
+              <span class="text-title-medium" style="color: var(--md-primary); font-weight: 700;">$32.000 CLP</span>
+            </div>
+            <button class="fav-heart-btn" type="button" aria-label="Quitar de favoritos">❤️</button>
+          </div>
+          <div class="row-gap-8 fill-width">
+            <button class="btn-primary" style="flex: 1;" type="button">🛒 Añadir al carrito</button>
+            <button class="btn-text" type="button">Quitar</button>
+          </div>
+        </article>
+
+      </div><!-- /content -->
+
+      <!-- Compose: NavigationBar { NavigationBarItem × 5 } -->
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item active"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 2: STATE: Empty, STATE: Loading y STATE: Error
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">2. FAVORITES — STATE: Empty · Loading · Error</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="icon-btn" aria-label="Volver">←</div>
+        <div class="top-bar-title">Mis Favoritos</div>
+      </div>
+
+      <!-- Compose: Column(
+             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(12.dp)
+           ) -->
+      <div class="content">
+
+        <!-- BLOQUE 1: STATE Empty -->
+        <!-- Compose: EmptyStateContent(message = "Tu lista de favoritos está vacía", actionLabel = "Explorar catálogo", onAction = onExploreCatalog) -->
+        <div class="card-lg col-gap-8 fill-width" style="align-items: center; text-align: center;">
+          <span class="text-label-large" style="color: var(--md-primary);">1. STATE: Empty</span>
+          <div style="font-size: 40px;" aria-hidden="true">🤍</div>
+          <h2 class="text-title-medium" style="font-weight: 700;">Tu lista de favoritos está vacía</h2>
+          <p class="text-body-small">
+            Marca con ❤️ los cursos o materiales del catálogo para guardarlos en Room y revisarlos más tarde.
+          </p>
+          <!-- Compose: Button(onClick = onExploreCatalog, modifier = Modifier.fillMaxWidth()) { Text("Explorar catálogo") } -->
+          <button class="btn-primary fill-width" type="button">Explorar catálogo</button>
+        </div>
+
+        <!-- BLOQUE 2: STATE Loading -->
+        <!-- Compose: Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) -->
+        <div class="card col-gap-8 fill-width">
+          <span class="text-label-large" style="color: var(--md-primary);">2. STATE: Loading</span>
+          <span class="text-body-small">Cargando tus favoritos guardados...</span>
+          <div class="skeleton" style="height: 64px;"></div>
+          <div class="skeleton" style="height: 64px;"></div>
+        </div>
+
+        <!-- BLOQUE 3: STATE Error -->
+        <!-- Compose: ErrorStateContent(message = "No pudimos leer tu lista de favoritos", onRetry = onRetry) -->
+        <div class="card col-gap-8 fill-width" style="border: 1px solid var(--md-error);">
+          <span class="text-label-large" style="color: var(--md-error);">3. STATE: Error</span>
+          <p class="text-body-small" style="color: var(--md-on-surface);">
+            ⚠️ Ocurrió un problema al consultar tus ítems favoritos en la base de datos local.
+          </p>
+          <!-- Compose: OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text("Reintentar") } -->
+          <button class="btn-outline fill-width" type="button">🔄 Reintentar</button>
+        </div>
+
+      </div><!-- /content -->
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item active"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+</body>
+</html>

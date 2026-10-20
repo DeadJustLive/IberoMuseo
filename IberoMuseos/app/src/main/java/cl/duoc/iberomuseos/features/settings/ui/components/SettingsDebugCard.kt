@@ -2,7 +2,7 @@
 // @id(settings.debugcard)
 // @kind(component)
 // @limit(lines: 115)
-// @contract(composable: SettingsDebugCard(onOpenDebugPanel, modifier))
+// @contract(composable: SettingsDebugCard(onOpenDebugPanel, modifier)
 // @relates(core.theme)
 // @desc(Tarjeta del modo simulación y pruebas visible solo en builds DEBUG, con acceso al panel de US-17)
 // @pca:end

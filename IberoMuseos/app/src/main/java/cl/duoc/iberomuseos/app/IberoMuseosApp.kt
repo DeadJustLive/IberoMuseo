@@ -1,13 +1,14 @@
 // @pca:start
 // @id(app.root)
 // @kind(component)
-// @limit(lines: 70)
-// @contract(composable: IberoMuseosApp())
+// @limit(lines: 75)
+// @contract(composable: IberoMuseosApp()
 // @relates(app.main)
 // @relates(feature.shell)
 // @relates(splash.route)
+// @relates(feature.auth.route)
 // @relates(core.theme)
-// @desc(Composable raíz de la aplicación: NavHost con las rutas splash y shell y transición de fundido entre ambas)
+// @desc(Composable raíz de la aplicación: NavHost con las rutas splash, auth y shell y transición de fundido)
 // @pca:end
 package cl.duoc.iberomuseos.app
 
@@ -18,17 +19,17 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import cl.duoc.iberomuseos.features.auth.ui.AuthRoute
 import cl.duoc.iberomuseos.features.shell.ui.MuseoShell
 import cl.duoc.iberomuseos.features.splash.ui.SplashRoute
 
 private const val ROUTE_SPLASH = "splash"
+private const val ROUTE_AUTH = "auth"
 private const val ROUTE_SHELL = "shell"
 private const val TRANSITION_DURATION_MS = 400
 
 /**
- * Composable raíz de la aplicación: monta el NavHost de primer nivel con la bienvenida (Splash) y
- * el Shell de pestañas. El fundido entre ambas rutas suaviza la entrada y el Splash sale del
- * backstack al avanzar, por lo que no se puede volver a él con el botón Atrás.
+ * Composable raíz de la aplicación: monta el NavHost de primer nivel con Splash -> Auth -> Shell.
  */
 @Composable
 fun IberoMuseosApp() {
@@ -45,8 +46,18 @@ fun IberoMuseosApp() {
         composable(ROUTE_SPLASH) {
             SplashRoute(
                 onEnterApp = {
-                    navController.navigate(ROUTE_SHELL) {
+                    navController.navigate(ROUTE_AUTH) {
                         popUpTo(ROUTE_SPLASH) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable(ROUTE_AUTH) {
+            AuthRoute(
+                onAuthSuccess = {
+                    navController.navigate(ROUTE_SHELL) {
+                        popUpTo(ROUTE_AUTH) { inclusive = true }
                         launchSingleTop = true
                     }
                 },

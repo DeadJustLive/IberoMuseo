@@ -2,7 +2,7 @@
 // @id(settings.route)
 // @kind(component)
 // @limit(lines: 80)
-// @contract(composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, modifier, viewModel))
+// @contract(composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, modifier, viewModel)
 // @relates(settings.viewmodel)
 // @relates(settings.screen)
 // @relates(feature.shell.destination)

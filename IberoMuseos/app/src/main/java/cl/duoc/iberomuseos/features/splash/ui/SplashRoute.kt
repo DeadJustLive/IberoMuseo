@@ -2,7 +2,7 @@
 // @id(splash.route)
 // @kind(component)
 // @limit(lines: 70)
-// @contract(composable: SplashRoute(onEnterApp, modifier, viewModel))
+// @contract(composable: SplashRoute(onEnterApp, modifier, viewModel)
 // @relates(splash.viewmodel)
 // @relates(splash.screen)
 // @desc(Composable stateful del Splash: conecta el ViewModel, gobierna el auto-avance y delega en SplashScreen)

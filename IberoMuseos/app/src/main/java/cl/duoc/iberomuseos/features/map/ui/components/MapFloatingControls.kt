@@ -2,7 +2,7 @@
 // @id(feature.map.floating.controls)
 // @kind(component)
 // @limit(lines: 100)
-// @contract(composable: MapFloatingControls(isExpanded, onToggleExpanded, onCenterMap, onZoomIn, onZoomOut, modifier))
+// @contract(composable: MapFloatingControls(isExpanded, onToggleExpanded, onCenterMap, onZoomIn, onZoomOut, modifier)
 // @relates(feature.map.screen)
 // @relates(core.theme)
 // @desc(Controles flotantes colapsables de mapa: centrado en Iberoamérica y zoom + / -)

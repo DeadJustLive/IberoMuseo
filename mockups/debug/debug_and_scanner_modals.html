@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<!--
+  debug_and_scanner_modals.html — Simulaciones Debug y Escáner Simulado (US-14, US-15, US-17)
+  ===========================================================================================
+  TICKETS: T19-01 · T20-01 · Sprint 3 · F3
+  ESTADOS: Success (Modal de Simulaciones Debug SIM-01, SIM-02, SIM-03 + FAB [🐛 Debug])
+           · Success & Error (Modal de Escáner Simulado de Código de Barras EAN-13)
+
+  REQUISITOS CUBIERTOS:
+  - Teléfono 1 (Modal de Simulaciones Debug SIM-01, SIM-02, SIM-03 + FAB [🐛 Debug]):
+    FAB flotante [🐛 Debug], checkboxes de simulación (SIM-01 Cambio de estado de
+    solicitud + notificación, SIM-02 Oferta relámpago en catálogo, SIM-03 Escenario
+    de peso/flete), toggle de "Simular Modo Offline / Caída de API" y botón
+    "Ejecutar seleccionadas".
+  - Teléfono 2 (Modal de Escáner Simulado de Código de Barras US-14):
+    Visor de cámara simulado, selector de código de prueba de laboratorio
+    ("EAN-13 Libro Conservación", "EAN-13 Kit Restauración", "Código inválido / no encontrado")
+    y estado de error cuando el código no existe en el catálogo.
+  - ESTADO EMPTY / LOADING: No aplican como pantallas separadas; son diálogos de
+    laboratorio sincrónicos sobre la vista activa.
+
+  Compose: DebugSimulationDialog(onDismiss, onRunSimulations, onToggleOffline)
+           BarcodeScannerDialog(onDismiss, onBarcodeDetected, scannerState)
+  Archivo: core/ui/components/DebugFab.kt · features/scanner/ui/ScannerDialog.kt
+
+  Regla de tokens: solo variables/clases de _tokens.css (nunca valores
+  hardcodeados de color).
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debug y Escáner de Laboratorio — Mockup · Museo de los Museos</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--md-inverse-surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-32);
+      padding: var(--sp-32);
+      justify-content: center;
+      align-items: flex-start;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    .phone-label {
+      color: var(--md-outline-variant);
+      font-size: var(--type-body-small);
+      font-family: monospace;
+      text-align: center;
+      margin-bottom: var(--sp-8);
+    }
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--md-background);
+      border: 2px solid var(--md-outline);
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--elevation-3);
+      flex-shrink: 0;
+    }
+
+    .status-bar {
+      height: 44px;
+      background: var(--md-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 var(--sp-24);
+      flex-shrink: 0;
+      font-size: var(--type-label-medium);
+      font-weight: 600;
+      color: var(--md-on-surface);
+    }
+
+    .top-bar {
+      min-height: 64px;
+      background: var(--md-surface);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--sp-16);
+      gap: var(--sp-8);
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--md-outline-variant);
+    }
+    .top-bar-title {
+      font-size: var(--type-title-large);
+      font-weight: 500;
+      color: var(--md-on-surface);
+      flex: 1;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-16);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-12);
+      background: var(--md-background);
+    }
+
+    .bottom-nav {
+      height: 80px;
+      background: var(--md-surface);
+      border-top: 1px solid var(--md-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-4);
+      flex: 1;
+      height: 100%;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--md-on-surface-variant);
+    }
+    .nav-item.active { color: var(--md-primary); }
+    .nav-icon {
+      width: 64px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .nav-item.active .nav-icon { background: var(--md-primary-container); }
+
+    /* FAB Flotante [🐛 Debug] */
+    .debug-fab {
+      position: absolute;
+      bottom: 96px;
+      right: var(--sp-16);
+      min-height: var(--touch-target);
+      padding: var(--sp-12) var(--sp-16);
+      background: var(--md-secondary-container);
+      color: var(--md-on-surface);
+      border: 1px solid var(--md-secondary);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--elevation-3);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-8);
+      font-size: var(--type-label-large);
+      font-weight: 700;
+      z-index: 35;
+      cursor: pointer;
+    }
+
+    /* Scrim y Modal Dialog */
+    .modal-scrim {
+      position: absolute;
+      inset: 0;
+      background: var(--md-scrim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-16);
+      z-index: 30;
+    }
+    .modal-card {
+      width: 100%;
+      background: var(--md-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elevation-3);
+      padding: var(--sp-20);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-12);
+    }
+
+    /* Ítems de Checkbox de Simulación */
+    .sim-option {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--sp-12);
+      padding: var(--sp-8) var(--sp-12);
+      border-radius: var(--radius-sm);
+      background: var(--md-surface-variant);
+      cursor: pointer;
+    }
+    .sim-check {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-xs);
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--type-label-small);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: var(--sp-2);
+    }
+    .sim-check-off {
+      background: var(--md-surface);
+      border: 2px solid var(--md-outline);
+    }
+
+    /* Switch / Toggle Offline */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--sp-12);
+      border-radius: var(--radius-md);
+      background: var(--md-error-container);
+      color: var(--md-error);
+    }
+    .switch-pill {
+      width: 48px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--md-error);
+      padding: var(--sp-4);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .switch-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-full);
+      background: var(--md-on-error);
+    }
+
+    /* Visor de Escáner de Código de Barras Simulado */
+    .scanner-viewfinder {
+      height: 150px;
+      background: var(--home-bg);
+      color: var(--home-on-surface);
+      border-radius: var(--radius-md);
+      border: 2px dashed var(--home-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-8);
+      padding: var(--sp-12);
+      text-align: center;
+    }
+    .laser-line {
+      width: 85%;
+      height: 2px;
+      background: var(--home-error);
+    }
+    .barcode-preset {
+      min-height: var(--touch-target);
+      padding: var(--sp-8) var(--sp-12);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--type-body-small);
+      cursor: pointer;
+    }
+    .barcode-preset-active {
+      border: 2px solid var(--md-primary);
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 1: Modal de Simulaciones Debug (SIM-01, SIM-02, SIM-03) + FAB
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">1. DEBUG — Modal Simulaciones (SIM-01..03) + FAB</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="top-bar-title">Catálogo Museográfico</div>
+      </div>
+
+      <div class="content">
+        <div class="card">
+          <span class="text-title-medium">Vista de fondo atenuada</span>
+        </div>
+      </div>
+
+      <!-- Modal de Simulaciones Debug -->
+      <!-- Compose: AlertDialog(onDismissRequest = onDismiss, title = { Text("Panel de Simulaciones (Debug)") }, text = { DebugOptionsColumn(...) }, confirmButton = { Button(onClick = onRunSelected) { Text("Ejecutar seleccionadas") } }) -->
+      <div class="modal-scrim">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Panel de Simulaciones Debug">
+
+          <div class="row-between">
+            <h2 class="text-title-large">🐛 Panel Debug</h2>
+            <span class="badge-progress">Modo Lab</span>
+          </div>
+          <p class="text-body-small">
+            Selecciona los eventos sintéticos para verificar notificaciones locales y resiliencia de red:
+          </p>
+
+          <!-- SIM-01 -->
+          <!-- Compose: Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = sim01, onCheckedChange = ...) + Text("SIM-01...") } -->
+          <div class="sim-option" role="checkbox" aria-checked="true">
+            <div class="sim-check">✓</div>
+            <div class="col">
+              <span class="text-body-medium" style="font-weight: 600;">SIM-01 · Avance de Solicitud</span>
+              <span class="text-body-small">Pasa #2026-05 a "En proceso" y dispara NotificationManager.</span>
+            </div>
+          </div>
+
+          <!-- SIM-02 -->
+          <!-- Compose: Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = sim02, onCheckedChange = ...) + Text("SIM-02...") } -->
+          <div class="sim-option" role="checkbox" aria-checked="true">
+            <div class="sim-check">✓</div>
+            <div class="col">
+              <span class="text-body-medium" style="font-weight: 600;">SIM-02 · Nuevo Curso / Oferta</span>
+              <span class="text-body-small">Notifica cupos en "Restauración de Papel" con intent al catálogo.</span>
+            </div>
+          </div>
+
+          <!-- SIM-03 -->
+          <!-- Compose: Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = sim03, onCheckedChange = ...) + Text("SIM-03...") } -->
+          <div class="sim-option" role="checkbox" aria-checked="false">
+            <div class="sim-check sim-check-off"></div>
+            <div class="col">
+              <span class="text-body-medium" style="font-weight: 600;">SIM-03 · Carga Pesada (18 kg)</span>
+              <span class="text-body-small">Pre-carga carrito físico para probar restricción de Chilexpress.</span>
+            </div>
+          </div>
+
+          <!-- Toggle Simular Modo Offline / Caída de API -->
+          <!-- Compose: Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text("Simular Modo Offline / Caída de API") + Switch(checked = isOfflineSimulated, onCheckedChange = onToggleOffline) } -->
+          <div class="toggle-row" role="switch" aria-checked="true">
+            <div class="col" style="padding-right: var(--sp-8);">
+              <span class="text-body-medium" style="font-weight: 700; color: var(--md-error);">📡 Simular Modo Offline / Caída de API</span>
+              <span class="text-body-small" style="color: var(--md-error);">Fuerza lectura desde caché Room y muestra OfflineBanner</span>
+            </div>
+            <div class="switch-pill"><div class="switch-thumb"></div></div>
+          </div>
+
+          <!-- Acciones del Modal -->
+          <!-- Compose: Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) -->
+          <div class="row-between" style="margin-top: var(--sp-4);">
+            <button class="btn-text" type="button">Cerrar</button>
+            <button class="btn-primary" type="button">▶ Ejecutar seleccionadas</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- FAB flotante [🐛 Debug] -->
+      <!-- Compose: ExtendedFloatingActionButton(onClick = onOpenDebugModal, icon = { Text("🐛") }, text = { Text("Debug") }) -->
+      <button class="debug-fab" type="button" aria-label="Abrir panel de simulaciones Debug">
+        <span>[🐛 Debug]</span>
+      </button>
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item active"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 2: Modal de Escáner Simulado de Código de Barras (US-14)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">2. SCANNER — Modal Escáner Simulado EAN-13 (US-14)</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:00</span><span>● ● ▌▌</span></div>
+
+      <div class="top-bar">
+        <div class="top-bar-title">Catálogo Museográfico</div>
+      </div>
+
+      <div class="content">
+        <div class="card">
+          <span class="text-title-medium">Vista de catálogo tras el escáner</span>
+        </div>
+      </div>
+
+      <!-- Modal de Escáner Simulado de Código de Barras -->
+      <!-- Compose: Dialog(onDismissRequest = onDismiss) { BarcodeScannerModalContent(selectedPreset, errorState, onPresetSelect, onScanConfirm) } -->
+      <div class="modal-scrim">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Escáner Simulado de Código de Barras">
+
+          <div class="row-between">
+            <h2 class="text-title-large">📷 Escáner EAN-13</h2>
+            <span class="badge-pending">Simulador Lab</span>
+          </div>
+
+          <!-- Visor simulado -->
+          <!-- Compose: Box(modifier = Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) -->
+          <div class="scanner-viewfinder">
+            <span style="font-size: 28px;" aria-hidden="true">║▌║█║▌│║▌║█║▌</span>
+            <div class="laser-line"></div>
+            <span class="text-body-small" style="color: var(--home-on-surface-variant);">
+              Visor óptico simulado · Selecciona un código de prueba
+            </span>
+          </div>
+
+          <span class="text-label-large">Selector de código de prueba de laboratorio:</span>
+
+          <!-- Selector de presets de código de barras -->
+          <!-- Compose: Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { BarcodePresetRow × 3 } -->
+          <div class="col-gap-8">
+            <div class="barcode-preset" role="radio" aria-checked="false">
+              <span>📕 EAN-13 Libro Conservación</span>
+              <code>9789561234567</code>
+            </div>
+            <div class="barcode-preset" role="radio" aria-checked="false">
+              <span>🧰 EAN-13 Kit Restauración</span>
+              <code>7804567890123</code>
+            </div>
+            <div class="barcode-preset barcode-preset-active" role="radio" aria-checked="true" style="border-color: var(--md-error); background: var(--md-error-container); color: var(--md-error);">
+              <span>❌ Código inválido / no encontrado</span>
+              <code>0009998887776</code>
+            </div>
+          </div>
+
+          <!-- Estado de Error cuando el código no existe -->
+          <!-- Compose: if (scannerState is ScannerState.NotFound) { Surface(color = MaterialTheme.colorScheme.errorContainer) { Text(...) } } -->
+          <div class="card" style="background: var(--md-error-container); color: var(--md-error); padding: var(--sp-12);" role="alert">
+            <span class="text-body-small" style="color: var(--md-error);">
+              ⚠️ <strong>Código no encontrado (0009998887776):</strong> Este EAN-13 no corresponde a ningún libro ni material registrado en el catálogo del Museo.
+            </span>
+          </div>
+
+          <!-- Acciones del Escáner -->
+          <!-- Compose: Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) -->
+          <div class="row-between">
+            <button class="btn-text" type="button">Cancelar</button>
+            <button class="btn-primary" type="button">🔍 Simular lectura</button>
+          </div>
+
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><span>Inicio</span></div>
+        <div class="nav-item active"><div class="nav-icon">🏛️</div><span>Catálogo</span></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><span>Mapa</span></div>
+        <div class="nav-item"><div class="nav-icon">📦</div><span>Envíos</span></div>
+        <div class="nav-item"><div class="nav-icon">📋</div><span>Solicitudes</span></div>
+      </nav>
+
+    </div><!-- /phone -->
+  </div>
+
+</body>
+</html>

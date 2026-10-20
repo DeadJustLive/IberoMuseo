@@ -2,7 +2,7 @@
 // @id(home.previews)
 // @kind(preview)
 // @limit(lines: 92)
-// @contract(previews: HomeScreen(Success con/sin solicitud, Loading, Empty, Error))
+// @contract(previews: HomeScreen(Success con/sin solicitud, Loading, Empty, Error)
 // @relates(home.screen)
 // @relates(home.uistate)
 // @relates(home.sampledata)
