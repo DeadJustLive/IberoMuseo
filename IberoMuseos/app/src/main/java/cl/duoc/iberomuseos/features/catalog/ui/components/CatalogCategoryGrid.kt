@@ -6,7 +6,7 @@
 // @relates(feature.catalog.model)
 // @relates(feature.catalog.statecontent)
 // @relates(core.theme)
-// @desc(Vista Home de Categorías 2x2 y tira horizontal de mini-cards con fotografías reales de arte/museos y overlay degradado)
+// @desc(Vista Home de Categorías 2x2 y tira horizontal de mini-cards con fotografías reales, overlay degradado y semántica TalkBack)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.components
 
@@ -42,6 +42,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
@@ -58,7 +62,7 @@ fun CatalogCategoryHomeContent(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        Text("Explorar por categoría", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+        Text("Explorar por categoría", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.semantics { heading() })
         Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
             CatalogCategory.entries.chunked(2).forEach { rowItems ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
@@ -73,7 +77,7 @@ fun CatalogCategoryHomeContent(
                 }
             }
         }
-        Text("Ver todo", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.padding(top = spacing.xs))
+        Text("Ver todo", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.padding(top = spacing.xs).semantics { heading() })
         OutlinedButton(onClick = onShowAll, modifier = Modifier.fillMaxWidth()) { Text("Ver todos los productos y cursos") }
     }
 }
@@ -82,16 +86,15 @@ fun CatalogCategoryHomeContent(
 private fun CategoryHomeCard(category: CatalogCategory, itemCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val fallback = ColorPainter(MaterialTheme.colorScheme.surfaceVariant)
     val scrim = MaterialTheme.colorScheme.scrim
-    Surface(onClick = onClick, modifier = modifier.height(128.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant, tonalElevation = 2.dp) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(128.dp).semantics(mergeDescendants = true) {
+            contentDescription = "Categoría ${category.title}, $itemCount elementos disponibles. Toca dos veces para explorar"
+        },
+        shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant, tonalElevation = 2.dp
+    ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current).data(category.imageUrl).crossfade(true).build(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                placeholder = fallback,
-                error = fallback,
-                modifier = Modifier.matchParentSize()
-            )
+            AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(category.imageUrl).crossfade(true).build(), contentDescription = null, contentScale = ContentScale.Crop, placeholder = fallback, error = fallback, modifier = Modifier.matchParentSize())
             Box(modifier = Modifier.matchParentSize().background(Brush.verticalGradient(listOf(scrim.copy(alpha = 0.35f), scrim.copy(alpha = 0.88f)))))
             Surface(modifier = Modifier.align(Alignment.TopEnd).padding(spacing.sm), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)) {
                 Text("$itemCount ítems", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = spacing.xs, vertical = spacing.xxs))
@@ -113,37 +116,24 @@ fun CatalogCategoryMiniStrip(
 ) {
     val fallback = ColorPainter(MaterialTheme.colorScheme.surfaceVariant)
     val scrim = MaterialTheme.colorScheme.scrim
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(vertical = spacing.xxs),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    LazyRow(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = spacing.xxs), horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         item {
-            AssistChip(
-                onClick = onBackToCategories,
-                leadingIcon = { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text("Categorías") }
-            )
+            AssistChip(onClick = onBackToCategories, leadingIcon = { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(16.dp)) }, label = { Text("Categorías") })
         }
         item { FilterChip(selected = selectedCategory == null, onClick = { onSelectCategory(null) }, label = { Text("Todos") }) }
         items(CatalogCategory.entries) { category ->
             val selected = selectedCategory == category
             Surface(
                 onClick = { onSelectCategory(category) },
-                modifier = Modifier.width(128.dp).height(40.dp),
+                modifier = Modifier.width(128.dp).height(40.dp).semantics(mergeDescendants = true) {
+                    stateDescription = if (selected) "Categoría activa" else "Categoría inactiva"
+                    contentDescription = "Categoría ${category.title}. Toca dos veces para explorar"
+                },
                 shape = MaterialTheme.shapes.medium,
                 border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
             ) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current).data(category.imageUrl).crossfade(true).build(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        placeholder = fallback,
-                        error = fallback,
-                        modifier = Modifier.matchParentSize()
-                    )
+                    AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(category.imageUrl).crossfade(true).build(), contentDescription = null, contentScale = ContentScale.Crop, placeholder = fallback, error = fallback, modifier = Modifier.matchParentSize())
                     Box(modifier = Modifier.matchParentSize().background(Brush.verticalGradient(listOf(scrim.copy(alpha = 0.35f), scrim.copy(alpha = 0.88f)))))
                     Text(category.shortTitle, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
                 }

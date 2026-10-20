@@ -2,40 +2,52 @@
 // @id(settings.preferencesgroup)
 // @kind(component)
 // @limit(lines: 130)
-// @contract(composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier)
+// @contract(composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier, selectedLanguage, onLanguageChange)
 // @relates(settings.group)
 // @relates(settings.row)
+// @relates(settings.models)
 // @relates(core.theme)
-// @desc(Grupo de preferencias: switch de notificaciones, sincronización de Room y sistema de medidas)
+// @desc(Grupo de preferencias: notificaciones, selector de idioma/escritura adaptativa ES/PT/EN/ZH, caché Room y medidas)
 // @pca:end
 package cl.duoc.iberomuseos.features.settings.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import cl.duoc.iberomuseos.R
+import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.features.settings.model.SettingsLanguageOption
 
-/**
- * Grupo "Preferencias": notificaciones (switch funcional en memoria), sincronización del caché
- * local de Room y el sistema de medidas (informativo).
- *
- * La fila del switch usa `Modifier.toggleable` con `role = Role.Switch` y un [Switch] con
- * `onCheckedChange = null`: toda la fila conmuta la preferencia y el control solo la representa.
- */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsPreferencesGroup(
     notificationsEnabled: Boolean,
     onNotificationsChange: (Boolean) -> Unit,
     onSyncCache: () -> Unit,
     modifier: Modifier = Modifier,
+    selectedLanguage: SettingsLanguageOption = SettingsLanguageOption.ES,
+    onLanguageChange: (SettingsLanguageOption) -> Unit = {},
 ) {
     SettingsGroup(
         title = stringResource(R.string.settings_group_preferences),
@@ -50,10 +62,43 @@ fun SettingsPreferencesGroup(
                 role = Role.Switch,
                 onValueChange = onNotificationsChange,
             ),
-            trailing = {
-                Switch(checked = notificationsEnabled, onCheckedChange = null)
-            },
+            trailing = { Switch(checked = notificationsEnabled, onCheckedChange = null) },
         )
+        SettingsDivider()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = spacing.xs)
+                .semantics {
+                    liveRegion = LiveRegionMode.Polite
+                    stateDescription = "Idioma activo ${selectedLanguage.label}, tipografía ${selectedLanguage.scriptSystem}"
+                },
+        ) {
+            SettingsRow(
+                icon = Icons.Filled.Info,
+                title = "Idioma y Escritura (ES / PT / EN / ZH)",
+                description = "Sistema tipográfico activo: ${selectedLanguage.scriptSystem}",
+                trailing = {
+                    SettingsRowValue(
+                        text = selectedLanguage.code,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.md),
+                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+            ) {
+                SettingsLanguageOption.entries.forEach { option ->
+                    FilterChip(
+                        selected = option == selectedLanguage,
+                        onClick = { onLanguageChange(option) },
+                        label = { Text("${option.label} (${option.code})", style = MaterialTheme.typography.labelMedium) },
+                    )
+                }
+            }
+        }
         SettingsDivider()
         SettingsRow(
             icon = Icons.Filled.Refresh,

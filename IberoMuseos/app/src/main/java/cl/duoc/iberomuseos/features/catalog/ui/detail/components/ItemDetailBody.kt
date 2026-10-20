@@ -8,7 +8,7 @@
 // @relates(feature.catalog.detail.specs)
 // @relates(feature.catalog.model)
 // @relates(core.theme)
-// @desc(Cuerpo visual del detalle con fotografía real por URL, badge vectorial de modalidad/peso, selector de cantidad, banner Capa 8 y ficha 2x2)
+// @desc(Cuerpo visual del detalle con fotografía real por URL, badge vectorial, selector de cantidad, banner Capa 8 y semántica TalkBack)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.detail.components
 
@@ -40,6 +40,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
@@ -58,10 +62,7 @@ fun ItemDetailBody(
 ) {
     val fallback = ColorPainter(MaterialTheme.colorScheme.surfaceVariant)
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Box(
-            modifier = Modifier.fillMaxWidth().height(220.dp),
-            contentAlignment = Alignment.Center
-        ) {
+        Box(modifier = Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current).data(item.imageUrl).crossfade(true).build(),
                 contentDescription = item.title,
@@ -91,20 +92,11 @@ fun ItemDetailBody(
                         tint = badgeTint,
                         modifier = Modifier.size(16.dp)
                     )
-                    Text(
-                        text = item.modalityBannerLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = badgeTint
-                    )
+                    Text(text = item.modalityBannerLabel, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = badgeTint)
                 }
             }
-            Text(text = item.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Text(text = item.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.semantics { heading() })
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(text = item.priceLabel, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(
                     text = if (item.isVirtual) "Peso despacho: 0.0 kg" else "Peso unitario: ${formatBadgeWeight(item.weightKg)}",
@@ -118,7 +110,13 @@ fun ItemDetailBody(
             }
             ItemDetailCapa8Banner(isVirtual = item.isVirtual, totalWeightKg = item.totalWeightKg)
             ItemDetailSpecsGrid(specs = item.specs)
-            Text(text = "Descripción y Objetivos", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+            Text(
+                text = "Descripción y Objetivos",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.semantics { heading() }
+            )
             Text(text = item.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -137,22 +135,18 @@ fun ItemDetailAddToCartBar(
     Surface(modifier = modifier.fillMaxWidth(), tonalElevation = 3.dp) {
         Column(modifier = Modifier.fillMaxWidth().padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             if (addedFeedback != null) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xxs)) {
+                Row(
+                    modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xxs)
+                ) {
                     Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                     Text(text = addedFeedback, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.padding(end = spacing.md)) {
-                    Text(
-                        text = if (isVirtual) "Total a pagar" else "Subtotal ($quantity ud.)",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text(text = if (isVirtual) "Total a pagar" else "Subtotal ($quantity ud.)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(text = subtotalLabel, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
                 Button(onClick = onAddToCart, enabled = !isProcessing, modifier = Modifier.weight(1f)) {

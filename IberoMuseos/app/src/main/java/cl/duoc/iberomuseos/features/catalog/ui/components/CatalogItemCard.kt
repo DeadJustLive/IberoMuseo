@@ -5,7 +5,7 @@
 // @contract(composable: CatalogItemCard(id, type, title, imageUrl, metadata, priceLabel, modalityBadge, isFavorite, onItemClick, onToggleFavorite, onAddToCart, modifier)
 // @relates(feature.catalog.screen)
 // @relates(core.theme)
-// @desc(Tarjeta de ítem para la grilla de 2 columnas con fotografía real por URL, badge vectorial de modalidad/peso, favoritos, precio y botón +)
+// @desc(Tarjeta de ítem para la grilla de 2 columnas con fotografía real por URL, badge vectorial y semántica TalkBack)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.components
 
@@ -37,6 +37,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -65,7 +68,12 @@ fun CatalogItemCard(
     val fallback = ColorPainter(MaterialTheme.colorScheme.surfaceVariant)
     val isVirtual = modalityBadge.startsWith("Virtual", ignoreCase = true)
     Surface(
-        modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.large),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .semantics(mergeDescendants = true) {
+                contentDescription = "$title, $modalityBadge, precio ${priceLabel ?: "consultar"}"
+            },
         color = MaterialTheme.colorScheme.surface,
         onClick = { onItemClick(id, type) },
         tonalElevation = 2.dp,
@@ -75,7 +83,7 @@ fun CatalogItemCard(
             Box(modifier = Modifier.fillMaxWidth().height(112.dp), contentAlignment = Alignment.Center) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current).data(imageUrl).crossfade(true).build(),
-                    contentDescription = title,
+                    contentDescription = null,
                     placeholder = fallback,
                     error = fallback,
                     modifier = Modifier.fillMaxSize(),
@@ -97,17 +105,18 @@ fun CatalogItemCard(
                             tint = MaterialTheme.colorScheme.inverseOnSurface,
                             modifier = Modifier.size(12.dp)
                         )
-                        Text(
-                            text = modalityBadge,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.inverseOnSurface
-                        )
+                        Text(text = modalityBadge, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.inverseOnSurface)
                     }
                 }
-                IconButton(onClick = { onToggleFavorite(id, type) }, modifier = Modifier.align(Alignment.TopEnd).size(40.dp)) {
+                IconButton(
+                    onClick = { onToggleFavorite(id, type) },
+                    modifier = Modifier.align(Alignment.TopEnd).size(40.dp).semantics {
+                        stateDescription = if (isFavorite) "Guardado en favoritos" else "No guardado en favoritos"
+                    }
+                ) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                        contentDescription = if (isFavorite) "Quitar de favoritos" else "Agregar a favoritos",
+                        contentDescription = if (isFavorite) "Quitar $title de favoritos" else "Guardar $title en favoritos",
                         tint = if (isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -124,7 +133,7 @@ fun CatalogItemCard(
                 ) {
                     Text(text = priceLabel.orEmpty(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     FilledTonalIconButton(onClick = { onAddToCart(id, type) }, modifier = Modifier.size(36.dp)) {
-                        Icon(imageVector = Icons.Filled.Add, contentDescription = "Añadir al carrito")
+                        Icon(imageVector = Icons.Filled.Add, contentDescription = "Añadir $title al carrito")
                     }
                 }
             }
@@ -137,12 +146,9 @@ fun CatalogItemCard(
 fun CatalogItemCardPreview() {
     IberoMuseosTheme {
         CatalogItemCard(
-            id = "course-001",
-            type = "COURSES",
-            title = "Curso: Museografía Contemporánea",
+            id = "course-001", type = "COURSES", title = "Curso: Museografía Contemporánea",
             imageUrl = "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=900&q=80",
-            metadata = "40 horas · Certificado",
-            priceLabel = "$45.000"
+            metadata = "40 horas · Certificado", priceLabel = "$45.000"
         )
     }
 }

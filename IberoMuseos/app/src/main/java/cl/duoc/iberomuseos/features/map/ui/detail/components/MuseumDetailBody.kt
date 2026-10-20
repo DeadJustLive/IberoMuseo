@@ -1,13 +1,16 @@
 // @pca:start
 // @id(feature.map.detail.body)
 // @kind(component)
-// @limit(lines: 165)
+// @limit(lines: 170)
 // @contract(composable: MuseumDetailBody(item, modifier)
 // @relates(feature.map.detail.screen)
 // @relates(feature.map.detail.state)
+// @relates(feature.map.peek.card)
 // @relates(core.ui.icons)
+// @relates(core.i18n.strings)
+// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Cuerpo visual del detalle de museo con fotografía real AsyncImage e iconos SVG sin emojis)
+// @desc(Cuerpo visual del detalle de museo con fotografía real AsyncImage, bandera de país, encabezados TalkBack e iconos SVG)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.detail.components
 
@@ -36,12 +39,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import cl.duoc.iberomuseos.R
+import cl.duoc.iberomuseos.core.accessibility.a11yHeader
+import cl.duoc.iberomuseos.core.i18n.appStrings
 import cl.duoc.iberomuseos.core.theme.LocalSpacing
 import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
+import cl.duoc.iberomuseos.features.map.ui.components.countryFlag
 import cl.duoc.iberomuseos.features.map.ui.detail.MuseumDetailUiState
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -56,6 +60,7 @@ fun MuseumDetailBody(
     modifier: Modifier = Modifier,
 ) {
     val s = LocalSpacing.current
+    val mapStr = appStrings.map
     val photoUrl = item.imageUrl?.takeIf { it.isNotBlank() } ?: DEFAULT_MUSEUM_PHOTO
 
     Column(
@@ -83,7 +88,11 @@ fun MuseumDetailBody(
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
                 modifier = Modifier.align(Alignment.BottomStart).padding(s.sm),
             ) {
-                Text(text = "${item.city} · ${item.country}", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                Text(
+                    text = "${countryFlag(item.country)} ${item.city} · ${item.country}",
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
             }
         }
 
@@ -93,7 +102,7 @@ fun MuseumDetailBody(
                 .padding(s.md),
             verticalArrangement = Arrangement.spacedBy(s.sm),
         ) {
-            Text(text = item.name, style = MaterialTheme.typography.headlineSmall)
+            Text(text = item.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11yHeader())
             Text(
                 text = "Tipología: ${item.typology}",
                 style = MaterialTheme.typography.titleSmall,
@@ -117,16 +126,17 @@ fun MuseumDetailBody(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = "${stringResource(R.string.museum_detail_coordinates)} ${item.coordinatesLabel}",
+                        text = "${mapStr.coordinatesLabel} ${item.coordinatesLabel}",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
 
             Text(
-                text = stringResource(R.string.museum_detail_virtual_project),
+                text = mapStr.virtualProjectTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
+                modifier = Modifier.a11yHeader(),
             )
             Text(
                 text = item.description,
@@ -136,9 +146,10 @@ fun MuseumDetailBody(
 
             if (item.specialties.isNotEmpty()) {
                 Text(
-                    text = stringResource(R.string.museum_detail_specialties),
+                    text = mapStr.specialtiesTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    modifier = Modifier.a11yHeader(),
                 )
                 Row(
                     modifier = Modifier

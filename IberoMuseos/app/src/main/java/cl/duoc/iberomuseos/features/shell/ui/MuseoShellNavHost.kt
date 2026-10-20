@@ -18,7 +18,7 @@
 // @relates(feature.orders.route)
 // @relates(feature.cart.route)
 // @relates(settings.route)
-// @desc(NavHost del Shell central conectado con CartSessionStore Room, reinicio de Catalogo y todas las rutas de la app)
+// @desc(NavHost del Shell central: Carrito navega directo a Pasarela de Pago (Checkout), mientras Envíos opera como simulador logístico independiente)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
@@ -114,20 +114,14 @@ fun MuseoShellNavHost(
             MapRoute()
         }
         composable(Destination.SHIPPING.route) {
-            ShippingRoute(
-                onProceedToCheckout = { courierName, shippingClp ->
-                    selectedCourier = courierName
-                    selectedShippingCost = shippingClp
-                    onNavigateTo(Destination.CHECKOUT)
-                },
-            )
+            ShippingRoute()
         }
         composable(Destination.ORDERS.route) {
             OrdersRoute(onExploreCatalog = { onNavigateTo(Destination.CATALOG) })
         }
         composable(Destination.CART.route) {
             CartRoute(
-                onContinueToShipping = { onNavigateTo(Destination.SHIPPING) },
+                onContinueToShipping = { onNavigateTo(Destination.CHECKOUT) },
                 onExploreCatalog = { onNavigateTo(Destination.CATALOG) },
             )
         }

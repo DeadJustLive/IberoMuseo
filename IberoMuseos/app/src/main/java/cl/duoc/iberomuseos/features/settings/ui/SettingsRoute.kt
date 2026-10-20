@@ -21,14 +21,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.iberomuseos.features.settings.viewmodel.SettingsViewModel
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
-/**
- * Composable stateful de Configuración y Perfil: observa el [SettingsViewModel] y delega el render
- * en el [SettingsScreen] stateless.
- *
- * El estado efímero del diálogo de reset (`showResetDialog`) se recuerda entre recomposiciones y
- * sobrevive a la rotación con `rememberSaveable`, de modo que el Screen queda sin estado propio.
- * [onOpenDebugPanel] es el punto de acceso al panel compartido de simulaciones de US-17 (T19).
- */
 @Composable
 fun SettingsRoute(
     onNavigateTo: (Destination) -> Unit,
@@ -50,6 +42,7 @@ fun SettingsRoute(
             onResetRequest = { showResetDialog = true },
             onResetConfirm = { showResetDialog = false /* TODO(T14/T15): purgar datos locales */ },
             onResetDismiss = { showResetDialog = false },
+            onLanguageChange = viewModel::onLanguageChange,
         ),
         showResetDialog = showResetDialog,
         modifier = modifier,

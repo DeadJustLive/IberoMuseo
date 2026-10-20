@@ -2,19 +2,13 @@
 // @id(settings.models)
 // @kind(model)
 // @limit(lines: 40)
-// @contract(models: UserProfile)
-// @desc(Modelo del perfil sintético que encabeza la pantalla de Configuración y Perfil)
+// @contract(models: UserProfile, SettingsLanguageOption)
+// @desc(Modelo del perfil sintético y opciones de idioma/escritura adaptativa ES/PT/EN/ZH para Configuración)
 // @pca:end
 package cl.duoc.iberomuseos.features.settings.model
 
 import androidx.compose.runtime.Immutable
 
-/**
- * Perfil sintético del usuario para la cabecera de Ajustes.
- *
- * Todos los campos son de ejemplo (Leyes N.º 21.719 y N.º 19.628): no representan a una persona
- * real. [initials] se precalcula aquí porque el avatar solo dibuja texto y la UI no deriva datos.
- */
 @Immutable
 data class UserProfile(
     val name: String,
@@ -22,3 +16,16 @@ data class UserProfile(
     val email: String,
     val initials: String,
 )
+
+/** Opciones de idioma y sistema tipográfico adaptativo (Latín Playfair+Inter vs CJK Sans-Serif). */
+enum class SettingsLanguageOption(
+    val code: String,
+    val label: String,
+    val scriptSystem: String,
+    val isCjk: Boolean,
+) {
+    ES("ES", "Español", "Playfair Display + Inter (Latín)", false),
+    PT("PT", "Português", "Playfair Display + Inter (Latín)", false),
+    EN("EN", "English", "Playfair Display + Inter (Latín)", false),
+    ZH("ZH", "中文 CJK", "Sans-Serif CJK Adaptativa", true),
+}

@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.route)
 // @kind(component)
-// @limit(lines: lines: 50)
+// @limit(lines: 50)
 // @contract(composable: HomeRoute(onNavigateTo, modifier, viewModel)
 // @relates(home.viewmodel)
 // @relates(home.screen)

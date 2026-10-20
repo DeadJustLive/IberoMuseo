@@ -8,8 +8,10 @@
 // @relates(feature.cart.itemcard)
 // @relates(feature.cart.summarycard)
 // @relates(feature.cart.cleardialog)
+// @relates(core.i18n.strings)
+// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Pantalla stateless del Carrito: renderiza Loading/Success/Empty/Error, SnackbarHost de deshacer y diálogo de vaciado)
+// @desc(Pantalla stateless del Carrito con textos centralizados multi-idioma, encabezados semánticos TalkBack y diálogo de vaciado)
 // @pca:end
 package cl.duoc.iberomuseos.features.cart.ui
 
@@ -45,6 +47,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.R
+import cl.duoc.iberomuseos.core.accessibility.a11yHeader
+import cl.duoc.iberomuseos.core.accessibility.a11yLiveAnnouncement
+import cl.duoc.iberomuseos.core.i18n.appStrings
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.cart.ui.components.CartCapa8Banner
 import cl.duoc.iberomuseos.features.cart.ui.components.CartItemCard
@@ -54,7 +59,6 @@ import cl.duoc.iberomuseos.features.cart.ui.components.ClearCartDialog
 private val STATE_ICON_SIZE = 56.dp
 private val STATE_TEXT_MAX_WIDTH = 280.dp
 
-/** Agrupa las acciones del carrito para mantener limpia la firma de [CartScreen]. */
 data class CartActions(
     val onIncrement: (String) -> Unit,
     val onDecrement: (String) -> Unit,
@@ -67,7 +71,6 @@ data class CartActions(
     val onRetry: () -> Unit,
 )
 
-/** Pantalla stateless de Carrito (UDF / CONV-UI-02). */
 @Composable
 fun CartScreen(
     uiState: CartUiState,
@@ -100,6 +103,7 @@ private fun CartSuccessContent(
     actions: CartActions,
     modifier: Modifier = Modifier,
 ) {
+    val s = appStrings.cart
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(spacing.md),
@@ -112,13 +116,14 @@ private fun CartSuccessContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.cart_list_header),
+                    text = s.listHeader,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.a11yHeader(),
                 )
                 TextButton(onClick = actions.onClearRequest, enabled = !state.isProcessing) {
-                    Text(text = stringResource(R.string.cart_clear_action))
+                    Text(text = s.clearAction)
                 }
             }
         }
@@ -146,7 +151,7 @@ private fun CartSuccessContent(
 @Composable
 private fun CartLoadingState(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.fillMaxSize().padding(spacing.lg),
+        modifier = modifier.fillMaxSize().padding(spacing.lg).a11yLiveAnnouncement(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.md, Alignment.CenterVertically),
     ) {
@@ -161,6 +166,7 @@ private fun CartLoadingState(modifier: Modifier = Modifier) {
 
 @Composable
 private fun CartEmptyState(onExploreCatalog: () -> Unit, modifier: Modifier = Modifier) {
+    val s = appStrings.cart
     Column(
         modifier = modifier.fillMaxSize().padding(spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -172,27 +178,27 @@ private fun CartEmptyState(onExploreCatalog: () -> Unit, modifier: Modifier = Mo
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(STATE_ICON_SIZE),
         )
-        Text(text = stringResource(R.string.cart_empty_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+        Text(text = s.emptyTitle, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.a11yHeader())
         Text(
-            text = stringResource(R.string.cart_empty_message),
+            text = s.emptyMessage,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = STATE_TEXT_MAX_WIDTH),
         )
-        Button(onClick = onExploreCatalog) { Text(text = stringResource(R.string.cart_empty_cta)) }
+        Button(onClick = onExploreCatalog) { Text(text = s.emptyCta) }
     }
 }
 
 @Composable
 private fun CartErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.fillMaxSize().padding(spacing.lg),
+        modifier = modifier.fillMaxSize().padding(spacing.lg).a11yLiveAnnouncement(assertive = true),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.md, Alignment.CenterVertically),
     ) {
         Icon(imageVector = Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(STATE_ICON_SIZE))
-        Text(text = stringResource(R.string.cart_error_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+        Text(text = stringResource(R.string.cart_error_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center, modifier = Modifier.a11yHeader())
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
@@ -200,6 +206,6 @@ private fun CartErrorState(message: String, onRetry: () -> Unit, modifier: Modif
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = STATE_TEXT_MAX_WIDTH),
         )
-        OutlinedButton(onClick = onRetry) { Text(text = stringResource(R.string.cart_retry)) }
+        OutlinedButton(onClick = onRetry) { Text(text = appStrings.home.retryButton) }
     }
 }

@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.models)
 // @kind(model)
-// @limit(lines: lines: 70)
+// @limit(lines: 70)
 // @contract(models: HomePanel, ActiveOrderSummary, FeaturedCourse, RecentItemKind, RecentlyViewedItem)
 // @relates(feature.shell.destination)
 // @desc(Modelos de presentación del Home: panel visual, resumen de solicitud activa y curso destacado)

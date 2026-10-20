@@ -7,8 +7,10 @@
 // @relates(feature.orders.model)
 // @relates(feature.orders.detaildialog)
 // @relates(core.ui.icons)
+// @relates(core.i18n.strings)
+// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Pantalla stateless de Mis Pedidos con tarjetas de estado, iconos SVG, barra de laboratorio, estados Empty/Loading/Error y detalle)
+// @desc(Pantalla stateless de Mis Pedidos con textos centralizados multi-idioma, tarjetas accesibles TalkBack e iconos SVG)
 // @pca:end
 package cl.duoc.iberomuseos.features.orders.ui
 
@@ -44,6 +46,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import cl.duoc.iberomuseos.core.accessibility.a11yHeader
+import cl.duoc.iberomuseos.core.accessibility.a11yLiveAnnouncement
+import cl.duoc.iberomuseos.core.accessibility.a11yMergedCard
+import cl.duoc.iberomuseos.core.accessibility.formatSpokenClp
+import cl.duoc.iberomuseos.core.i18n.appStrings
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.orders.model.OrderSummary
@@ -102,8 +109,13 @@ fun OrderSummaryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val s = appStrings.orders
+    val spoken = "${s.orderPrefix} ${order.code}, estado ${order.status.label}, courier ${order.courierLabel}, total ${formatSpokenClp(order.totalClp)}. ${s.tapToViewTracking}"
     Card(
-        modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = modifier
+            .fillMaxWidth()
+            .a11yMergedCard(spokenSummary = spoken, stateLabel = order.status.label, isButton = true)
+            .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
@@ -111,7 +123,7 @@ fun OrderSummaryCard(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
                     Icon(imageVector = MuseoIcons.OrdersReceipt, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                    Text(text = "Pedido ${order.code}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(text = "${s.orderPrefix} ${order.code}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }
                 OrderStatusBadge(status = order.status)
             }
@@ -122,7 +134,7 @@ fun OrderSummaryCard(
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Toca para ver trazabilidad", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(text = s.tapToViewTracking, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(text = "${formatOrderClp(order.totalClp)} CLP", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             }
         }
@@ -131,22 +143,23 @@ fun OrderSummaryCard(
 
 @Composable
 private fun OrdersLoadingView(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxSize().padding(spacing.lg), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.md, Alignment.CenterVertically)) {
+    Column(modifier = modifier.fillMaxSize().padding(spacing.lg).a11yLiveAnnouncement(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.md, Alignment.CenterVertically)) {
         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-        Text(text = "Sincronizando historial de pedidos desde Room...", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(text = appStrings.orders.loadingOrders, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 private fun OrdersEmptyView(onExploreCatalog: () -> Unit, modifier: Modifier = Modifier) {
+    val s = appStrings.orders
     Column(modifier = modifier.fillMaxSize().padding(spacing.lg), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.md, Alignment.CenterVertically)) {
         Icon(imageVector = MuseoIcons.OrdersReceipt, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
-        Text(text = "Aún no tienes pedidos registrados", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
-        Text(text = "Cuando adquieras cursos virtuales o materiales de conservación, podrás seguir su trazabilidad aquí.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(text = s.emptyOrdersTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.a11yHeader())
+        Text(text = s.emptyOrdersSubtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Button(onClick = onExploreCatalog) {
             Icon(imageVector = MuseoIcons.Museum, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text(text = "Ir al Catálogo")
+            Text(text = s.goToCatalogButton)
         }
     }
 }
@@ -158,15 +171,16 @@ private fun OrdersErrorView(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+    val s = appStrings.orders
+    Column(modifier = modifier.fillMaxSize().padding(spacing.md).a11yLiveAnnouncement(assertive = true), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
                     Icon(imageVector = MuseoIcons.CloudOffline, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(18.dp))
-                    Text(text = "Sin conexión con API · Mostrando respaldo local (Room SQLite)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                    Text(text = s.offlineFallbackBanner, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.a11yHeader())
                 }
                 Text(text = state.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
-                OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(text = "Reintentar sincronización") }
+                OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(text = appStrings.home.retryButton) }
             }
         }
         state.cachedOrders.forEach { order ->

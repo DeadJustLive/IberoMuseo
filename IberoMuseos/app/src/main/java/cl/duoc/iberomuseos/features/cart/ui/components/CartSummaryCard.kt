@@ -5,8 +5,10 @@
 // @contract(composable: CartSummaryCard(totals, isProcessing, onContinue, onExploreCatalog, modifier)
 // @relates(feature.cart.model)
 // @relates(feature.cart.itemcard)
+// @relates(core.i18n.strings)
+// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Banner anti-error Capa 8 y tarjeta de resumen del pedido con subtotal, peso físico, envío, total y acciones)
+// @desc(Banner anti-error Capa 8 y tarjeta de resumen del pedido con paso directo a Pasarela de Pago exclusiva del carrito)
 // @pca:end
 package cl.duoc.iberomuseos.features.cart.ui.components
 
@@ -33,10 +35,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import cl.duoc.iberomuseos.R
+import cl.duoc.iberomuseos.core.accessibility.a11yHeader
+import cl.duoc.iberomuseos.core.i18n.appStrings
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.cart.model.CartTotals
 
-/** Banner anti-error Capa 8 obligatorio: aclara que el envío aplica solo a productos físicos. */
 @Composable
 fun CartCapa8Banner(modifier: Modifier = Modifier) {
     Surface(
@@ -52,7 +55,7 @@ fun CartCapa8Banner(modifier: Modifier = Modifier) {
             Icon(
                 imageVector = Icons.Outlined.Info,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                tint = MaterialTheme.colorScheme.primary,
             )
             Text(
                 text = stringResource(R.string.cart_capa8_banner),
@@ -63,7 +66,6 @@ fun CartCapa8Banner(modifier: Modifier = Modifier) {
     }
 }
 
-/** Tarjeta de Resumen del Pedido con totales y acciones principales (CMP-EVT-01). */
 @Composable
 fun CartSummaryCard(
     totals: CartTotals,
@@ -72,6 +74,7 @@ fun CartSummaryCard(
     onExploreCatalog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val s = appStrings.cart
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -79,10 +82,11 @@ fun CartSummaryCard(
     ) {
         Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             Text(
-                text = stringResource(R.string.cart_summary_title),
+                text = s.summaryTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.a11yHeader(),
             )
             SummaryRow(
                 label = stringResource(R.string.cart_summary_items_label),
@@ -96,7 +100,7 @@ fun CartSummaryCard(
                 )
             }
             val shippingText = if (totals.physicalWeightKg > 0.0) {
-                stringResource(R.string.cart_summary_shipping_calculated)
+                "Se elige en el paso de pago"
             } else {
                 stringResource(R.string.cart_summary_shipping_not_applicable)
             }
@@ -122,10 +126,10 @@ fun CartSummaryCard(
             }
             Column(modifier = Modifier.padding(top = spacing.xxs), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Button(onClick = onContinue, enabled = !isProcessing, modifier = Modifier.fillMaxWidth()) {
-                    Text(text = stringResource(R.string.cart_cta_continue))
+                    Text(text = "Continuar al pago y despacho")
                 }
                 TextButton(onClick = onExploreCatalog, enabled = !isProcessing, modifier = Modifier.fillMaxWidth()) {
-                    Text(text = stringResource(R.string.cart_cta_explore))
+                    Text(text = s.keepShopping)
                 }
             }
         }

@@ -1,14 +1,14 @@
 // @pca:start
 // @id(feature.catalog.screen)
 // @kind(component)
-// @limit(lines: lines: 180)
+// @limit(lines: 165)
 // @contract(composable: CatalogScreen(uiState, cards, query, selectedTab, onTabSelected, onQueryChanged, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier, isCategoryHomeMode, countsByCategory, selectedCategory, onSelectCategory, onShowAllProducts, onBackToCategories, onOpenFavorites, onOpenScanner, hasActiveFilters)
 // @relates(feature.catalog.route)
 // @relates(feature.catalog.state)
 // @relates(core.theme)
 // @relates(feature.catalog.itemcard)
 // @relates(feature.catalog.statecontent)
-// @desc(CatalogScreen stateless sin TopAppBar duplicado, con fila de buscador + Filtro/Favoritos/Escáner vectoriales y flujo de 2 niveles)
+// @desc(CatalogScreen stateless con accesibilidad TalkBack en barra de búsqueda/filtros y flujo de 2 niveles)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui
 
@@ -39,16 +39,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.catalog.ui.components.CatalogStateContent
 
-enum class CatalogTabType(val label: String) {
-    COURSES("Cursos"),
-    MATERIALS("Materiales"),
-    PUBLICATIONS("Publicaciones")
-}
+enum class CatalogTabType(val label: String) { COURSES("Cursos"), MATERIALS("Materiales"), PUBLICATIONS("Publicaciones") }
 
 data class CatalogCardModel(
     val id: String,
@@ -82,11 +80,8 @@ fun CatalogSearchBar(
     hasActiveFilters: Boolean,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    val filterDesc = if (hasActiveFilters) "Abrir filtros del catálogo, hay filtros activos" else "Abrir filtros del catálogo, sin filtros activos"
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             modifier = Modifier.weight(1f),
             value = query,
@@ -96,26 +91,21 @@ fun CatalogSearchBar(
             singleLine = true,
             shape = MaterialTheme.shapes.extraLarge
         )
-        if (hasActiveFilters) {
-            FilledIconButton(onClick = onFilterClick, modifier = Modifier.size(48.dp)) {
-                BadgedBox(badge = { Badge() }) {
-                    Icon(imageVector = Icons.Default.Build, contentDescription = "Filtros activos del catálogo")
-                }
+        FilledIconButton(
+            onClick = onFilterClick,
+            modifier = Modifier.size(48.dp).semantics {
+                stateDescription = if (hasActiveFilters) "Filtros activos" else "Sin filtros activos"
             }
-        } else {
-            FilledTonalIconButton(onClick = onFilterClick, modifier = Modifier.size(48.dp)) {
-                Icon(
-                    imageVector = Icons.Default.Build,
-                    contentDescription = "Filtros del catálogo",
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
+        ) {
+            BadgedBox(badge = { if (hasActiveFilters) Badge() }) {
+                Icon(imageVector = Icons.Default.Build, contentDescription = filterDesc)
             }
         }
         FilledTonalIconButton(onClick = onOpenFavorites, modifier = Modifier.size(48.dp)) {
-            Icon(imageVector = Icons.Default.Favorite, contentDescription = "Mis Favoritos", tint = MaterialTheme.colorScheme.error)
+            Icon(imageVector = Icons.Default.Favorite, contentDescription = "Abrir mis favoritos guardados", tint = MaterialTheme.colorScheme.error)
         }
         FilledTonalIconButton(onClick = onOpenScanner, modifier = Modifier.size(48.dp)) {
-            Icon(imageVector = BarcodeScannerIcon, contentDescription = "Escáner QR / Código de barras")
+            Icon(imageVector = BarcodeScannerIcon, contentDescription = "Abrir escáner de código QR o código de barras")
         }
     }
 }
@@ -145,26 +135,16 @@ fun CatalogScreen(
     hasActiveFilters: Boolean = false
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = spacing.md, vertical = spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm)
-        ) {
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = spacing.md, vertical = spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
             CatalogSearchBar(query, onQueryChanged, onFilterClick, onOpenFavorites, onOpenScanner, hasActiveFilters)
             CatalogStateContent(
                 modifier = Modifier.fillMaxSize().weight(1f),
-                uiState = uiState,
-                cards = cards,
-                isCategoryHomeMode = isCategoryHomeMode,
-                countsByCategory = countsByCategory,
-                selectedCategory = selectedCategory,
-                onSelectCategory = onSelectCategory,
-                onShowAllProducts = onShowAllProducts,
-                onBackToCategories = onBackToCategories,
-                onFilterClick = onFilterClick,
-                onItemClick = onItemClick,
-                onToggleFavorite = onToggleFavorite,
-                onAddToCart = onAddToCart,
-                onRetry = onRetry
+                uiState = uiState, cards = cards, isCategoryHomeMode = isCategoryHomeMode,
+                countsByCategory = countsByCategory, selectedCategory = selectedCategory,
+                onSelectCategory = onSelectCategory, onShowAllProducts = onShowAllProducts,
+                onBackToCategories = onBackToCategories, onFilterClick = onFilterClick,
+                onItemClick = onItemClick, onToggleFavorite = onToggleFavorite,
+                onAddToCart = onAddToCart, onRetry = onRetry
             )
         }
     }

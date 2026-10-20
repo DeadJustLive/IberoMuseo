@@ -1,13 +1,16 @@
 // @pca:start
 // @id(feature.map.floating.topbar)
 // @kind(component)
-// @limit(lines: 175)
+// @limit(lines: 185)
 // @contract(composable: MapFloatingTopBar(searchQuery, onSearchQueryChange, activeCount, allMuseums, selectedCountry, onCountrySelected, modifier)
 // @relates(feature.map.screen)
 // @relates(feature.map.model)
+// @relates(feature.map.peek.card)
 // @relates(core.ui.icons)
+// @relates(core.i18n.strings)
+// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Barra superior flotante de mapa con emblema SVG, buscador y carrusel de chips por país)
+// @desc(Barra superior flotante de mapa con emblema SVG, buscador centralizado, chips de países con banderas y etiquetas semánticas TalkBack)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.components
 
@@ -39,8 +42,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import cl.duoc.iberomuseos.core.accessibility.a11yMergedCard
+import cl.duoc.iberomuseos.core.i18n.appStrings
 import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.map.model.VirtualMuseum
 
@@ -54,6 +61,9 @@ fun MapFloatingTopBar(
     onCountrySelected: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val s = appStrings.map
+    val a11y = appStrings.a11y
+
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -69,7 +79,7 @@ fun MapFloatingTopBar(
             ) {
                 Icon(
                     imageVector = MuseoIcons.Museum,
-                    contentDescription = "Museo",
+                    contentDescription = appStrings.home.brandName,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp),
                 )
@@ -89,14 +99,14 @@ fun MapFloatingTopBar(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Search,
-                        contentDescription = "Buscar",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
                     Box(modifier = Modifier.weight(1f)) {
                         if (searchQuery.isEmpty()) {
                             Text(
-                                text = "Buscar museo o ciudad...",
+                                text = s.searchPlaceholder,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -107,7 +117,7 @@ fun MapFloatingTopBar(
                             singleLine = true,
                             textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = s.searchPlaceholder },
                         )
                     }
                     Surface(
@@ -115,7 +125,7 @@ fun MapFloatingTopBar(
                         color = MaterialTheme.colorScheme.primaryContainer,
                     ) {
                         Text(
-                            text = "$activeCount museos",
+                            text = s.activeMuseumsBadge(activeCount),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -137,18 +147,24 @@ fun MapFloatingTopBar(
             modifier = Modifier.fillMaxWidth(),
         ) {
             item {
+                val allSelected = selectedCountry == null
                 MapFilterChip(
-                    label = "Todos",
-                    selected = selectedCountry == null,
+                    label = "🌎 ${s.filterAll} (${allMuseums.size})",
+                    selected = allSelected,
+                    spokenLabel = a11y.filterCountrySpoken(s.filterAll, allMuseums.size),
+                    spokenState = if (allSelected) a11y.selectedState else a11y.notSelectedState,
                     onClick = { onCountrySelected(null) },
                 )
             }
             items(countriesWithCount) { (country, count) ->
-                val code = countryFlag(country)
+                val flag = countryFlag(country)
+                val isSelected = selectedCountry == country
                 MapFilterChip(
-                    label = "[$code] $country ($count)",
-                    selected = selectedCountry == country,
-                    onClick = { onCountrySelected(if (selectedCountry == country) null else country) },
+                    label = "$flag $country ($count)",
+                    selected = isSelected,
+                    spokenLabel = a11y.filterCountrySpoken(country, count),
+                    spokenState = if (isSelected) a11y.selectedState else a11y.notSelectedState,
+                    onClick = { onCountrySelected(if (isSelected) null else country) },
                 )
             }
         }
@@ -156,13 +172,21 @@ fun MapFloatingTopBar(
 }
 
 @Composable
-private fun MapFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun MapFilterChip(
+    label: String,
+    selected: Boolean,
+    spokenLabel: String,
+    spokenState: String,
+    onClick: () -> Unit,
+) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
         border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 3.dp,
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier
+            .a11yMergedCard(spokenSummary = spokenLabel, stateLabel = spokenState, isButton = true)
+            .clickable(onClick = onClick),
     ) {
         Text(
             text = label,

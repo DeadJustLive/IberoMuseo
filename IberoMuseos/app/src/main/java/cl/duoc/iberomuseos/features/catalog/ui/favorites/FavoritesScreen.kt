@@ -7,7 +7,7 @@
 // @relates(feature.catalog.favorites.route)
 // @relates(feature.catalog.model)
 // @relates(core.theme)
-// @desc(Pantalla stateless de Mis Favoritos: lista de tarjetas con imagen por URL, iconos vectoriales, Añadir al carrito, Quitar y estados Empty/Loading/Error)
+// @desc(Pantalla stateless de Mis Favoritos: lista de tarjetas con imagen por URL, iconos vectoriales y soporte TalkBack)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.favorites
 
@@ -44,6 +44,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -83,14 +87,12 @@ fun FavoritesScreen(
                     Text("Tu lista de favoritos está vacía", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
                         text = "Marca con el icono de corazón los cursos o materiales del catálogo para guardarlos y revisarlos más tarde.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Button(onClick = onExploreCatalog, modifier = Modifier.fillMaxWidth()) { Text("Explorar catálogo") }
                 }
                 is FavoritesUiState.Error -> Column(
-                    modifier = Modifier.fillMaxWidth().padding(spacing.lg),
+                    modifier = Modifier.fillMaxWidth().padding(spacing.lg).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(spacing.sm)
                 ) {
@@ -102,18 +104,9 @@ fun FavoritesScreen(
                         Text("Reintentar")
                     }
                 }
-                is FavoritesUiState.Success -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(spacing.md),
-                    verticalArrangement = Arrangement.spacedBy(spacing.sm)
-                ) {
+                is FavoritesUiState.Success -> LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                     items(items = uiState.items, key = { it.id }) { product ->
-                        FavoriteItemCard(
-                            product = product,
-                            onItemClick = { onItemClick(product.id) },
-                            onAddToCart = { onAddToCart(product.id) },
-                            onRemoveFavorite = { onRemoveFavorite(product.id) }
-                        )
+                        FavoriteItemCard(product, { onItemClick(product.id) }, { onAddToCart(product.id) }, { onRemoveFavorite(product.id) })
                     }
                 }
             }
@@ -130,16 +123,19 @@ private fun FavoriteItemCard(
     modifier: Modifier = Modifier
 ) {
     val fallback = ColorPainter(MaterialTheme.colorScheme.surfaceVariant)
-    Surface(onClick = onItemClick, modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
+    Surface(
+        onClick = onItemClick,
+        modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            contentDescription = "${product.title}, ${product.modalityBadge}, precio ${formatClpPrice(product.price)} pesos"
+        },
+        shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp
+    ) {
         Column(modifier = Modifier.fillMaxWidth().padding(spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current).data(product.imageUrl).crossfade(true).build(),
-                    contentDescription = product.title,
-                    placeholder = fallback,
-                    error = fallback,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(64.dp).clip(MaterialTheme.shapes.small)
+                    contentDescription = null, placeholder = fallback, error = fallback,
+                    contentScale = ContentScale.Crop, modifier = Modifier.size(64.dp).clip(MaterialTheme.shapes.small)
                 )
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                     Text(product.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
@@ -149,7 +145,7 @@ private fun FavoriteItemCard(
                     Text("${formatClpPrice(product.price)} CLP", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
                 IconButton(onClick = onRemoveFavorite) {
-                    Icon(Icons.Filled.Favorite, contentDescription = "Quitar de favoritos", tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Filled.Favorite, contentDescription = "Quitar ${product.title} de favoritos", tint = MaterialTheme.colorScheme.error)
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalAlignment = Alignment.CenterVertically) {

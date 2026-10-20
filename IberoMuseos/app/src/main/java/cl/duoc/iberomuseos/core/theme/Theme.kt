@@ -7,7 +7,10 @@
 // @relates(core.theme.type)
 // @relates(core.theme.shape)
 // @relates(core.theme.spacing)
-// @desc(Tema dark-only global que orquesta color, tipografía, formas y espaciado de la marca)
+// @relates(core.i18n.language)
+// @relates(core.i18n.strings)
+// @relates(core.i18n.translations)
+// @desc(Tema dark-only global que provee colores, formas, espaciado, diccionario multi-idioma LocalAppStrings y tipografía adaptativa por idioma)
 // @pca:end
 package cl.duoc.iberomuseos.core.theme
 
@@ -23,23 +26,36 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import cl.duoc.iberomuseos.core.i18n.AppTranslations
+import cl.duoc.iberomuseos.core.i18n.LanguageManager
+import cl.duoc.iberomuseos.core.i18n.LocalAppStrings
 
 /**
- * Tema único de IberoMuseos (dark-only: la marca no contempla modo claro).
- * Aplica la paleta, la tipografía y las formas de la marca, y publica el espaciado
- * vía [LocalSpacing] para que cualquier Composable lo consuma con `spacing`.
+ * Tema global de IberoMuseos (dark-only).
+ * Observa [LanguageManager.languageFlow] para publicar el diccionario [LocalAppStrings] del idioma
+ * activo y conmutar automáticamente la tipografía ([typographyForScript]) cuando se selecciona un
+ * sistema de escritura no latino como Chino Simplificado (CJK).
  */
 @Composable
 fun IberoMuseosTheme(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalSpacing provides Spacing()) {
+    val currentLanguage by LanguageManager.languageFlow.collectAsState()
+    val strings = AppTranslations.forLanguage(currentLanguage)
+    val adaptiveTypography = typographyForScript(currentLanguage.scriptType)
+
+    CompositionLocalProvider(
+        LocalSpacing provides Spacing(),
+        LocalAppStrings provides strings,
+    ) {
         MaterialTheme(
             colorScheme = IberoMuseosDarkColorScheme,
-            typography = IberoMuseosTypography,
+            typography = adaptiveTypography,
             shapes = IberoMuseosShapes,
             content = content,
         )

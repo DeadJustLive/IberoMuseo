@@ -1,12 +1,12 @@
 // @pca:start
 // @id(home.recentlyviewed)
 // @kind(component)
-// @limit(lines: lines: 160)
+// @limit(lines: 160)
 // @contract(composable: RecentlyViewedSection(items, onItemClick, modifier))
 // @relates(home.models)
 // @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Carrusel horizontal centralizado Vistos recientemente en Inicio con cursos, productos y museos visitados)
+// @desc(Carrusel horizontal centralizado Vistos recientemente en Inicio con soporte de accesibilidad TalkBack)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.ui.components
 
@@ -35,6 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,7 +60,7 @@ fun RecentlyViewedSection(
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = spacing.xs),
+            modifier = Modifier.fillMaxWidth().padding(top = spacing.xs).semantics { heading() },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.xs),
         ) {
@@ -101,7 +104,10 @@ private fun RecentlyViewedCard(
     Card(
         modifier = Modifier
             .width(165.dp)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                contentDescription = "${item.kind.badgeLabel} visto recientemente: ${item.title}, ${item.subtitle}. Toca dos veces para abrir"
+            },
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -115,7 +121,7 @@ private fun RecentlyViewedCard(
             ) {
                 AsyncImage(
                     model = item.imageUrl,
-                    contentDescription = item.title,
+                    contentDescription = null,
                     contentScale = ContentScale.Crop,
                     placeholder = ColorPainter(fallbackColor),
                     error = ColorPainter(fallbackColor),
@@ -131,39 +137,14 @@ private fun RecentlyViewedCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Icon(
-                            imageVector = badgeIcon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(12.dp),
-                        )
-                        Text(
-                            text = item.kind.badgeLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                        Icon(imageVector = badgeIcon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(12.dp))
+                        Text(text = item.kind.badgeLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
-            Column(
-                modifier = Modifier.padding(spacing.xs),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = item.title,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = item.subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Column(modifier = Modifier.padding(spacing.xs), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(text = item.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
+                Text(text = item.subtitle, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

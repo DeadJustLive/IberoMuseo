@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.screen)
 // @kind(component)
-// @limit(lines: lines: 190)
+// @limit(lines: 190)
 // @contract(composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier)
 // @relates(home.uistate)
 // @relates(home.models)
@@ -12,7 +12,7 @@
 // @relates(home.recentlyviewed)
 // @relates(feature.shell.destination)
 // @relates(core.theme)
-// @desc(Pantalla de inicio stateless: cuatro paneles de acceso, slot de solicitud o destacado y estados Loading/Empty/Error)
+// @desc(Pantalla de inicio stateless: cuatro paneles de acceso, slot de pedido o destacado, vistos recientemente y estados Loading/Empty/Error)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.ui
 
@@ -32,6 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
@@ -58,24 +61,18 @@ fun HomeScreen(
     onOpenItemDetail: (String) -> Unit = { onNavigateTo(Destination.CATALOG) },
 ) {
     when (uiState) {
-        HomeUiState.Loading -> Box(
-            modifier = modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
+        HomeUiState.Loading -> Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
-
         HomeUiState.Empty -> HomeMessage(
             message = stringResource(R.string.home_empty_message),
             modifier = modifier,
         )
-
         is HomeUiState.Error -> HomeError(
             message = uiState.message,
             onRetry = onRetry,
             modifier = modifier,
         )
-
         is HomeUiState.Success -> HomeContent(
             state = uiState,
             recentlyViewed = recentlyViewed,
@@ -102,20 +99,12 @@ private fun HomeContent(
     ) {
         panels.getOrNull(0)?.let { hero ->
             item(key = "hero") {
-                ArtPanel(
-                    panel = hero,
-                    onClick = { onNavigateTo(hero.destination) },
-                    panelHeight = HERO_PANEL_HEIGHT,
-                )
+                ArtPanel(panel = hero, onClick = { onNavigateTo(hero.destination) }, panelHeight = HERO_PANEL_HEIGHT)
             }
         }
         panels.getOrNull(1)?.let { wide ->
             item(key = "wide") {
-                ArtPanel(
-                    panel = wide,
-                    onClick = { onNavigateTo(wide.destination) },
-                    panelHeight = WIDE_PANEL_HEIGHT,
-                )
+                ArtPanel(panel = wide, onClick = { onNavigateTo(wide.destination) }, panelHeight = WIDE_PANEL_HEIGHT)
             }
         }
         val dualPanels = panels.drop(2).take(2)
@@ -162,34 +151,20 @@ private fun HomeContent(
 
 @Composable
 private fun HomeMessage(message: String, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize().padding(spacing.lg),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Box(modifier = modifier.fillMaxSize().padding(spacing.lg), contentAlignment = Alignment.Center) {
+        Text(text = message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
 private fun HomeError(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.fillMaxSize().padding(spacing.lg),
+        modifier = modifier.fillMaxSize().padding(spacing.lg).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Button(
-            onClick = onRetry,
-            modifier = Modifier.padding(top = spacing.md),
-        ) {
+        Text(text = message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Button(onClick = onRetry, modifier = Modifier.padding(top = spacing.md)) {
             Text(text = stringResource(R.string.home_retry))
         }
     }

@@ -4,8 +4,10 @@
 // @limit(lines: 120)
 // @contract(composable: BrandTopBar(cartCount, isOffline, onCartClick, onOfflineClick, onSettingsClick, modifier)
 // @relates(core.ui.icons)
+// @relates(core.i18n.strings)
+// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Encabezado de marca del Inicio y acciones de barra superior con icono SVG de carrito con badge e icono Offline reactivo)
+// @desc(Encabezado de marca del Inicio y acciones de barra superior con soporte TalkBack, textos centralizados e icono Offline reactivo)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
@@ -28,10 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.R
+import cl.duoc.iberomuseos.core.accessibility.a11yHeader
+import cl.duoc.iberomuseos.core.i18n.appStrings
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 
@@ -47,16 +49,22 @@ fun BrandTopBar(
     isOffline: Boolean = false,
     onOfflineClick: () -> Unit = {},
 ) {
+    val s = appStrings
     TopAppBar(
         modifier = modifier,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Image(
                     painter = painterResource(R.drawable.logo_museo),
-                    contentDescription = stringResource(R.string.home_logo_content_description),
+                    contentDescription = null,
                     modifier = Modifier.size(BRAND_LOGO_SIZE).clip(MaterialTheme.shapes.small),
                 )
-                Text(text = stringResource(R.string.home_brand_name), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    text = s.home.brandName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.a11yHeader(),
+                )
             }
         },
         actions = {
@@ -81,20 +89,30 @@ fun ShellTopBarActions(
     onOfflineClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
+    val s = appStrings
     if (isOffline) {
         IconButton(onClick = onOfflineClick) {
-            Icon(imageVector = MuseoIcons.CloudOffline, contentDescription = "Modo sin conexión activo", tint = MaterialTheme.colorScheme.error)
+            Icon(
+                imageVector = MuseoIcons.CloudOffline,
+                contentDescription = s.a11y.offlineActiveSpoken,
+                tint = MaterialTheme.colorScheme.error,
+            )
         }
     }
     if (showCartIcon) {
         IconButton(onClick = onCartClick) {
             BadgedBox(badge = { if (cartCount > 0) Badge { Text(text = cartCount.toString()) } }) {
-                val cd = if (cartCount > 0) pluralStringResource(R.plurals.home_cart_items, cartCount, cartCount) else stringResource(R.string.home_cart_content_description)
-                Icon(imageVector = MuseoIcons.Cart, contentDescription = cd)
+                Icon(
+                    imageVector = MuseoIcons.Cart,
+                    contentDescription = s.a11y.cartButtonSpoken(cartCount),
+                )
             }
         }
     }
     IconButton(onClick = onSettingsClick) {
-        Icon(imageVector = Icons.Filled.Settings, contentDescription = stringResource(R.string.home_settings_content_description))
+        Icon(
+            imageVector = Icons.Filled.Settings,
+            contentDescription = s.settings.screenTitle,
+        )
     }
 }

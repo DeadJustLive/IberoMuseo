@@ -7,7 +7,7 @@
 // @relates(feature.auth.state)
 // @relates(feature.auth.screen)
 // @relates(core.theme)
-// @desc(Sub-componentes reutilizables de Autenticación: cabecera con logo, pestañas, chips de rol, consentimiento Ley 21.719 y banners de API)
+// @desc(Sub-componentes reutilizables de Autenticación con soporte TalkBack: liveRegion en banners y stateDescription en consentimiento Ley 21.719)
 // @pca:end
 package cl.duoc.iberomuseos.features.auth.ui.components
 
@@ -40,6 +40,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -51,45 +56,18 @@ import cl.duoc.iberomuseos.features.auth.ui.AuthUiState
 
 @Composable
 fun AuthBrandHeader(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(spacing.xs)
-    ) {
-        Image(
-            painter = painterResource(R.drawable.logo_museo),
-            contentDescription = "Logo Museo de los Museos",
-            modifier = Modifier.size(72.dp).clip(MaterialTheme.shapes.large)
-        )
-        Text("Museo de los Museos", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
-        Text(
-            text = "Red Iberoamericana de Conservación, Formación y Patrimonio",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
+    Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        Image(painter = painterResource(R.drawable.logo_museo), contentDescription = "Logo Museo de los Museos", modifier = Modifier.size(72.dp).clip(MaterialTheme.shapes.large))
+        Text("Museo de los Museos", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.semantics { heading() })
+        Text("Red Iberoamericana de Conservación, Formación y Patrimonio", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 fun AuthModeTabs(selectedMode: AuthMode, enabled: Boolean, onSwitchMode: (AuthMode) -> Unit, modifier: Modifier = Modifier) {
-    TabRow(
-        selectedTabIndex = selectedMode.ordinal,
-        modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium),
-        containerColor = MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        Tab(
-            selected = selectedMode == AuthMode.LOGIN,
-            onClick = { if (enabled) onSwitchMode(AuthMode.LOGIN) },
-            enabled = enabled,
-            text = { Text("Iniciar Sesión", style = MaterialTheme.typography.labelLarge) }
-        )
-        Tab(
-            selected = selectedMode == AuthMode.REGISTER,
-            onClick = { if (enabled) onSwitchMode(AuthMode.REGISTER) },
-            enabled = enabled,
-            text = { Text("Crear Cuenta", style = MaterialTheme.typography.labelLarge) }
-        )
+    TabRow(selectedTabIndex = selectedMode.ordinal, modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium), containerColor = MaterialTheme.colorScheme.surfaceVariant) {
+        Tab(selected = selectedMode == AuthMode.LOGIN, onClick = { if (enabled) onSwitchMode(AuthMode.LOGIN) }, enabled = enabled, text = { Text("Iniciar Sesión", style = MaterialTheme.typography.labelLarge) })
+        Tab(selected = selectedMode == AuthMode.REGISTER, onClick = { if (enabled) onSwitchMode(AuthMode.REGISTER) }, enabled = enabled, text = { Text("Crear Cuenta", style = MaterialTheme.typography.labelLarge) })
     }
 }
 
@@ -100,12 +78,7 @@ fun AuthRoleSelector(selectedRole: UserRole, enabled: Boolean, onRoleSelect: (Us
         Text("Rol / Perfil Institucional", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
             UserRole.entries.forEach { role ->
-                FilterChip(
-                    selected = role == selectedRole,
-                    onClick = { onRoleSelect(role) },
-                    enabled = enabled,
-                    label = { Text(text = role.label, style = MaterialTheme.typography.labelMedium) }
-                )
+                FilterChip(selected = role == selectedRole, onClick = { onRoleSelect(role) }, enabled = enabled, label = { Text(role.label, style = MaterialTheme.typography.labelMedium) })
             }
         }
     }
@@ -114,7 +87,9 @@ fun AuthRoleSelector(selectedRole: UserRole, enabled: Boolean, onRoleSelect: (Us
 @Composable
 fun AuthConsentBox(accepted: Boolean, enabled: Boolean, lawError: String?, onToggle: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        modifier = modifier.fillMaxWidth().clickable(enabled = enabled) { onToggle(!accepted) },
+        modifier = modifier.fillMaxWidth().clickable(enabled = enabled) { onToggle(!accepted) }.semantics {
+            stateDescription = if (accepted) "Consentimiento aceptado" else "Consentimiento pendiente, obligatorio para registrar"
+        },
         shape = MaterialTheme.shapes.medium,
         color = if (lawError != null) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant
     ) {
@@ -137,13 +112,21 @@ fun AuthConsentBox(accepted: Boolean, enabled: Boolean, lawError: String?, onTog
 @Composable
 fun AuthStatusBanner(uiState: AuthUiState, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     when (uiState) {
-        is AuthUiState.Loading -> Surface(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
+        is AuthUiState.Loading -> Surface(
+            modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.primaryContainer
+        ) {
             Row(modifier = Modifier.padding(spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                 CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
                 Text(uiState.statusMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
         }
-        is AuthUiState.Error -> Surface(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.errorContainer) {
+        is AuthUiState.Error -> Surface(
+            modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.errorContainer
+        ) {
             Column(modifier = Modifier.padding(spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
                     Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))

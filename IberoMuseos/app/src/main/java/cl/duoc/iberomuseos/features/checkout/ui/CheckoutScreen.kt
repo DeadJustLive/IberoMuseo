@@ -1,45 +1,34 @@
 // @pca:start
 // @id(feature.checkout.screen)
 // @kind(component)
-// @limit(lines: 185)
-// @contract(composable: CheckoutScreen(uiState, onSelectMethod, onToggleSimulateError, onConfirmPayment, onRetryPayment, onBackToForm, onNavigateToOrders, onNavigateHome, modifier)
+// @limit(lines: 200)
+// @contract(composable: CheckoutScreen(uiState, onSelectMethod, onToggleSimulateError, onConfirmPayment, onRetryPayment, onBackToForm, onNavigateToOrders, onNavigateHome, modifier, physicalWeightKg, courierQuotes, selectedCourierId, onSelectCourier)
 // @relates(feature.checkout.state)
 // @relates(feature.checkout.stateviews)
+// @relates(feature.shipping.model)
 // @relates(core.ui.icons)
+// @relates(core.i18n.strings)
+// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Pantalla stateless de Pasarela de Pagos T16-01 con iconos vectoriales SVG, UUID EC-04 y simulador 504)
+// @desc(Pantalla exclusiva de Pasarela de Pago del Carrito con selector de Courier integrado, medio de pago, llave UUID EC-04 y TalkBack)
 // @pca:end
 package cl.duoc.iberomuseos.features.checkout.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import cl.duoc.iberomuseos.core.accessibility.a11yHeader
+import cl.duoc.iberomuseos.core.accessibility.a11yMergedCard
+import cl.duoc.iberomuseos.core.i18n.appStrings
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.checkout.model.PaymentMethod
@@ -47,6 +36,8 @@ import cl.duoc.iberomuseos.features.checkout.ui.components.CheckoutConfirmedView
 import cl.duoc.iberomuseos.features.checkout.ui.components.CheckoutErrorView
 import cl.duoc.iberomuseos.features.checkout.ui.components.CheckoutProcessingView
 import cl.duoc.iberomuseos.features.checkout.ui.components.formatCheckoutClp
+import cl.duoc.iberomuseos.features.shipping.model.CourierQuote
+import cl.duoc.iberomuseos.features.shipping.model.CourierQuoteStatus
 
 @Composable
 fun CheckoutScreen(
@@ -59,15 +50,30 @@ fun CheckoutScreen(
     onNavigateToOrders: () -> Unit,
     onNavigateHome: () -> Unit,
     modifier: Modifier = Modifier,
+    physicalWeightKg: Double = 2.85,
+    courierQuotes: List<CourierQuote> = emptyList(),
+    selectedCourierId: String = "starken",
+    onSelectCourier: (String) -> Unit = {},
 ) {
+    val s = appStrings.checkout
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
-        Text(text = "Pasarela de Pago", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+        Text(
+            text = s.headerTitle,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.a11yHeader(),
+        )
         when (uiState) {
             is CheckoutUiState.Form -> CheckoutFormContent(
                 state = uiState,
+                physicalWeightKg = physicalWeightKg,
+                courierQuotes = courierQuotes,
+                selectedCourierId = selectedCourierId,
+                onSelectCourier = onSelectCourier,
                 onSelectMethod = onSelectMethod,
                 onToggleSimulateError = onToggleSimulateError,
                 onConfirmPayment = onConfirmPayment,
@@ -90,19 +96,56 @@ fun CheckoutScreen(
 @Composable
 private fun CheckoutFormContent(
     state: CheckoutUiState.Form,
+    physicalWeightKg: Double,
+    courierQuotes: List<CourierQuote>,
+    selectedCourierId: String,
+    onSelectCourier: (String) -> Unit,
     onSelectMethod: (PaymentMethod) -> Unit,
     onToggleSimulateError: (Boolean) -> Unit,
     onConfirmPayment: () -> Unit,
 ) {
+    val s = appStrings.checkout
+    val a11y = appStrings.a11y
+
+    if (courierQuotes.isNotEmpty() && physicalWeightKg > 0.0) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Text(
+                text = "Despacho del Pedido (${"%.2f".format(physicalWeightKg)} kg físicos)",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.a11yHeader(),
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                courierQuotes.filter { it.status is CourierQuoteStatus.Available }.forEach { quote ->
+                    val cost = (quote.status as CourierQuoteStatus.Available).totalClp
+                    val isSelected = quote.id == selectedCourierId
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { onSelectCourier(quote.id) },
+                        label = { Text(text = "${quote.name} (${formatCheckoutClp(cost)})", style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
+            }
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        Text(text = "1. Selecciona Medio de Pago", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        Text(text = s.step1SelectMethod, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.a11yHeader())
         PaymentMethod.entries.forEach { method ->
             val selected = state.selectedMethod == method
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth().clickable { onSelectMethod(method) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .a11yMergedCard(
+                        spokenSummary = "${method.title}. ${method.subtitle}",
+                        stateLabel = if (selected) a11y.selectedState else a11y.notSelectedState,
+                        isButton = true,
+                    )
+                    .clickable { onSelectMethod(method) },
             ) {
                 Row(modifier = Modifier.padding(spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
                     RadioButton(selected = selected, onClick = { onSelectMethod(method) })
@@ -117,12 +160,12 @@ private fun CheckoutFormContent(
 
     Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-            Text(text = "2. Resumen Financiero", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            SummaryPriceRow("Subtotal ítems", formatCheckoutClp(state.itemsSubtotalClp))
+            Text(text = s.step2FinancialSummary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.a11yHeader())
+            SummaryPriceRow(s.subtotalItemsLabel, formatCheckoutClp(state.itemsSubtotalClp))
             SummaryPriceRow("Despacho (${state.courierName})", formatCheckoutClp(state.shippingCostClp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Total Final a Pagar", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(text = s.totalFinalLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text(text = formatCheckoutClp(state.totalClp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xxs)) {
@@ -145,7 +188,7 @@ private fun CheckoutFormContent(
     Button(onClick = onConfirmPayment, modifier = Modifier.fillMaxWidth()) {
         Icon(imageVector = MuseoIcons.ShieldLock, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(6.dp))
-        Text(text = "Pagar y Confirmar Pedido")
+        Text(text = s.confirmAndPayButton)
     }
 }
 

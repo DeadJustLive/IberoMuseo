@@ -13,7 +13,7 @@
 // @relates(settings.group)
 // @relates(feature.shell.destination)
 // @relates(core.theme)
-// @desc(Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias, debug, legal, reset y pie)
+// @desc(Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias con idioma/escritura, debug, legal, reset y pie)
 // @pca:end
 package cl.duoc.iberomuseos.features.settings.ui
 
@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.features.settings.model.SettingsLanguageOption
 import cl.duoc.iberomuseos.features.settings.ui.components.ResetDataDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsAboutGroup
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsAccountGroup
@@ -56,17 +57,9 @@ data class SettingsActions(
     val onResetRequest: () -> Unit,
     val onResetConfirm: () -> Unit,
     val onResetDismiss: () -> Unit,
+    val onLanguageChange: (SettingsLanguageOption) -> Unit = {},
 )
 
-/**
- * Pantalla de Configuración y Perfil stateless (UDF): renderiza [uiState] y emite eventos por
- * [actions] sin conocer al ViewModel. No monta `Scaffold` ni barras —los aporta el Shell, que
- * inyecta su padding por [modifier]— y usa `LazyColumn` para el scroll.
- *
- * El estado efímero del diálogo ([showResetDialog]) vive en el Route, de modo que este composable
- * es 100 % previsualizable. El botón de reset solo pide confirmación; purgar los datos locales es
- * responsabilidad de T14/T15.
- */
 @Composable
 fun SettingsScreen(
     uiState: SettingsUiState,
@@ -93,6 +86,8 @@ fun SettingsScreen(
                 notificationsEnabled = uiState.notificationsEnabled,
                 onNotificationsChange = actions.onNotificationsChange,
                 onSyncCache = actions.onSyncCache,
+                selectedLanguage = uiState.selectedLanguage,
+                onLanguageChange = actions.onLanguageChange,
             )
         }
         if (uiState.isDebugBuild) {
@@ -135,7 +130,6 @@ fun SettingsScreen(
     }
 }
 
-/** Línea del pie legal: centrada y en el tono más tenue del tema. */
 @Composable
 private fun FooterNote(text: String, modifier: Modifier = Modifier) {
     Text(

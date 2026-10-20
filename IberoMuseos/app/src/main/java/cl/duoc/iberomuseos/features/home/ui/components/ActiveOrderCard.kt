@@ -5,7 +5,7 @@
 // @contract(composable: ActiveOrderCard(order, onClick, modifier)
 // @relates(home.models)
 // @relates(core.theme)
-// @desc(Tarjeta de trazabilidad de la solicitud activa con estado y barra de progreso)
+// @desc(Tarjeta de trazabilidad del pedido activo con estado, barra de progreso y semántica TalkBack)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.ui.components
 
@@ -28,13 +28,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.home.model.ActiveOrderSummary
 
 /**
- * Widget de trazabilidad del Home: muestra la solicitud activa con su estado y su barra de
- * progreso. Toda la tarjeta navega al destino de solicitudes.
+ * Widget de trazabilidad del Home: muestra el pedido activo con su estado y su barra de
+ * progreso. Toda la tarjeta navega al destino de pedidos con lectura unificada para TalkBack.
  */
 @Composable
 fun ActiveOrderCard(
@@ -42,10 +44,12 @@ fun ActiveOrderCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spokenDesc = "${order.title}, estado ${order.status}, progreso ${(order.progress * 100).toInt()} por ciento. ${order.detail}"
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = stringResource(R.string.home_active_order_action)) { onClick() },
+            .clickable(onClickLabel = stringResource(R.string.home_active_order_action)) { onClick() }
+            .semantics(mergeDescendants = true) { contentDescription = spokenDesc },
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
@@ -93,7 +97,6 @@ fun ActiveOrderCard(
     }
 }
 
-/** Píldora con el estado de la solicitud (p. ej. "En proceso"). */
 @Composable
 private fun StatusBadge(status: String, modifier: Modifier = Modifier) {
     Surface(
