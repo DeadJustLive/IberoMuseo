@@ -123,6 +123,50 @@
       ]
     },
     {
+      "path": "docs/backend_local_offline.md",
+      "id": "docs.backend_local_offline",
+      "kind": "doc",
+      "desc": "Especificación integral del backend local offline: Room SQLite, reglas de negocio desconectadas, sincronización y SSOT",
+      "relates": [
+        "docs.convenciones",
+        "docs.reglas_backend"
+      ]
+    },
+    {
+      "path": "docs/requerimientos_backend_servidor.md",
+      "id": "docs.requerimientos_backend_servidor",
+      "kind": "doc",
+      "desc": "Especificacion tecnica y funcional de requerimientos para el backend en el servidor REST API",
+      "relates": [
+        "docs.convenciones",
+        "docs.reglas_backend"
+      ]
+    },
+    {
+      "path": "docs/arquitectura_desacoplamiento_room_y_pagos_flow.md",
+      "id": "docs.arquitectura_desacoplamiento_room_flow",
+      "kind": "doc",
+      "desc": "Guia de desacoplamiento de Room para portabilidad KMP e integracion de pasarela Flow sin captura de datos bancarios",
+      "relates": [
+        "docs.convenciones",
+        "docs.reglas_backend",
+        "docs.backend_local_offline",
+        "docs.requerimientos_backend_servidor"
+      ]
+    },
+    {
+      "path": "docs/instrucciones_desarrollo_offline.md",
+      "id": "docs.instrucciones_desarrollo_offline",
+      "kind": "doc",
+      "desc": "Instrucciones tecnicas y paso a paso para completar el desarrollo funcional de la app en modo offline",
+      "relates": [
+        "docs.convenciones",
+        "docs.reglas_backend",
+        "docs.backend_local_offline",
+        "docs.estado_proyecto"
+      ]
+    },
+    {
       "path": "docs/backlog_requisitos.md",
       "id": "docs.backlog_requisitos",
       "kind": "doc",
@@ -2094,6 +2138,47 @@
         "core.theme"
       ],
       "desc": "Carrusel horizontal centralizado Vistos recientemente en Inicio con cursos, productos y museos visitados"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/i18n/AppLanguage.kt",
+      "id": "core.i18n.language",
+      "kind": "model",
+      "limit": 90,
+      "contract": "models: ScriptType, AppLanguage, LanguageManager",
+      "desc": "Gestor reactivo de idioma (ES/PT/EN/ZH) y sistema de escritura (LATIN/CJK) para cambio dinámico de textos y fuentes",
+      "relates": []
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/i18n/AppStrings.kt",
+      "id": "core.i18n.strings",
+      "kind": "model",
+      "limit": 160,
+      "contract": "models: AppStrings, ShellStrings, HomeStrings, CatalogStrings, MapStrings, CartStrings, ShippingStrings, CheckoutStrings, OrdersStrings, SettingsStrings, A11yStrings, LocalAppStrings, appStrings",
+      "desc": "Contratos de textos centralizados por página/módulo para internacionalización y lectura asistida TalkBack",
+      "relates": [
+        "core.i18n.translations"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/i18n/AppTranslations.kt",
+      "id": "core.i18n.translations",
+      "kind": "util",
+      "limit": 185,
+      "contract": "translations: es, pt, en, zh, forLanguage(lang)",
+      "desc": "Diccionario centralizado de textos por página en Español, Portugués, Inglés y Chino Simplificado",
+      "relates": [
+        "core.i18n.language",
+        "core.i18n.strings"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/accessibility/MuseoAccessibility.kt",
+      "id": "core.accessibility",
+      "kind": "util",
+      "limit": 120,
+      "contract": "helpers: a11yHeader, a11yLiveAnnouncement, a11yMergedCard, formatSpokenClp, formatSpokenWeight",
+      "desc": "Utilidades semánticas de accesibilidad para lectores de pantalla TalkBack orientadas a personas ciegas o con baja visión",
+      "relates": []
     }
   ],
   "options": {

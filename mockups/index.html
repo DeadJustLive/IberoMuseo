@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador y Centro de Mockups — Museo de los Museos</title>
+  <link rel="stylesheet" href="_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar-width: 320px;
+      --header-height: 64px;
+    }
+
+    body {
+      background: var(--md-inverse-surface);
+      color: var(--md-on-surface);
+      font-family: var(--font-sans);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Barra Lateral de Navegación ── */
+    aside.sidebar {
+      width: var(--sidebar-width);
+      background: #0E1020;
+      border-right: 1px solid var(--md-outline-variant);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand-header {
+      padding: var(--sp-16);
+      border-bottom: 1px solid var(--md-outline-variant);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-12);
+      background: rgba(22, 26, 55, 0.6);
+    }
+    .brand-header h1 {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      color: var(--md-primary);
+      margin: 0;
+      line-height: 1.2;
+    }
+    .brand-header span {
+      font-size: 11px;
+      color: var(--md-on-surface-variant);
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Asistente de Flujo Paso a Paso */
+    .flow-stepper {
+      padding: var(--sp-12) var(--sp-16);
+      background: rgba(184, 156, 107, 0.08);
+      border-bottom: 1px solid rgba(184, 156, 107, 0.25);
+    }
+    .flow-stepper-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--sp-8);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--md-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .flow-controls {
+      display: flex;
+      gap: var(--sp-8);
+    }
+    .flow-btn {
+      flex: 1;
+      padding: 6px 10px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline);
+      border-radius: var(--radius-sm);
+      color: var(--md-on-surface);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .flow-btn:hover {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      border-color: var(--md-primary);
+    }
+
+    /* Lista de vistas por categoría */
+    .nav-sections {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-12) var(--sp-8);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-16);
+    }
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--md-primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 var(--sp-8);
+      margin-bottom: var(--sp-4);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-item {
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      color: var(--md-on-surface-variant);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .nav-item:hover {
+      background: rgba(50, 55, 84, 0.4);
+      color: var(--md-on-surface);
+    }
+    .nav-item.active {
+      background: var(--md-surface);
+      color: var(--md-primary);
+      border-color: rgba(184, 156, 107, 0.4);
+      font-weight: 600;
+    }
+    .nav-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(95, 103, 122, 0.25);
+      color: var(--md-on-surface-variant);
+      font-family: monospace;
+    }
+    .nav-item.active .nav-badge {
+      background: rgba(184, 156, 107, 0.2);
+      color: var(--md-on-primary-container);
+      border: 1px solid rgba(184, 156, 107, 0.4);
+    }
+
+    /* ── Contenedor Principal (Stage) ── */
+    main.main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--md-background);
+    }
+
+    /* Top Bar de Control */
+    header.control-bar {
+      height: var(--header-height);
+      background: #0E1020;
+      border-bottom: 1px solid var(--md-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--sp-20);
+      flex-shrink: 0;
+    }
+    .view-info {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-12);
+    }
+    .view-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--md-primary);
+    }
+    .view-path {
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--md-on-surface-variant);
+      background: rgba(50, 55, 84, 0.5);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--md-outline-variant);
+    }
+
+    .view-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-8);
+    }
+    .mode-btn {
+      padding: 6px 12px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline);
+      border-radius: var(--radius-sm);
+      color: var(--md-on-surface);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .mode-btn.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      border-color: var(--md-primary);
+    }
+    .ext-btn {
+      padding: 6px 10px;
+      background: transparent;
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-sm);
+      color: var(--md-on-surface-variant);
+      font-size: 12px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .ext-btn:hover {
+      color: var(--md-primary);
+      border-color: var(--md-primary);
+    }
+
+    /* Área de Canvas y Visualización */
+    .viewport-canvas {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: var(--sp-20);
+      background: radial-gradient(circle at center, #1b203a 0%, #0d0f1c 100%);
+      position: relative;
+    }
+
+    /* Modo 1: Marco de Smartphone Real */
+    .phone-simulator-frame {
+      width: 394px;
+      height: 848px;
+      background: #000;
+      border-radius: 50px;
+      border: 4px solid #363c58;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(184, 156, 107, 0.25);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .phone-simulator-frame::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 24px;
+      background: #000;
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    iframe#preview-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: var(--md-background);
+      border-radius: 46px;
+    }
+
+    /* Modo 2: Estudio Expandido (Full Width) */
+    .viewport-canvas.expanded-mode {
+      align-items: stretch;
+      padding: 0;
+    }
+    .viewport-canvas.expanded-mode .phone-simulator-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+    .viewport-canvas.expanded-mode .phone-simulator-frame::before {
+      display: none;
+    }
+    .viewport-canvas.expanded-mode iframe#preview-frame {
+      border-radius: 0;
+    }
+
+    /* Panel de Contexto / Inspector Inferior */
+    footer.inspector-footer {
+      background: #0E1020;
+      border-top: 1px solid var(--md-outline-variant);
+      padding: 10px var(--sp-20);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--md-on-surface-variant);
+      flex-shrink: 0;
+    }
+    .feature-tags {
+      display: flex;
+      gap: var(--sp-8);
+      align-items: center;
+    }
+    .tag {
+      background: rgba(184, 156, 107, 0.15);
+      color: var(--md-on-primary-container);
+      border: 1px solid rgba(184, 156, 107, 0.35);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag-offline {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86EFAC;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra Lateral con Menú de Flujos y Vistas -->
+  <aside class="sidebar">
+    <div class="brand-header">
+      <div class="brand-logo brand-logo-sm"></div>
+      <div>
+        <h1>Museo de los Museos</h1>
+        <span>Simulador de Experiencia Móvil</span>
+      </div>
+    </div>
+
+    <!-- Navegación del Túnel de Compra Paso a Paso -->
+    <div class="flow-stepper">
+      <div class="flow-stepper-title">
+        <span>Túnel de Compra</span>
+        <span id="step-indicator" style="font-family: monospace;">Paso 1/9</span>
+      </div>
+      <div class="flow-controls">
+        <button class="flow-btn" id="btn-prev-step" onclick="prevStep()">◀ Anterior</button>
+        <button class="flow-btn" id="btn-next-step" onclick="nextStep()">Siguiente ▶</button>
+      </div>
+    </div>
+
+    <!-- Listado Completo de Vistas -->
+    <div class="nav-sections">
+
+      <!-- Acceso a la SPA Interactiva Completa -->
+      <div style="padding: 0 var(--sp-8) var(--sp-4);">
+        <div class="nav-item" style="background: rgba(184, 156, 107, 0.18); border: 1.5px solid var(--md-primary); color: #FFF; font-weight: 700;" onclick="loadView('spa.html', 'App Móvil Interactiva (SPA)', 'FRONTEND-INTERACTIVO', 'Simulador completo con navegación por tabs, carrito en memoria, checkout Flow y modales reales')">
+          <span style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 16px;">⚡</span>
+            <span>App SPA Interactiva</span>
+          </span>
+          <span class="nav-badge" style="background: var(--md-primary); color: var(--md-on-primary); font-weight: 800;">EN VIVO</span>
+        </div>
+      </div>
+
+      <!-- Grupo 1: Recorrido Principal -->
+      <div>
+        <div class="nav-group-title">🛍️ Flujo de Compra y Catálogo</div>
+        <ul class="nav-list" id="list-purchase-flow">
+          <li class="nav-item" onclick="loadView('splash/splash_screen.html', 'Splash / Bienvenida', 'T-SPLASH-01', 'Arranque, Branding e Indicador de Carga')">
+            <span>1. Bienvenida (Splash)</span>
+            <span class="nav-badge">01</span>
+          </li>
+          <li class="nav-item active" onclick="loadView('home/home_screen.html', 'Inicio (Hub de Paneles)', 'US-18 · T-UI-01', '4 Paneles de Obras, Pedido Activo y Trazabilidad')">
+            <span>2. Pantalla de Inicio</span>
+            <span class="nav-badge">02</span>
+          </li>
+          <li class="nav-item" onclick="loadView('catalog/catalog_home.html', 'Catálogo Unificado', 'US-01 · T09-01', 'Pestañas Cursos/Materiales/Libros y Buscador')">
+            <span>3. Catálogo Principal</span>
+            <span class="nav-badge">03</span>
+          </li>
+          <li class="nav-item" onclick="loadView('catalog/catalog_products_grid.html', 'Catálogo: Vista Cuadrícula', 'US-01 · T09-03', 'LazyVerticalGrid con Filtros y Cards')">
+            <span>4. Grid de Productos</span>
+            <span class="nav-badge">04</span>
+          </li>
+          <li class="nav-item" onclick="loadView('catalog/catalog_product_detail.html', 'Ficha de Detalle de Ítem', 'US-03 · T10-01', 'Especificaciones, Modalidad y Favoritos')">
+            <span>5. Detalle de Producto</span>
+            <span class="nav-badge">05</span>
+          </li>
+          <li class="nav-item" onclick="loadView('cart/cart_screen.html', 'Carrito de Compras Mixto', 'US-05 · T15-01', 'Segregación Cursos ($0 envío) vs Físicos y Stepper')">
+            <span>6. Carrito Mixto</span>
+            <span class="nav-badge">06</span>
+          </li>
+          <li class="nav-item" onclick="loadView('checkout/payment_checkout.html', 'Checkout y Pasarela de Pago', 'US-06 · T16-01', 'Selección de Pago, Flow Sandbox y Transferencia')">
+            <span>7. Checkout & Pagos</span>
+            <span class="nav-badge">07</span>
+          </li>
+          <li class="nav-item" onclick="loadView('orders/my_orders.html', 'Mis Pedidos (Trazabilidad)', 'US-07 · T17-01', 'Historial, Línea de Tiempo y Estados Room')">
+            <span>8. Mis Pedidos</span>
+            <span class="nav-badge">08</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Grupo 2: Módulos Cartográficos y Logísticos -->
+      <div>
+        <div class="nav-group-title">🗺️ Mapa y Envíos</div>
+        <ul class="nav-list">
+          <li class="nav-item" onclick="loadView('map/map_screen.html', 'Mapa de Museos Virtuales', 'US-09 · T06-01', 'osmdroid con Coordenadas Iberoamericanas y Marcadores')">
+            <span>Mapa Interactivo</span>
+            <span class="nav-badge">MAP</span>
+          </li>
+          <li class="nav-item" onclick="loadView('shipping/shipping_calculator.html', 'Cotizador de Envíos Courier', 'US-11 · T13-01', 'ShippingCalculator: Starken, Chilexpress y DHL')">
+            <span>Cotizador Courier</span>
+            <span class="nav-badge">SHIP</span>
+          </li>
+          <li class="nav-item" onclick="loadView('catalog/favorites_screen.html', 'Mis Favoritos (Wishlist)', 'US-04 · T10-02', 'Persistencia Local Room de Ítems Guardados')">
+            <span>Mis Favoritos</span>
+            <span class="nav-badge">FAV</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Grupo 3: Modales y Diálogos Clave -->
+      <div>
+        <div class="nav-group-title">🪟 Modales y Diálogos UX</div>
+        <ul class="nav-list">
+          <li class="nav-item" onclick="loadView('catalog/catalog_filter_modal.html', 'Modal de Filtros Ergonómico', 'US-02 · T09-04', 'Modal a Pantalla Completa con Footer Fijo')">
+            <span>Filtro Full-Screen</span>
+            <span class="nav-badge">MODAL</span>
+          </li>
+          <li class="nav-item" onclick="loadView('debug/debug_and_scanner_modals.html', 'Escáner EAN-13 y Panel Debug', 'US-14 / US-17', 'Resolución de Barras Offline y Simulaciones')">
+            <span>Escáner y Debug</span>
+            <span class="nav-badge">MODAL</span>
+          </li>
+          <li class="nav-item" onclick="loadView('settings/settings_screen.html', 'Configuración y Perfil', 'US-17 · T-SETTINGS-01', 'Ajustes, Modo Oscuro, Restablecer Datos y Versión')">
+            <span>Ajustes y Perfil</span>
+            <span class="nav-badge">CONF</span>
+          </li>
+          <li class="nav-item" onclick="loadView('auth/auth_screens.html', 'Autenticación y Registro', 'AUTH · LAB', 'Login, Registro y Olvido de Contraseña')">
+            <span>Autenticación</span>
+            <span class="nav-badge">AUTH</span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Área Principal con Visualizador -->
+  <main class="main-stage">
+    
+    <!-- Barra Superior de Control -->
+    <header class="control-bar">
+      <div class="view-info">
+        <span class="view-title" id="current-title">Pantalla de Inicio (Hub de Paneles)</span>
+        <span class="view-path" id="current-ticket">US-18 · T-UI-01</span>
+      </div>
+
+      <div class="view-actions">
+        <!-- Acceso directo a la SPA Interactiva -->
+        <a class="mode-btn" style="background: rgba(34, 197, 94, 0.2); border-color: #22C55E; color: #86EFAC; text-decoration: none;" href="spa.html" target="_blank" title="Abrir la app SPA interactiva en ventana completa">
+          ⚡ Abrir App SPA ↗
+        </a>
+        <!-- Selector de Modo de Visualización -->
+        <button class="mode-btn active" id="btn-mode-phone" onclick="setMode('phone')" title="Ver en marco de Smartphone 390x844">
+          📱 Modo Celular
+        </button>
+        <button class="mode-btn" id="btn-mode-expanded" onclick="setMode('expanded')" title="Ver pantalla completa con todos los estados y teléfonos lado a lado">
+          🖥️ Vista Expandida (Todos los Estados)
+        </button>
+        <a class="ext-btn" id="btn-open-external" href="home/home_screen.html" target="_blank" title="Abrir archivo directo en nueva pestaña">
+          Abrir directo ↗
+        </a>
+      </div>
+    </header>
+
+    <!-- Canvas Central con el Marco del Dispositivo -->
+    <div class="viewport-canvas" id="canvas-container">
+      <div class="phone-simulator-frame" id="phone-frame">
+        <iframe id="preview-frame" src="home/home_screen.html" title="Vista previa de mockup"></iframe>
+      </div>
+    </div>
+
+    <!-- Barra Inferior de Contexto y Cumplimiento -->
+    <footer class="inspector-footer">
+      <div class="feature-tags">
+        <span class="tag">Paleta Dark-Only Oficial</span>
+        <span class="tag tag-offline">Persistencia Room Offline</span>
+        <span class="tag">Leyes N.º 21.719 y 19.628</span>
+        <span id="current-description" style="margin-left: 8px; color: var(--md-on-surface);">4 Paneles de Obras, Pedido Activo y Trazabilidad</span>
+      </div>
+      <div>
+        <span>App Móvil: <strong style="color: var(--md-primary);">IberoMuseos</strong> · Jetpack Compose Material 3</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    // Lista de pasos del túnel de compra secuencial
+    const purchaseSteps = [
+      { url: 'splash/splash_screen.html', title: 'Bienvenida (Splash)', ticket: 'T-SPLASH-01', desc: 'Arranque, Branding e Indicador de Carga' },
+      { url: 'home/home_screen.html', title: 'Pantalla de Inicio', ticket: 'US-18 · T-UI-01', desc: '4 Paneles de Obras, Pedido Activo y Trazabilidad' },
+      { url: 'catalog/catalog_home.html', title: 'Catálogo Principal', ticket: 'US-01 · T09-01', desc: 'Pestañas Cursos/Materiales/Libros y Buscador' },
+      { url: 'catalog/catalog_filter_modal.html', title: 'Modal de Filtros Full-Screen', ticket: 'US-02 · T09-04', desc: 'Filtros con scroll y pie fijo' },
+      { url: 'catalog/catalog_product_detail.html', title: 'Detalle de Producto', ticket: 'US-03 · T10-01', desc: 'Especificaciones, Modalidad y Favoritos' },
+      { url: 'cart/cart_screen.html', title: 'Carrito de Compras Mixto', ticket: 'US-05 · T15-01', desc: 'Segregación Cursos ($0 envío) vs Físicos y Stepper' },
+      { url: 'checkout/payment_checkout.html', title: 'Checkout & Pasarela de Pagos', ticket: 'US-06 · T16-01', desc: 'Selección de Pago, Flow Sandbox y Transferencia' },
+      { url: 'orders/my_orders.html', title: 'Mis Pedidos (Trazabilidad)', ticket: 'US-07 · T17-01', desc: 'Historial, Línea de Tiempo y Estados Room' },
+      { url: 'settings/settings_screen.html', title: 'Configuración y Perfil', ticket: 'US-17 · T-SETTINGS-01', desc: 'Ajustes, Modo Oscuro, Restablecer Datos y Versión' }
+    ];
+
+    let currentStepIndex = 1; // Inicia en Home
+
+    function loadView(url, title, ticket, desc) {
+      const frame = document.getElementById('preview-frame');
+      frame.src = url;
+
+      document.getElementById('current-title').textContent = title;
+      document.getElementById('current-ticket').textContent = ticket;
+      document.getElementById('current-description').textContent = desc || '';
+      document.getElementById('btn-open-external').href = url;
+
+      // Actualizar selección visual en la barra lateral
+      document.querySelectorAll('.nav-item').forEach(item => {
+        if (item.getAttribute('onclick') && item.getAttribute('onclick').includes(url)) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+
+      // Sincronizar índice del stepper si coincide con uno de los pasos
+      const matchedIdx = purchaseSteps.findIndex(s => s.url === url);
+      if (matchedIdx !== -1) {
+        currentStepIndex = matchedIdx;
+        updateStepIndicator();
+      }
+    }
+
+    function updateStepIndicator() {
+      document.getElementById('step-indicator').textContent = `Paso ${currentStepIndex + 1}/${purchaseSteps.length}`;
+      document.getElementById('btn-prev-step').disabled = currentStepIndex === 0;
+      document.getElementById('btn-next-step').disabled = currentStepIndex === purchaseSteps.length - 1;
+    }
+
+    function prevStep() {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        const step = purchaseSteps[currentStepIndex];
+        loadView(step.url, step.title, step.ticket, step.desc);
+      }
+    }
+
+    function nextStep() {
+      if (currentStepIndex < purchaseSteps.length - 1) {
+        currentStepIndex++;
+        const step = purchaseSteps[currentStepIndex];
+        loadView(step.url, step.title, step.ticket, step.desc);
+      }
+    }
+
+    function setMode(mode) {
+      const container = document.getElementById('canvas-container');
+      const btnPhone = document.getElementById('btn-mode-phone');
+      const btnExpanded = document.getElementById('btn-mode-expanded');
+
+      if (mode === 'expanded') {
+        container.classList.add('expanded-mode');
+        btnExpanded.classList.add('active');
+        btnPhone.classList.remove('active');
+      } else {
+        container.classList.remove('expanded-mode');
+        btnPhone.classList.add('active');
+        btnExpanded.classList.remove('active');
+      }
+    }
+
+    // Inicializar indicador
+    updateStepIndicator();
+  </script>
+</body>
+</html>
