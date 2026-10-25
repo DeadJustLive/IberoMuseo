@@ -439,9 +439,22 @@
         "core.ui.icons",
         "feature.debug.dialog",
         "feature.scanner.dialog",
+        "feature.shell.offline.dialog",
         "core.theme"
       ],
       "desc": "Shell central con reinicio directo de pestañas, icono Offline junto al carrito, notificacion Offline, FAB exclusivo en Catalogo y modales QA"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/OfflineAlertDialog.kt",
+      "id": "feature.shell.offline.dialog",
+      "kind": "component",
+      "limit": 60,
+      "contract": "composable: OfflineAlertDialog(onDismiss)",
+      "relates": [
+        "core.ui.icons",
+        "core.theme"
+      ],
+      "desc": "Modal de alerta que avisa al usuario de la pérdida de conexión o Modo Avión activo"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/BrandTopBar.kt",
@@ -1128,6 +1141,18 @@
         "data.catalog.source"
       ],
       "desc": "Auditoría sintáctica y de coherencia de los tres assets JSON sintéticos leídos del disco"
+    },
+    {
+      "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/features/shipping/ShippingCalculatorTest.kt",
+      "id": "test.shipping.calculator",
+      "kind": "test",
+      "limit": 160,
+      "contract": "tests: EC-SHIP-01 a EC-SHIP-07, tarifas aprobadas y restricciones de peso/destino",
+      "relates": [
+        "feature.shipping.calculator",
+        "feature.shipping.model"
+      ],
+      "desc": "Pruebas unitarias JUnit rigurosas de ShippingCalculator y edge cases EC-SHIP"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/model/VirtualMuseum.kt",

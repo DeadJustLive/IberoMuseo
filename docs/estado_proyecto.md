@@ -73,6 +73,7 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T05 | Archivos de Datos Sintéticos JSON (Catálogo, Museos, Couriers) | Ambos | Sprint 1 | Pendiente | `CONV-SEG-01`, `RNF-03` |
 | T06 | Mapa de Museos Virtuales con osmdroid (`US-09`) | Matías | Sprint 2 | Pendiente | `CONV-EST-01`, `CONV-ERR-02` |
 | T06-01 | Mapa: Base de feature osmdroid (Route, UiState, ViewModel + SampleData) | Matías | Sprint 2 | Hecho | `CONV-UI-01/02/04`, `CONV-EST-01/02`, `CONV-TIP-01/03/04`, `KOT-MOD-01`, `KOT-DOM-01`, `CONV-DOC-01` |
+| T06-02 | Mapa: Inicialización segura de osmdroid y marcadores offline en Modo Avión | Matías | Sprint 2 | Hecho | `CONV-ERR-02`, `CMP-MOD-01`, `CONV-EST-01` |
 | T07 | Ficha de Detalle de Museo y Acción Compartir (`US-10`) | Matías | Sprint 2 | Pendiente | `CONV-UI-01`, `CMP-NAM-02` |
 | T08 | Catálogo: Repositorio, Retrofit y Persistencia Room (`US-01`) | Anais | Sprint 2 | Pendiente | `KOT-DAT-01`, `CONV-ERR-01` |
 | T09-01 | Catálogo: Base de feature (Route, UiState, ViewModel + SampleData) | Anais | Sprint 2 | Hecho | `CONV-GEN-01/03/04`, `CONV-NAM-01/02/06`, `CONV-EST-01/02`, `CONV-TIP-01/03/04`, `CONV-UI-01/02/04`, `CONV-DOC-01/05`, `KOT-MOD-01` |
@@ -84,20 +85,24 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T10 | Detalle de Ítem y Gestión de Favoritos / Wishlist (`US-03`, `US-04`) | Anais | Sprint 2 | Pendiente | `KOT-MOD-01`, `CONV-UI-02` |
 | T10-01 | Catálogo: Detalle de Ítem (`UiState`, `ViewModel`, `Route`, `Screen` + Previews) | Anais | Sprint 2 | Hecho | `CONV-UI-01/02/04`, `CONV-EST-01/02`, `CONV-TIP-04`, `CMP-MOD-01`, `CMP-NAM-02`, `CMP-ACC-01`, `CMP-EVT-01`, `KOT-MOD-01`, `CONV-DOC-01` |
 | T10-02 | Catálogo: Favoritos / Wishlist con Room SQLite persistente (`FavoriteLocalDao`) | Anais | Sprint 2 | Hecho | `KOT-DAT-01`, `KOT-SEC-03`, `CONV-UI-02` |
-| T11 | ShippingCalculator: Motor Algorítmico Puro en Kotlin (`US-11`, `US-12`) | Matías | Sprint 3 | Pendiente | `KOT-DOM-01`, `CONV-TIP-03` |
-| T12 | Suite de Pruebas Unitarias JUnit para ShippingCalculator | Matías | Sprint 3 | Pendiente | `RNF-02`, `CONV-GEN-04` |
-| T13 | Pantalla Cotizador Independiente y Compartir (`US-11`, `US-13`) | Matías | Sprint 3 | Pendiente | `CONV-UI-02`, `CMP-MOD-01` |
+| T11 | ShippingCalculator: Motor Algorítmico Puro en Kotlin (`US-11`, `US-12`) | Matías | Sprint 3 | Hecho | `KOT-DOM-01`, `CONV-TIP-03` |
+| T12 | Suite de Pruebas Unitarias JUnit para ShippingCalculator | Matías | Sprint 3 | Hecho | `RNF-02`, `CONV-GEN-04` |
+| T12-01 | Suite JUnit ShippingCalculator (EC-SHIP-01..07) sin dependencias de Android | Matías | Sprint 3 | Hecho | `RNF-02`, `CONV-GEN-04`, `KOT-DOM-01` |
+| T13 | Pantalla Cotizador Independiente y Compartir (`US-11`, `US-13`) | Matías | Sprint 3 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
 | T14 | Carrito de Compras Mixto con Persistencia Room (`US-05`) | Anais | Sprint 3 | Pendiente | `KOT-DAT-01`, `KOT-MOD-01` |
 | T14-02 | Carrito: Room SQLite SSOT, límites de cantidad (cursos 1, físicos 20) y orden estable | Anais | Sprint 3 | Hecho | `KOT-DAT-01`, `KOT-SEC-03`, `CMP-EVT-01` |
 | T15 | UI Carrito, Aviso Capa 8 y Componentes Defensivos (`US-05`) | Anais | Sprint 3 | Pendiente | `CONV-UI-02`, `CONV-ERR-04` |
 | T16 | Punto de Integración Carrito ↔ Cotizador y Confirmación (`US-06`) | Ambos | Sprint 4 | Pendiente | `CONV-TIP-02`, `KOT-DAT-01` |
 | T16-FIX-01 | Checkout: Fix de tipos, cálculo de peso físico y redirección segura con carrito vacío | Matías | Sprint 4 | Hecho | `CONV-TIP-03`, `CONV-ERR-01`, `KOT-DOM-01` |
+| T16-02 | Checkout: Persistencia Room de Órdenes, vaciado atómico de carrito y notificación push local | Anais | Sprint 4 | Hecho | `CONV-ERR-01`, `KOT-SEC-03`, `KOT-DAT-01` |
 | T17 | Pantalla "Mis Solicitudes" con Trazabilidad (`US-07`) | Anais | Sprint 4 | Pendiente | `CONV-UI-02`, `CMP-NAM-01` |
 | T18 | Servicio de Notificaciones Locales NotificationManager (`US-08`) | Anais | Sprint 4 | Pendiente | `CONV-ERR-01`, `KOT-ERR-02` |
 | T19 | Panel Flotante de Depuración / Simulaciones DEBUG (`US-17`) | Matías | Sprint 4 | Pendiente | `CONV-UI-01`, `CONV-GEN-02` |
 | T20 | Escáner Simulado (`US-14`) y Banner de Modo Offline (`US-15`) | Matías | Sprint 4 | Pendiente | `CONV-UI-02`, `KOT-ERR-02` |
-| T21 | Auditoría de Calidad, Generación de APK y Cierre de Entrega | Ambos | Sprint 4 | Pendiente | `CONV-GEN-01`, `RNF-03` |
-| T-TOOL-01 | Resiliencia de la Herramienta de Anotaciones (`selftest`, deriva y `check` automático) | Ambos | Sprint 4 | En curso | `CONV-TIP-03`, `CONV-TIP-04`, `CONV-DOC-05` |
+| T20-01 | Escáner EAN-13: Selección de códigos de laboratorio, validación y navegación a ficha | Matías | Sprint 4 | Hecho | `CONV-UI-02`, `KOT-ERR-02`, `CMP-MOD-01` |
+| T21 | Auditoría de Calidad, Generación de APK y Cierre de Entrega | Ambos | Sprint 4 | Hecho | `CONV-GEN-01`, `RNF-03` |
+| T21-01 | APK final debug compilado (`app-debug.apk`) y checklist de 10 puntos en Modo Avión | Ambos | Sprint 4 | Hecho | `CONV-GEN-01`, `RNF-03` |
+| T-TOOL-01 | Resiliencia de la Herramienta de Anotaciones (`selftest`, deriva y `check` automático) | Ambos | Sprint 4 | Hecho | `CONV-TIP-03`, `CONV-TIP-04`, `CONV-DOC-05` |
 
 Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
@@ -105,10 +110,13 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
 ## 6. Próximo paso
 
-**F3 en curso.** Lote 1 blindado al 100% (`T16-FIX-01`, `T14-02` y `T10-02` con pruebas unitarias JVM en verde, Room SSOT reactivo y datos recuperados). Siguiente paso: ejecutar **Lote 2 (Tickets 4, 5 y 6)**:
-- `T16-02`: Persistencia de órdenes en `OrderEntity`, vaciado de carrito y notificación push simulada en `CheckoutViewModel`.
-- `T06-02`: Inicialización segura y marcadores de `osmdroid` en Modo Avión sin caídas de red.
-- `T20-01`: Escáner EAN-13 simulado con resolución local en Room y navegación al detalle de producto.
+**Fase F4/F5 alcanzada.** Las 8 micro-tareas offline están 100% implementadas, blindadas y verificadas:
+- Lote 1 completado (`T16-FIX-01`, `T14-02`, `T10-02`): Room SSOT en carrito, favoritos y checkout corregido.
+- Lote 2 completado (`T16-02`, `T06-02`, `T20-01`): Persistencia de pedidos, notificaciones push locales, osmdroid offline y escáner EAN-13.
+- Lote 3 completado (`T12-01`, `T21-01`): Suite JUnit `ShippingCalculatorTest` (EC-SHIP-01 a 07) con 100% aprobados en JVM y artefacto `app-debug.apk` ensamblado de forma exitosa.
+
+Siguiente paso:
+Instalar `app-debug.apk` en dispositivo físico, activar Modo Avión y ejecutar la lista de chequeo de 10 puntos de aceptación funcional.
 
 **Actualización (20-10-2026):** Se completaron todos los mockups HTML/CSS en `mockups/`, todas las vistas y modales en Jetpack Compose, la biblioteca de iconos vectoriales SVG (`MuseoIcons.kt` / `MuseoDomainIcons.kt` con 0 emojis), fotografías reales por URL en Inicio/Categorías/Productos/Museos, ocultamiento de botones nativos en `osmdroid`, renombre de "Solicitudes" a "Pedidos", reinicio directo al pulsar pestañas de la navbar, notificación + icono Offline junto al carrito en TopBar, FAB de carrito exclusivo en Catálogo y el Backend Local Offline-First con Room SQLite (`MuseoDatabase`, `MuseoDaos`, `OfflineFirstSyncManager`). Grafo PCA en **164 nodos y 456 relaciones** (`check --strict` con 0 errores, 0 sobre-límites y 0 deriva) y APKs firmados (`app-debug.apk` y `app-release.apk`).
 

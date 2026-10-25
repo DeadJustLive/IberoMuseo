@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.shell)
 // @kind(component)
-// @limit(lines: 190)
+// @limit(lines: 195)
 // @contract(composable: MuseoShell(modifier)
 // @relates(feature.shell.destination)
 // @relates(feature.shell.brandbar)
@@ -14,6 +14,7 @@
 // @relates(core.accessibility)
 // @relates(feature.debug.dialog)
 // @relates(feature.scanner.dialog)
+// @relates(feature.shell.offline.dialog)
 // @relates(core.theme)
 // @desc(Shell central con barra inferior River Styx / New Cork, textos multi-idioma, anuncios TalkBack, FAB centrado en Catálogo y modales QA)
 // @pca:end
@@ -68,10 +69,21 @@ fun MuseoShell(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     var showDebugDialog by rememberSaveable { mutableStateOf(false) }
     var showScannerDialog by rememberSaveable { mutableStateOf(false) }
+    var showOfflineDialog by rememberSaveable { mutableStateOf(false) }
+    var hasShownOfflineAlert by rememberSaveable { mutableStateOf(false) }
     var catalogResetTrigger by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(isOffline) {
-        if (isOffline) MuseoNotificationHelper.notifyOfflineMode(context) else MuseoNotificationHelper.cancelOfflineNotification(context)
+        if (isOffline) {
+            MuseoNotificationHelper.notifyOfflineMode(context)
+            if (!hasShownOfflineAlert) {
+                showOfflineDialog = true
+                hasShownOfflineAlert = true
+            }
+        } else {
+            MuseoNotificationHelper.cancelOfflineNotification(context)
+            hasShownOfflineAlert = false
+        }
         OfflineFirstSyncManager.syncCatalogIfNeeded(MuseoDatabase.getInstance(context).catalogDao(), isOffline = isOffline)
     }
 
@@ -96,46 +108,36 @@ fun MuseoShell(modifier: Modifier = Modifier) {
             }
         },
         topBar = {
-            Column {
-                if (isOffline) {
-                    Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth().a11yLiveAnnouncement(assertive = true)) {
-                        Row(modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                            Icon(imageVector = MuseoIcons.CloudOffline, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(16.dp))
-                            Text(text = shellStr.offlineBanner, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+            when {
+                isCustomTopBarRoute -> Unit
+                currentDestination == Destination.HOME -> BrandTopBar(
+                    cartCount = cartCount,
+                    isOffline = isOffline,
+                    onCartClick = { navigateToDestination(Destination.CART) },
+                    onOfflineClick = { showOfflineDialog = true },
+                    onSettingsClick = { navigateToDestination(Destination.SETTINGS) },
+                )
+                !currentDestination.isTopLevel -> TopAppBar(
+                    title = { Text(text = currentDestination.localizedLabel(shellStr), modifier = Modifier.a11yHeader()) },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = shellStr.navBack)
                         }
-                    }
-                }
-                when {
-                    isCustomTopBarRoute -> Unit
-                    currentDestination == Destination.HOME -> BrandTopBar(
-                        cartCount = cartCount,
-                        isOffline = isOffline,
-                        onCartClick = { navigateToDestination(Destination.CART) },
-                        onOfflineClick = { scope.launch { snackbarHostState.showSnackbar(shellStr.offlineSnackbar) } },
-                        onSettingsClick = { navigateToDestination(Destination.SETTINGS) },
-                    )
-                    !currentDestination.isTopLevel -> TopAppBar(
-                        title = { Text(text = currentDestination.localizedLabel(shellStr), modifier = Modifier.a11yHeader()) },
-                        navigationIcon = {
-                            IconButton(onClick = { navController.navigateUp() }) {
-                                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = shellStr.navBack)
-                            }
-                        },
-                    )
-                    else -> TopAppBar(
-                        title = { Text(text = currentDestination.localizedLabel(shellStr), modifier = Modifier.a11yHeader()) },
-                        actions = {
-                            ShellTopBarActions(
-                                cartCount = cartCount,
-                                isOffline = isOffline,
-                                showCartIcon = currentDestination == Destination.CATALOG,
-                                onCartClick = { navigateToDestination(Destination.CART) },
-                                onOfflineClick = { scope.launch { snackbarHostState.showSnackbar(shellStr.offlineSnackbar) } },
-                                onSettingsClick = { navigateToDestination(Destination.SETTINGS) },
-                            )
-                        },
-                    )
-                }
+                    },
+                )
+                else -> TopAppBar(
+                    title = { Text(text = currentDestination.localizedLabel(shellStr), modifier = Modifier.a11yHeader()) },
+                    actions = {
+                        ShellTopBarActions(
+                            cartCount = cartCount,
+                            isOffline = isOffline,
+                            showCartIcon = currentDestination == Destination.CATALOG,
+                            onCartClick = { navigateToDestination(Destination.CART) },
+                            onOfflineClick = { showOfflineDialog = true },
+                            onSettingsClick = { navigateToDestination(Destination.SETTINGS) },
+                        )
+                    },
+                )
             }
         },
         bottomBar = {
@@ -187,26 +189,22 @@ fun MuseoShell(modifier: Modifier = Modifier) {
             onDismiss = { showScannerDialog = false },
         )
     }
+    if (showOfflineDialog) {
+        OfflineAlertDialog(onDismiss = { showOfflineDialog = false })
+    }
 }
 
 private fun Destination.localizedLabel(s: ShellStrings): String = when (this) {
-    Destination.HOME -> s.navHome
-    Destination.CATALOG -> s.navCatalog
-    Destination.MAP -> s.navMap
-    Destination.SHIPPING -> s.navShipping
-    Destination.ORDERS -> s.navOrders
-    Destination.CART -> s.titleCart
-    Destination.FAVORITES -> s.titleFavorites
-    Destination.CHECKOUT -> s.titleCheckout
-    Destination.SETTINGS -> s.titleSettings
+    Destination.HOME -> s.navHome; Destination.CATALOG -> s.navCatalog; Destination.MAP -> s.navMap
+    Destination.SHIPPING -> s.navShipping; Destination.ORDERS -> s.navOrders; Destination.CART -> s.titleCart
+    Destination.FAVORITES -> s.titleFavorites; Destination.CHECKOUT -> s.titleCheckout; Destination.SETTINGS -> s.titleSettings
 }
 
 private fun NavHostController.navigateToRootOrSecondary(destination: Destination) {
     if (destination.isTopLevel) {
         navigate(destination.route) {
             popUpTo(graph.findStartDestination().id) { saveState = false; inclusive = false }
-            launchSingleTop = true
-            restoreState = false
+            launchSingleTop = true; restoreState = false
         }
     } else {
         navigate(destination.route) { launchSingleTop = true }

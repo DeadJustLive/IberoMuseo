@@ -8,6 +8,7 @@
 // @relates(data.local.entities)
 // @relates(feature.cart.model)
 // @relates(feature.catalog.sampledata)
+// @relates(feature.orders.sampledata)
 // @desc(Gestor Offline-First con sincronizacion de Room y tienda reactiva del carrito con SQLite SSOT)
 // @pca:end
 package cl.duoc.iberomuseos.data.local
@@ -17,6 +18,7 @@ import cl.duoc.iberomuseos.features.cart.data.CartRepository
 import cl.duoc.iberomuseos.features.cart.data.CartSampleData
 import cl.duoc.iberomuseos.features.cart.model.CartItem
 import cl.duoc.iberomuseos.features.catalog.data.CatalogSampleData
+import cl.duoc.iberomuseos.features.orders.data.OrdersSampleData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -135,6 +137,7 @@ object OfflineFirstSyncManager {
         val db = MuseoDatabase.getInstance(context)
         CartSessionStore.attachDao(db.cartDao())
         CatalogSampleData.attachFavoriteDao(db.favoriteDao())
+        OrdersSampleData.attachOrderDao(db.orderDao())
         scope.launch { syncCatalogIfNeeded(db.catalogDao(), CURRENT_CATALOG_VERSION, isOffline = false) }
     }
 

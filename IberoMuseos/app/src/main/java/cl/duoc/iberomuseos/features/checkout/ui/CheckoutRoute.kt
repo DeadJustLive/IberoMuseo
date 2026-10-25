@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.iberomuseos.data.local.CartSessionStore
@@ -41,18 +42,15 @@ fun CheckoutRoute(
     modifier: Modifier = Modifier,
     viewModel: CheckoutViewModel = viewModel(),
 ) {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val cartItems by CartSessionStore.itemsFlow.collectAsStateWithLifecycle()
 
     LaunchedEffect(cartItems, uiState) {
-        if (cartItems.isEmpty() && uiState is CheckoutUiState.Form) {
-            onNavigateToCart()
-        }
+        if (cartItems.isEmpty() && uiState is CheckoutUiState.Form) onNavigateToCart()
     }
 
-    val liveSubtotal = remember(cartItems) {
-        cartItems.sumOf { (it.unitPrice * it.quantity).toInt() }
-    }
+    val liveSubtotal = remember(cartItems) { cartItems.sumOf { (it.unitPrice * it.quantity).toInt() } }
     val physicalWeightKg = remember(cartItems) {
         cartItems.filter { !it.isVirtual }.sumOf { it.weightKg * it.quantity.toDouble() }
     }
@@ -82,8 +80,8 @@ fun CheckoutRoute(
         uiState = uiState,
         onSelectMethod = viewModel::selectPaymentMethod,
         onToggleSimulateError = viewModel::toggleSimulateGatewayError,
-        onConfirmPayment = { viewModel.confirmPayment() },
-        onRetryPayment = { viewModel.retryPayment() },
+        onConfirmPayment = { viewModel.confirmPayment(context) },
+        onRetryPayment = { viewModel.retryPayment(context) },
         onBackToForm = viewModel::backToForm,
         onNavigateToOrders = onNavigateToOrders,
         onNavigateHome = onNavigateHome,

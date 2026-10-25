@@ -1,18 +1,23 @@
 // @pca:start
 // @id(feature.checkout.viewmodel)
 // @kind(viewmodel)
-// @limit(lines: 135)
+// @limit(lines: 145)
 // @contract(viewmodel: CheckoutViewModel(uiState, setShippingQuote, selectPaymentMethod, toggleSimulateGatewayError, confirmPayment, retryPayment, backToForm)
 // @relates(feature.checkout.state)
 // @relates(feature.checkout.model)
 // @relates(feature.orders.sampledata)
 // @relates(feature.orders.model)
-// @desc(ViewModel de pasarela de pago con idempotencia EC-04 y creacion de orden en Mis Solicitudes)
+// @relates(core.notification.helper)
+// @relates(data.local.sync)
+// @desc(ViewModel de pasarela de pago con persistencia Room, notificacion local y vaciado de carrito)
 // @pca:end
 package cl.duoc.iberomuseos.features.checkout.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.iberomuseos.core.notification.MuseoNotificationHelper
+import cl.duoc.iberomuseos.data.local.CartSessionStore
 import cl.duoc.iberomuseos.features.checkout.model.PaymentMethod
 import cl.duoc.iberomuseos.features.checkout.ui.CheckoutUiState
 import cl.duoc.iberomuseos.features.orders.data.OrdersSampleData
@@ -70,7 +75,7 @@ class CheckoutViewModel : ViewModel() {
         }
     }
 
-    fun confirmPayment(processingDelayMs: Long = 1000L) {
+    fun confirmPayment(context: Context? = null, processingDelayMs: Long = 1000L) {
         if (_uiState.value is CheckoutUiState.Processing) return
         val form = lastFormState
         _uiState.value = CheckoutUiState.Processing(transactionUuid = form.transactionUuid)
@@ -84,26 +89,32 @@ class CheckoutViewModel : ViewModel() {
                     transactionUuid = form.transactionUuid,
                 )
             } else {
-                val orderCode = "#2026-06"
-                OrdersSampleData.addOrder(
-                    OrderSummary(
-                        id = "order-${form.transactionUuid.take(8)}",
-                        code = orderCode,
-                        dateLabel = "Hoy · Recién creada",
-                        status = OrderStatus.PENDING,
-                        courierLabel = form.courierName,
-                        subtotalClp = form.itemsSubtotalClp,
-                        shippingClp = form.shippingCostClp,
-                        totalClp = form.totalClp,
-                        items = listOf(
-                            OrderLineItem(
-                                title = "Pedido Museológico Confirmado",
-                                modalityLabel = "Patrimonio & Catálogo",
-                                priceClp = form.itemsSubtotalClp,
-                            ),
+                val orderCode = "#SOL-${(10000..99999).random()}"
+                val newOrder = OrderSummary(
+                    id = "order-${form.transactionUuid.take(8)}",
+                    code = orderCode,
+                    dateLabel = "Hoy · Recién creada",
+                    status = OrderStatus.PENDING,
+                    courierLabel = form.courierName,
+                    subtotalClp = form.itemsSubtotalClp,
+                    shippingClp = form.shippingCostClp,
+                    totalClp = form.totalClp,
+                    items = listOf(
+                        OrderLineItem(
+                            title = "Pedido Museológico Confirmado",
+                            modalityLabel = "Patrimonio & Catálogo",
+                            priceClp = form.itemsSubtotalClp,
                         ),
                     ),
                 )
+                OrdersSampleData.addOrder(newOrder)
+                CartSessionStore.clear()
+                context?.let { ctx ->
+                    MuseoNotificationHelper.notifyOrderAdvance(
+                        ctx,
+                        "Tu solicitud $orderCode ha sido ingresada correctamente.",
+                    )
+                }
                 _uiState.value = CheckoutUiState.Confirmed(
                     orderCode = orderCode,
                     totalClp = form.totalClp,
@@ -115,9 +126,9 @@ class CheckoutViewModel : ViewModel() {
         }
     }
 
-    fun retryPayment(processingDelayMs: Long = 900L) {
+    fun retryPayment(context: Context? = null, processingDelayMs: Long = 900L) {
         lastFormState = lastFormState.copy(simulateGatewayError = false)
-        confirmPayment(processingDelayMs = processingDelayMs)
+        confirmPayment(context = context, processingDelayMs = processingDelayMs)
     }
 
     fun backToForm() {

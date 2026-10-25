@@ -41,21 +41,11 @@ enum class LabBarcodeOption(
     val label: String,
     val catalogItemId: String?,
 ) {
-    BOOK_CONSERVATION(
-        ean13 = "9789561234567",
-        label = "EAN-13 Libro Conservación · 9789561234567",
-        catalogItemId = "publication-002",
-    ),
-    KIT_RESTORATION(
-        ean13 = "7804567890123",
-        label = "EAN-13 Kit Restauración · 7804567890123",
-        catalogItemId = "material-002",
-    ),
-    INVALID_CODE(
-        ean13 = "0009998887776",
-        label = "Código inválido / no encontrado · 0009998887776",
-        catalogItemId = null,
-    ),
+    JAPANESE_PAPER("7800000002012", "EAN-13 Papel Japón · 7800000002012", "material-001"),
+    MUSEOGRAPHY_COURSE("7800000001015", "EAN-13 Curso Museografía · 7800000001015", "course-001"),
+    BOOK_CONSERVATION("9789561234567", "EAN-13 Libro Conservación · 9789561234567", "publication-002"),
+    KIT_RESTORATION("7804567890123", "EAN-13 Kit Restauración · 7804567890123", "material-002"),
+    INVALID_CODE("0009998887776", "Código inválido / no encontrado · 0009998887776", null),
 }
 
 /**
