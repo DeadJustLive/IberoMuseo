@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IberoMuseos — App Móvil Interactiva (Frontend SPA)</title>
+  <link rel="stylesheet" href="_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--md-inverse-surface);
+      color: var(--md-on-surface);
+      font-family: var(--font-sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    /* Barra Superior del Simulador de Escritorio */
+    .desktop-toolbar {
+      width: 390px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 8px 16px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elevation-2);
+    }
+    .desktop-toolbar .title-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--md-primary);
+    }
+    .desktop-toolbar a, .desktop-toolbar button {
+      background: var(--md-surface-variant);
+      color: var(--md-on-surface);
+      border: 1px solid var(--md-outline);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .desktop-toolbar a:hover, .desktop-toolbar button:hover {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      border-color: var(--md-primary);
+    }
+
+    /* ── Chasis de Smartphone Fiel a Mockups (390 × 844 px) ── */
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--md-background);
+      border: 2px solid var(--md-outline);
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7);
+      flex-shrink: 0;
+    }
+
+    /* Status bar estándar */
+    .status-bar {
+      height: 44px;
+      background: var(--md-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--md-on-surface);
+      z-index: 30;
+    }
+
+    /* ── Top App Bar (TopAppBar Material 3 Fiel a Mockups) ── */
+    .top-bar {
+      height: 64px;
+      background: var(--md-surface);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--md-outline-variant);
+      z-index: 30;
+    }
+    .top-bar.hidden { display: none; }
+    .top-bar-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--md-primary);
+      flex: 1;
+      letter-spacing: -0.2px;
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--md-on-surface);
+      font-size: 19px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s;
+    }
+    .icon-btn:hover { background: rgba(184, 156, 107, 0.15); }
+    .cart-pill-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--md-surface);
+    }
+    .cart-pill-badge.hidden { display: none; }
+
+    /* ── Contenedor Scrolleable de Pantallas ── */
+    .content-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--md-background);
+    }
+
+    .screen-panel {
+      display: none;
+      flex-direction: column;
+      min-height: 100%;
+      padding: 16px;
+      gap: 14px;
+      animation: fadeInView 0.2s ease-out;
+    }
+    .screen-panel.active { display: flex; }
+    @keyframes fadeInView {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Bottom Navigation Bar (80px Material 3 Fiel a Mockups) ── */
+    .bottom-nav {
+      height: 80px;
+      background: var(--md-surface);
+      border-top: 1px solid var(--md-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+      z-index: 30;
+      padding: 0 4px;
+    }
+    .bottom-nav.hidden { display: none; }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      height: 100%;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--md-on-surface-variant);
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s;
+    }
+    .nav-item.active {
+      color: var(--md-primary);
+      font-weight: 700;
+    }
+    .nav-icon {
+      width: 64px;
+      height: 32px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      transition: all 0.2s ease;
+    }
+    .nav-item.active .nav-icon {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+    }
+
+    /* ── ArtPanels Fieles a home_screen.html ── */
+    .art-panel {
+      width: 100%;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: var(--elevation-2);
+      border: 1px solid var(--md-outline-variant);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .art-panel:hover {
+      transform: scale(0.99);
+      border-color: var(--md-primary);
+    }
+    .panel-hero-map { min-height: 220px; }
+    .panel-courses   { min-height: 180px; }
+    .panel-compact   { min-height: 155px; flex: 1; }
+    .panels-dual-row { display: flex; gap: 12px; width: 100%; }
+
+    .panel-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+    .panel-gradient {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(to top, rgba(14, 16, 32, 0.94) 0%, rgba(14, 16, 32, 0.45) 60%, rgba(14, 16, 32, 0.10) 100%);
+    }
+    .panel-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .panel-tag {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.20);
+      backdrop-filter: blur(4px);
+      color: #FFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .panel-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFF;
+      line-height: 1.2;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+    .panel-desc {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.3;
+    }
+    .panel-arrow-btn {
+      align-self: flex-start;
+      margin-top: 6px;
+      background: rgba(184, 156, 107, 0.25);
+      border: 1px solid var(--md-primary);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── Fila de Búsqueda Fiel a catalog_home.html ── */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-bar {
+      flex: 1;
+      height: 48px;
+      background: var(--md-surface-variant);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      color: var(--md-on-surface-variant);
+      font-size: 13px;
+      border: 1px solid var(--md-outline-variant);
+    }
+    .search-bar input {
+      background: transparent;
+      border: none;
+      color: #FFF;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+    }
+    .filter-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      cursor: pointer;
+    }
+
+    /* ── Grid de Productos Fiel a catalog_products_grid.html ── */
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .product-card {
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--elevation-2);
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .product-card:hover { border-color: var(--md-primary); }
+    .product-img-box {
+      width: 100%;
+      height: 125px;
+      position: relative;
+      background: #1c223a;
+    }
+    .product-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .product-info {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .product-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--md-on-surface);
+    }
+    .product-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--md-primary);
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* Modales Flotantes */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: var(--md-scrim);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-window {
+      width: 100%;
+      background: var(--md-surface);
+      border: 2px solid var(--md-primary);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+      animation: modalPop 0.2s ease-out;
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Toast Notification */
+    .toast-msg {
+      position: absolute;
+      bottom: 90px;
+      left: 16px;
+      right: 16px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-primary);
+      color: #FFF;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 120;
+    }
+    .toast-msg.active { display: flex; }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de Control del Simulador -->
+  <div class="desktop-toolbar">
+    <div class="title-info">
+      <span>📱 IberoMuseos SPA</span>
+      <span class="badge-done" style="font-size: 9px; padding: 2px 6px;">Interactiva</span>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <a href="index.html">← Galería de Mockups</a>
+      <button onclick="resetApp()">🔄 Reiniciar</button>
+    </div>
+  </div>
+
+  <!-- Chasis de Teléfono (390 × 844 px) -->
+  <div class="phone">
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>21:00</span>
+      <span>● ● ▌▌</span>
+    </div>
+
+    <!-- Top App Bar Fiel a Mockups -->
+    <div class="top-bar" id="app-topbar">
+      <div class="brand-logo brand-logo-sm" onclick="navigateTo('HOME')" style="cursor: pointer;" title="Museo de los Museos"></div>
+      <div class="top-bar-title" id="topbar-title-text" onclick="navigateTo('HOME')" style="cursor: pointer;">Museo de los Museos</div>
+      <div class="icon-btn" onclick="openScannerModal()" title="Escanear Código EAN-13">📷</div>
+      <div class="icon-btn" onclick="navigateTo('CART')" title="Ver Carrito">
+        🛒
+        <div class="cart-pill-badge" id="cart-counter-badge">2</div>
+      </div>
+      <div class="icon-btn" onclick="navigateTo('SETTINGS')" title="Configuración">⚙️</div>
+    </div>
+
+    <!-- Contenedor de Pantallas -->
+    <div class="content-viewport" id="content-viewport">
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           1. SPLASH SCREEN (Fiel a splash_screen.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel active" id="screen-splash" style="padding: 0; background: linear-gradient(rgba(20, 22, 37, 0.75), rgba(20, 22, 37, 0.95)), url('splash/Fondo.jpg') center/cover; justify-content: center; align-items: center; text-align: center; gap: 24px;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 14px;">
+          <div class="brand-logo brand-logo-lg"></div>
+          <h1 class="text-title-large" style="font-size: 26px;">Museo de los Museos</h1>
+          <span class="text-body-small" style="max-width: 260px;">Plataforma unificada de formación, investigación y catálogo museológico</span>
+        </div>
+
+        <div style="width: 220px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+          <div style="width: 100%; height: 4px; background: rgba(255, 255, 255, 0.2); border-radius: 2px; overflow: hidden;">
+            <div id="splash-progress-bar" style="height: 100%; background: var(--md-primary); width: 0%; transition: width 0.3s;"></div>
+          </div>
+          <span id="splash-status-text" style="font-size: 11px; color: var(--md-on-surface-variant);">Iniciando persistencia local Room...</span>
+        </div>
+
+        <button class="btn-primary" onclick="navigateTo('HOME')" style="padding: 12px 32px;">
+          Ingresar a la aplicación
+        </button>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           2. HOME SCREEN (Fiel a home_screen.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-home">
+
+        <!-- Banner Offline Informativo -->
+        <div class="card fill-width" style="background: rgba(184, 156, 107, 0.12); border-color: rgba(184, 156, 107, 0.35); padding: 10px 14px;">
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <span style="font-size: 18px;">🏛️</span>
+            <div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--md-primary);">Modo Offline-First Activo</div>
+              <div style="font-size: 11px; color: var(--md-on-surface-variant);">Persistencia Room SQLite sincronizada con catálogo sintético.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Widget de Pedido Activo -->
+        <div class="card fill-width" id="home-order-widget" onclick="navigateTo('ORDERS')" style="border-left: 4px solid var(--md-primary); cursor: pointer;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge-pending" id="home-order-status-badge">Pendiente</span>
+            <span style="font-size: 11px; color: var(--md-on-surface-variant);">Hoy</span>
+          </div>
+          <div style="font-weight: 700; font-size: 14px; margin-top: 4px;" id="home-order-title-code">Solicitud #SOL-84920</div>
+          <div style="font-size: 11px; color: var(--md-on-surface-variant);">1 Curso · 2 Publicaciones · Courier Starken</div>
+        </div>
+
+        <span class="text-title-medium">Explorar Plataforma</span>
+
+        <!-- 1. HERO MAPA -->
+        <div class="art-panel panel-hero-map" onclick="navigateTo('MAP')">
+          <div class="panel-bg" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Guti%C3%A9rrez%2C_the_Americas%2C_1562.jpg/960px-Guti%C3%A9rrez%2C_the_Americas%2C_1562.jpg');"></div>
+          <div class="panel-gradient"></div>
+          <div class="panel-content">
+            <div class="panel-tag">🗺️ Investigación Cartográfica</div>
+            <div class="panel-title">Mapa de Museos Virtuales</div>
+            <div class="panel-desc">Explora 35 iniciativas museográficas iberoamericanas con coordenadas interactivas y fichas de proyecto.</div>
+            <div class="panel-arrow-btn"><span>Abrir Mapa Interactivo</span><span>➔</span></div>
+          </div>
+        </div>
+
+        <!-- 2. CURSOS -->
+        <div class="art-panel panel-courses" onclick="openCatalogCategory('COURSES')">
+          <div class="panel-bg" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hampisch_Interior_of_a_gallery_of_paintings.jpg/960px-Hampisch_Interior_of_a_gallery_of_paintings.jpg');"></div>
+          <div class="panel-gradient"></div>
+          <div class="panel-content">
+            <div class="panel-tag">🎓 Academia y Audiencias</div>
+            <div class="panel-title">Cursos y Formación</div>
+            <div class="panel-desc">Especializaciones en museografía contemporánea, conservación preventiva y gestión cultural.</div>
+            <div class="panel-arrow-btn"><span>Ver Cursos Disponibles</span><span>➔</span></div>
+          </div>
+        </div>
+
+        <!-- 3. FILA DUAL: MATERIALES Y PUBLICACIONES -->
+        <div class="panels-dual-row">
+          <div class="art-panel panel-compact" onclick="openCatalogCategory('MATERIALS')">
+            <div class="panel-bg" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/3/30/Painting_Art_Conservation_%26_Restoration.jpg');"></div>
+            <div class="panel-gradient"></div>
+            <div class="panel-content">
+              <div class="panel-tag">🧪 Insumos</div>
+              <div class="panel-title">Materiales</div>
+              <div class="panel-desc">Cartón libre de ácido y archivo.</div>
+              <div class="panel-arrow-btn"><span>Ver ➔</span></div>
+            </div>
+          </div>
+
+          <div class="art-panel panel-compact" onclick="openCatalogCategory('PUBLICATIONS')">
+            <div class="panel-bg" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Closeup_of_old_books_in_the_library.jpg/960px-Closeup_of_old_books_in_the_library.jpg');"></div>
+            <div class="panel-gradient"></div>
+            <div class="panel-content">
+              <div class="panel-tag">📖 Libros</div>
+              <div class="panel-title">Publicaciones</div>
+              <div class="panel-desc">Manuales e investigación.</div>
+              <div class="panel-arrow-btn"><span>Ver ➔</span></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           3. CATÁLOGO SCREEN (Fiel a catalog_products_grid.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-catalog">
+        
+        <!-- Fila de Búsqueda y Botón Filtros -->
+        <div class="search-row">
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" id="catalog-search-field" placeholder="Buscar cursos, libros o insumos..." oninput="onCatalogSearch()">
+          </div>
+          <div class="filter-btn" onclick="openFilterModal()" title="Filtros">⚙️</div>
+        </div>
+
+        <!-- Chips de Categoría -->
+        <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
+          <div class="chip chip-selected" id="chip-filter-all" onclick="selectCategory('ALL')">Todos</div>
+          <div class="chip" id="chip-filter-courses" onclick="selectCategory('COURSES')">🎓 Cursos</div>
+          <div class="chip" id="chip-filter-materials" onclick="selectCategory('MATERIALS')">📦 Materiales</div>
+          <div class="chip" id="chip-filter-pubs" onclick="selectCategory('PUBLICATIONS')">📚 Libros</div>
+        </div>
+
+        <!-- Grid de 2 Columnas de Productos -->
+        <div class="product-grid" id="catalog-grid-container">
+          <!-- Inyectado dinámicamente -->
+        </div>
+
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           4. DETALLE DE PRODUCTO (Fiel a catalog_product_detail.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-detail">
+        <button class="btn-text" onclick="navigateTo('CATALOG')" style="align-self: flex-start; padding: 0;">← Volver al Catálogo</button>
+
+        <div style="width: 100%; height: 230px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--md-outline-variant); position: relative;">
+          <img id="detail-img-tag" src="" alt="Producto" style="width: 100%; height: 100%; object-fit: cover;">
+          <div class="icon-btn" id="detail-fav-toggle" onclick="toggleDetailFavorite()" style="position: absolute; top: 12px; right: 12px; background: rgba(20,22,37,0.85); color: #FFF;">
+            ♥
+          </div>
+        </div>
+
+        <div>
+          <span class="tag" id="detail-modality-badge">MODALIDAD</span>
+          <h2 class="text-title-large" id="detail-title-tag" style="margin-top: 6px; font-size: 20px;">Título del Producto</h2>
+          <span class="text-body-small" id="detail-subtitle-tag">Subtítulo descriptivo</span>
+        </div>
+
+        <div class="card" style="gap: 4px;">
+          <span style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--md-on-surface-variant);">Precio Oficial</span>
+          <div style="font-size: 24px; font-weight: 800; color: var(--md-primary);" id="detail-price-tag">$0 CLP</div>
+          <div style="font-size: 11px; color: var(--md-on-surface-variant);" id="detail-weight-tag">Despacho Físico · 1.2 kg</div>
+        </div>
+
+        <span class="text-title-medium" style="font-size: 15px;">Ficha y Descripción</span>
+        <p class="text-body-medium" id="detail-desc-tag" style="line-height: 1.5; color: var(--md-on-surface-variant);">
+          Descripción detallada.
+        </p>
+
+        <div style="margin-top: auto; padding-top: 16px;">
+          <button class="btn-primary fill-width" onclick="addCurrentProductToCart()">
+            🛒 Añadir al Carrito
+          </button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           5. CARRITO MIXTO (Fiel a cart_screen.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-cart">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 class="text-title-large" style="font-size: 20px;">Tu Carrito Mixto</h2>
+          <button class="btn-text" onclick="emptyCart()" style="font-size: 12px; color: var(--md-error);">Vaciar Carrito</button>
+        </div>
+
+        <!-- Banner Explicativo Capa 8 -->
+        <div class="card fill-width" style="background: rgba(95, 103, 122, 0.15); border-color: var(--md-outline-variant);">
+          <span class="text-body-small" style="line-height: 1.4;">
+            ℹ️ <strong>Cálculo de Despacho:</strong> Aplica únicamente a productos físicos. Los cursos de formación se imparten online y no generan costo de flete.
+          </span>
+        </div>
+
+        <!-- Listado de Líneas del Carrito -->
+        <div id="cart-items-scroll-box" style="display: flex; flex-direction: column; gap: 8px;">
+          <!-- Inyectado por JS -->
+        </div>
+
+        <!-- Resumen Financiero -->
+        <div class="card fill-width" style="margin-top: auto; gap: 8px;">
+          <div class="summary-row" style="display: flex; justify-content: space-between; font-size: 13px;">
+            <span style="color: var(--md-on-surface-variant);">Subtotal de Ítems:</span>
+            <span id="cart-text-subtotal" style="font-weight: 600;">$0 CLP</span>
+          </div>
+          <div class="summary-row" style="display: flex; justify-content: space-between; font-size: 13px;">
+            <span style="color: var(--md-on-surface-variant);">Peso para Flete:</span>
+            <span id="cart-text-weight" style="font-weight: 600;">0.00 kg</span>
+          </div>
+          <div class="summary-row" style="display: flex; justify-content: space-between; font-size: 13px;">
+            <span style="color: var(--md-on-surface-variant);">Envío Courier Estimado:</span>
+            <span id="cart-text-shipping" style="font-weight: 600;">$0 CLP</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: var(--md-primary); border-top: 1px solid var(--md-outline-variant); padding-top: 8px;">
+            <span>Total a Pagar:</span>
+            <span id="cart-text-total">$0 CLP</span>
+          </div>
+        </div>
+
+        <button class="btn-primary fill-width" id="btn-cart-checkout" onclick="navigateTo('CHECKOUT')">
+          Continuar a Pasarela de Pago
+        </button>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           6. CHECKOUT (Fiel a payment_checkout.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-checkout">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button class="btn-text" onclick="showCancelPaymentDialog()" style="padding: 0; font-size: 18px;">✕</button>
+          <h2 class="text-title-large" style="font-size: 20px;">Confirmar y Pagar</h2>
+        </div>
+
+        <!-- Selector de Courier (si hay productos físicos) -->
+        <div id="checkout-courier-box" style="display: flex; flex-direction: column; gap: 8px;">
+          <span class="text-title-medium" style="font-size: 14px;">1. Despacho Courier</span>
+          <div class="card" id="card-courier-starken" onclick="pickCourier('STARKEN', 3500)" style="cursor: pointer; border-color: var(--md-primary); padding: 12px;">
+            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 13px;">
+              <span>Starken Nacional (3–5 días)</span>
+              <span style="color: var(--md-primary);">$3.500 CLP</span>
+            </div>
+          </div>
+          <div class="card" id="card-courier-chilexpress" onclick="pickCourier('CHILEXPRESS', 4200)" style="cursor: pointer; padding: 12px;">
+            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 13px;">
+              <span>Chilexpress Express (1–2 días)</span>
+              <span style="color: var(--md-primary);">$4.200 CLP</span>
+            </div>
+          </div>
+        </div>
+
+        <span class="text-title-medium" style="font-size: 14px; margin-top: 4px;">2. Medio de Pago Seguro</span>
+
+        <div class="card" id="card-pay-webpay" onclick="pickPayment('WEBPAY')" style="border: 2px solid var(--md-primary); cursor: pointer; background: rgba(184, 156, 107, 0.1);">
+          <div style="font-weight: 700; font-size: 13px;">🔒 Webpay Plus / Tarjeta (Pasarela Flow)</div>
+          <span class="text-body-small">Procesamiento certificado sin almacenar datos bancarios</span>
+        </div>
+
+        <div class="card" id="card-pay-transfer" onclick="pickPayment('TRANSFER')" style="cursor: pointer;">
+          <div style="font-weight: 700; font-size: 13px;">🏦 Transferencia Institucional</div>
+          <span class="text-body-small">Banco Estado · Plazo de 24 horas para enviar comprobante</span>
+        </div>
+
+        <div class="card fill-width" style="margin-top: auto; gap: 6px;">
+          <div style="font-size: 11px; font-family: monospace; color: var(--md-on-surface-variant);">
+            UUID Idempotente: <span id="checkout-uuid-text">a4d3f2c1-88bc...</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: var(--md-primary); border-top: 1px solid var(--md-outline-variant); padding-top: 8px;">
+            <span>Total Final:</span>
+            <span id="checkout-total-text">$0 CLP</span>
+          </div>
+        </div>
+
+        <button class="btn-primary fill-width" onclick="submitCheckoutPayment()">
+          Pagar y Confirmar Solicitud
+        </button>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           7. FLOW SANDBOX (Fiel a Teléfono 5 de payment_checkout.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-flow-sandbox" style="background: #0E1020;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--md-primary); padding-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span>🔒</span>
+            <span style="font-family: monospace; font-size: 12px; color: #86EFAC;">sandbox.flow.cl/app/web/pay</span>
+          </div>
+          <button class="btn-text" onclick="navigateTo('CHECKOUT')" style="color: #FFF; padding: 0;">✕</button>
+        </div>
+
+        <div class="card fill-width" style="text-align: center; padding: 18px; background: #161B30; border-color: rgba(184,156,107,0.4);">
+          <span style="font-size: 10px; color: var(--md-primary); text-transform: uppercase; font-weight: 800; letter-spacing: 1px;">Pasarela Certificada Flow</span>
+          <h3 class="text-title-medium" style="margin-top: 4px;">Museo de los Museos</h3>
+          <span class="text-body-small">Orden #SOL-84920</span>
+          <div style="font-size: 26px; font-weight: 800; color: var(--md-primary); margin-top: 6px;" id="flow-checkout-amount">$0 CLP</div>
+        </div>
+
+        <span class="text-title-medium" style="font-size: 13px;">Simulación de Acreditación Flow Sandbox:</span>
+
+        <button class="btn-primary fill-width" onclick="onFlowPaymentSuccess()">
+          ✅ Simular Pago Aprobado (Webpay Plus)
+        </button>
+
+        <button class="btn-outline fill-width" onclick="onFlowPaymentCancel()" style="border-color: var(--md-error); color: var(--md-error);">
+          ⚠️ Simular Rechazo / Cancelación
+        </button>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           8. TRANSFERENCIA BANCARIA (Fiel a Teléfono 6)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-transfer-info">
+        <h2 class="text-title-large" style="font-size: 20px;">Datos de Transferencia</h2>
+
+        <div class="card fill-width" style="background: rgba(184, 156, 107, 0.12); border-left: 4px solid var(--md-primary);">
+          <span class="text-body-small">
+            Tu solicitud <strong id="transfer-code-ref">#SOL-84920</strong> ha sido registrada en estado <strong>Pendiente</strong>. Tienes 24 horas para enviar tu comprobante.
+          </span>
+        </div>
+
+        <div class="card fill-width" style="gap: 8px;">
+          <div style="font-size: 12px;"><strong>Banco:</strong> Banco del Estado de Chile</div>
+          <div style="font-size: 12px;"><strong>Tipo:</strong> Cuenta Corriente</div>
+          <div style="font-size: 12px;"><strong>Número:</strong> 001-0-84920-9</div>
+          <div style="font-size: 12px;"><strong>RUT:</strong> 76.840.120-K</div>
+          <div style="font-size: 12px;"><strong>Titular:</strong> Fundación Museo de los Museos</div>
+          <div style="font-size: 12px;"><strong>Correo:</strong> pagos@museodelosmuseos.cl</div>
+          <div style="font-size: 15px; font-weight: 800; color: var(--md-primary); border-top: 1px solid var(--md-outline-variant); padding-top: 6px;" id="transfer-amount-text">$0 CLP</div>
+        </div>
+
+        <button class="btn-tonal fill-width" onclick="copyBankTransferInfo()">
+          📋 Copiar Datos Bancarios
+        </button>
+
+        <button class="btn-primary fill-width" onclick="navigateTo('ORDERS')" style="margin-top: auto;">
+          Entendido, ir a Mis Pedidos
+        </button>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           9. VOUCHER CONFIRMADO (Fiel a Teléfono 3)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-confirmed" style="text-align: center; justify-content: center; gap: 16px;">
+        <div style="font-size: 56px;">✅</div>
+        <h2 class="text-title-large" style="font-size: 22px;">¡Solicitud Confirmada!</h2>
+        <span class="badge-pending" id="confirmed-badge-display" style="font-size: 13px; padding: 4px 12px; align-self: center;">SOL-84920</span>
+
+        <p class="text-body-medium" style="color: var(--md-on-surface-variant); max-width: 280px; margin: 0 auto;">
+          Tu pedido ha quedado resguardado en la base de datos local Room SQLite y se ha emitido la notificación correspondiente.
+        </p>
+
+        <div class="card fill-width" style="text-align: left; gap: 6px;">
+          <div style="font-size: 12px;"><strong>💻 Acceso Digital:</strong> Habilitado de inmediato</div>
+          <div style="font-size: 12px;"><strong>🚚 Despacho Físico:</strong> En preparación</div>
+          <div style="font-size: 12px;"><strong>🔔 Notificación Local:</strong> Enviada (NotificationManager)</div>
+        </div>
+
+        <button class="btn-primary fill-width" onclick="navigateTo('ORDERS')">
+          📋 Ver en Mis Pedidos
+        </button>
+        <button class="btn-outline fill-width" onclick="navigateTo('HOME')">
+          🏠 Volver al Inicio
+        </button>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           10. MIS PEDIDOS (Fiel a my_orders.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-orders">
+        <h2 class="text-title-large" style="font-size: 20px;">Mis Pedidos</h2>
+        <span class="text-body-small">Trazabilidad histórica sincronizada en almacenamiento Room</span>
+
+        <div id="orders-timeline-container" style="display: flex; flex-direction: column; gap: 10px;">
+          <!-- Inyectado por JS -->
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           11. MAPA OSMDROID (Fiel a map_screen.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-map">
+        <h2 class="text-title-large" style="font-size: 20px;">Museos de Iberoamérica</h2>
+
+        <div style="width: 100%; height: 320px; border-radius: var(--radius-md); background: #162038; border: 1px solid var(--md-outline); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+          <div style="position: absolute; inset: 0; opacity: 0.25; background: radial-gradient(circle, #B89C6B 10%, transparent 70%);"></div>
+          <span style="font-size: 12px; color: var(--md-on-surface-variant); text-align: center; z-index: 1;">
+            🗺️ Capa Cartográfica osmdroid (OpenStreetMap)<br>
+            <small style="color: var(--md-primary);">Toca un marcador georreferenciado</small>
+          </span>
+
+          <button onclick="displayMuseumCard('Museo Nacional de Bellas Artes', 'Chile', '-33.4358, -70.6433', 'Pabellón centenario con recorridos 360° de pintura chilena e iberoamericana.')"
+                  style="position: absolute; top: 60%; left: 35%; background: var(--md-primary); border: 2px solid #FFF; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 14px;">📍</button>
+          
+          <button onclick="displayMuseumCard('Museo del Prado Virtual', 'España', '40.4138, -3.6921', 'Galería interactiva con gigapíxeles de obras maestras y mediateca pedagógica.')"
+                  style="position: absolute; top: 30%; right: 25%; background: var(--md-primary); border: 2px solid #FFF; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 14px;">📍</button>
+        </div>
+
+        <div class="card fill-width" id="museum-detail-card" style="display: none; border-color: var(--md-primary);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <h3 class="text-title-medium" id="museum-card-name" style="font-size: 15px;">Museo</h3>
+            <span class="tag" id="museum-card-country">Chile</span>
+          </div>
+          <p class="text-body-small" id="museum-card-desc">Descripción.</p>
+          <button class="btn-primary fill-width" onclick="triggerToast('Abriendo recorrido virtual 360° en navegador...')">
+            🌐 Visitar Recorrido Virtual
+          </button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           12. COTIZADOR COURIER (Fiel a shipping_calculator.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-shipping">
+        <h2 class="text-title-large" style="font-size: 20px;">Cotizador de Envíos</h2>
+        <span class="text-body-small">Motor algorítmico independiente ShippingCalculator (JUnit)</span>
+
+        <div class="card fill-width" style="gap: 10px;">
+          <div>
+            <label class="text-body-small">Destino:</label>
+            <select id="calc-dest-select" style="width: 100%; height: 40px; background: var(--md-background); color: #FFF; border: 1px solid var(--md-outline-variant); border-radius: 8px; padding: 0 12px;" onchange="computeShippingRates()">
+              <option value="CHILE">Chile (Nacional)</option>
+              <option value="INT">Iberoamérica (Internacional)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-body-small">Peso del despacho (kg):</label>
+            <input type="number" id="calc-weight-input" value="2.5" step="0.5" min="0.1" max="60"
+                   style="width: 100%; height: 40px; background: var(--md-background); color: #FFF; border: 1px solid var(--md-outline-variant); border-radius: 8px; padding: 0 12px;"
+                   oninput="computeShippingRates()">
+          </div>
+        </div>
+
+        <span class="text-title-medium" style="font-size: 14px; margin-top: 4px;">Comparativa de Tarifas:</span>
+        <div id="calc-results-list" style="display: flex; flex-direction: column; gap: 8px;">
+          <!-- Inyectado por JS -->
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           13. AJUSTES (Fiel a settings_screen.html)
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="screen-panel" id="screen-settings">
+        <h2 class="text-title-large" style="font-size: 20px;">Configuración y Perfil</h2>
+
+        <div class="card fill-width" style="display: flex; gap: 12px; align-items: center;">
+          <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;">MM</div>
+          <div>
+            <div style="font-weight: 700;">Investigador / Alumno</div>
+            <div style="font-size: 12px; color: var(--md-on-surface-variant);">usuario.sintetico@museodelosmuseos.cl</div>
+          </div>
+        </div>
+
+        <div class="card fill-width" style="gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 600; font-size: 13px;">Notificaciones Locales</div>
+              <div style="font-size: 11px; color: var(--md-on-surface-variant);">Alertas de cambio de estado</div>
+            </div>
+            <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: var(--md-primary);">
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--md-outline-variant); padding-top: 10px;">
+            <div>
+              <div style="font-weight: 600; font-size: 13px;">Modo Oscuro</div>
+              <div style="font-size: 11px; color: var(--md-on-surface-variant);">Identidad visual de marca</div>
+            </div>
+            <span class="tag">Dark-Only</span>
+          </div>
+        </div>
+
+        <button class="btn-tonal fill-width" onclick="openDebugSimulatorModal()">
+          🧪 Abrir Panel de Simulación DEBUG
+        </button>
+
+        <button class="btn-outline fill-width" onclick="openResetDataDialog()" style="border-color: var(--md-error); color: var(--md-error);">
+          🗑️ Restablecer Datos Locales de Room
+        </button>
+      </section>
+
+    </div><!-- /content-viewport -->
+
+    <!-- ── Bottom Navigation Bar (80px Material 3 Fiel a Mockups) ── -->
+    <div class="bottom-nav" id="app-bottom-navbar">
+      <div class="nav-item active" id="tab-home" onclick="navigateTo('HOME')">
+        <div class="nav-icon">🏠</div>
+        <span>Inicio</span>
+      </div>
+      <div class="nav-item" id="tab-catalog" onclick="navigateTo('CATALOG')">
+        <div class="nav-icon">🛍️</div>
+        <span>Catálogo</span>
+      </div>
+      <div class="nav-item" id="tab-map" onclick="navigateTo('MAP')">
+        <div class="nav-icon">🗺️</div>
+        <span>Mapa</span>
+      </div>
+      <div class="nav-item" id="tab-shipping" onclick="navigateTo('SHIPPING')">
+        <div class="nav-icon">🚚</div>
+        <span>Envíos</span>
+      </div>
+      <div class="nav-item" id="tab-orders" onclick="navigateTo('ORDERS')">
+        <div class="nav-icon">📋</div>
+        <span>Pedidos</span>
+      </div>
+    </div>
+
+    <!-- ── MODAL: Filtros de Catálogo Fiel a catalog_filter_modal.html ── -->
+    <div class="modal-backdrop" id="modal-filter-dialog">
+      <div class="modal-window" style="height: 85%; justify-content: space-between;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 class="text-title-medium">Filtrar Catálogo</h3>
+          <button class="btn-text" onclick="closeFilterModal()" style="padding: 0; font-size: 18px;">✕</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; overflow-y: auto;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--md-primary); text-transform: uppercase;">Categorías de Producto:</span>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 13px;">
+            <input type="checkbox" id="chk-courses" checked style="accent-color: var(--md-primary);"> Cursos y Formación Académica
+          </label>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 13px;">
+            <input type="checkbox" id="chk-materials" checked style="accent-color: var(--md-primary);"> Insumos de Conservación Patrimonial
+          </label>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 13px;">
+            <input type="checkbox" id="chk-pubs" checked style="accent-color: var(--md-primary);"> Publicaciones y Textos Museológicos
+          </label>
+        </div>
+        <div style="display: flex; gap: 8px; border-top: 1px solid var(--md-outline-variant); padding-top: 12px;">
+          <button class="btn-outline fill-width" onclick="resetFiltersAction()">Limpiar todos</button>
+          <button class="btn-primary fill-width" onclick="applyFiltersAction()">Aplicar filtros</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MODAL: Escáner EAN-13 ── -->
+    <div class="modal-backdrop" id="modal-scanner-dialog">
+      <div class="modal-window">
+        <h3 class="text-title-medium">📷 Escáner de Barras EAN-13</h3>
+        <p class="text-body-small">Resolución local offline contra la tabla Room catalog_items.</p>
+        <div style="width: 100%; height: 140px; background: #000; border-radius: 8px; border: 2px dashed var(--md-primary); display: flex; align-items: center; justify-content: center;">
+          <span style="font-family: monospace; font-size: 18px; color: #86EFAC;">|| | |||| | ||| |</span>
+        </div>
+        <button class="btn-primary fill-width" onclick="executeSimulatedScan('mat-01')">
+          ⚡ Simular Lectura: 7800000002012
+        </button>
+        <button class="btn-text fill-width" onclick="closeScannerModal()">Cerrar</button>
+      </div>
+    </div>
+
+    <!-- ── MODAL: Cancelación de Pago ── -->
+    <div class="modal-backdrop" id="modal-cancel-dialog">
+      <div class="modal-window">
+        <h3 class="text-title-medium" style="color: var(--md-error);">¿Deseas cancelar el proceso de pago?</h3>
+        <p class="text-body-small">Si sales ahora, la transacción de pago se pausará. Tus productos y la cotización de courier seguirán guardados en tu carrito.</p>
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+          <button class="btn-primary fill-width" onclick="dismissCancelDialog()">Continuar Pago</button>
+          <button class="btn-outline fill-width" onclick="confirmExitToCart()" style="border-color: var(--md-error); color: var(--md-error);">Salir al Carrito</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MODAL: DEBUG Simulación ── -->
+    <div class="modal-backdrop" id="modal-debug-dialog">
+      <div class="modal-window">
+        <h3 class="text-title-medium">🧪 Panel DEBUG de Simulaciones</h3>
+        <p class="text-body-small">Fuerza cambios de estado en pedidos para evaluar notificaciones locales.</p>
+        <button class="btn-tonal fill-width" onclick="updateOrderStatusDebug('PENDIENTE')">Forzar: PENDIENTE</button>
+        <button class="btn-tonal fill-width" onclick="updateOrderStatusDebug('EN_PROCESO')">Forzar: EN PROCESO</button>
+        <button class="btn-tonal fill-width" onclick="updateOrderStatusDebug('COMPLETADA')">Forzar: COMPLETADA</button>
+        <button class="btn-text fill-width" onclick="closeDebugSimulatorModal()">Cerrar</button>
+      </div>
+    </div>
+
+    <!-- Toast Snackbar Flotante -->
+    <div class="toast-msg" id="toast-banner">
+      <span id="toast-banner-text">Mensaje</span>
+      <span style="color: var(--md-primary); font-weight: 700; cursor: pointer;" onclick="dismissToast()">✕</span>
+    </div>
+
+  </div><!-- /phone -->
+
+  <!-- ── CONTROLADOR INTERACTIVO JAVASCRIPT (FRONTEND SPA) ── -->
+  <script>
+    // Base de Datos Maestra Fiel a CatalogSampleData.kt
+    const PRODUCTS = [
+      {
+        id: 'crs-01',
+        category: 'COURSES',
+        title: 'Diplomado en Conservación Preventiva',
+        subtitle: 'Especialización técnica en preservación',
+        description: 'Programa integral para la gestión y mitigación de factores de deterioro en depósitos y salas patrimoniales.',
+        price: 180000,
+        weightKg: 0.0,
+        isVirtual: true,
+        modality: 'ONLINE_ASINCRONO',
+        imageUrl: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=600&q=80',
+        ean13: '7800000001015'
+      },
+      {
+        id: 'mat-01',
+        category: 'MATERIALS',
+        title: 'Caja de Conservación pH Neutro',
+        subtitle: 'Cartón libre de ácido 35x25x10 cm',
+        description: 'Contenedor especializado para resguardo patrimonial de documentos históricos y piezas textiles delicadas.',
+        price: 14900,
+        weightKg: 0.85,
+        isVirtual: false,
+        modality: 'ENVIO_FISICO',
+        imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80',
+        ean13: '7800000002012'
+      },
+      {
+        id: 'pub-01',
+        category: 'PUBLICATIONS',
+        title: 'Manual de Museología Contemporánea',
+        subtitle: 'Edición ampliada con casos iberoamericanos',
+        description: 'Texto de referencia académica sobre curaduría comunitaria, diseño museográfico y gestión de audiencias.',
+        price: 22500,
+        weightKg: 1.20,
+        isVirtual: false,
+        modality: 'ENVIO_FISICO',
+        imageUrl: 'https://images.unsplash.com/photo-1532012164546-f432f2e3777a?auto=format&fit=crop&w=600&q=80',
+        ean13: '7800000003019'
+      },
+      {
+        id: 'mat-02',
+        category: 'MATERIALS',
+        title: 'Guantes de Nitrilo Antiestáticos',
+        subtitle: 'Caja x100 unidades grado archivo',
+        description: 'Guantes sin polvo certificados para la manipulación directa de acervos fotográficos y metales preciosos.',
+        price: 18900,
+        weightKg: 0.40,
+        isVirtual: false,
+        modality: 'ENVIO_FISICO',
+        imageUrl: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80',
+        ean13: '7800000004016'
+      }
+    ];
+
+    // Estado Reactivo en Memoria
+    let cart = [
+      { item: PRODUCTS[0], quantity: 1 },
+      { item: PRODUCTS[1], quantity: 2 }
+    ];
+    let favorites = new Set(['crs-01']);
+    let currentDetailProduct = PRODUCTS[0];
+    let activeCourierId = 'STARKEN';
+    let activeCourierCost = 3500;
+    let activePaymentType = 'WEBPAY';
+    let selectedCategoryFilter = 'ALL';
+
+    let ordersList = [
+      {
+        code: 'SOL-84920',
+        date: 'Hoy (25 Oct)',
+        status: 'PENDIENTE',
+        total: 213300,
+        courier: 'Starken Nacional'
+      }
+    ];
+
+    // ── Enrutador Principal de la SPA ──
+    function navigateTo(targetScreen) {
+      document.querySelectorAll('.screen-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+
+      const topbar = document.getElementById('app-topbar');
+      const bottomNav = document.getElementById('app-bottom-navbar');
+      const titleTag = document.getElementById('topbar-title-text');
+
+      if (targetScreen === 'SPLASH') {
+        topbar.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+        document.getElementById('screen-splash').classList.add('active');
+        return;
+      }
+
+      topbar.classList.remove('hidden');
+      bottomNav.classList.remove('hidden');
+
+      switch (targetScreen) {
+        case 'HOME':
+          document.getElementById('screen-home').classList.add('active');
+          document.getElementById('tab-home').classList.add('active');
+          titleTag.textContent = 'Museo de los Museos';
+          break;
+        case 'CATALOG':
+          document.getElementById('screen-catalog').classList.add('active');
+          document.getElementById('tab-catalog').classList.add('active');
+          titleTag.textContent = 'Catálogo';
+          renderCatalogProducts();
+          break;
+        case 'DETAIL':
+          document.getElementById('screen-detail').classList.add('active');
+          document.getElementById('tab-catalog').classList.add('active');
+          titleTag.textContent = 'Detalle de Ítem';
+          renderProductDetail();
+          break;
+        case 'CART':
+          document.getElementById('screen-cart').classList.add('active');
+          titleTag.textContent = 'Carrito de Compras';
+          renderCartScreen();
+          break;
+        case 'CHECKOUT':
+          document.getElementById('screen-checkout').classList.add('active');
+          titleTag.textContent = 'Confirmar y Pagar';
+          renderCheckoutScreen();
+          break;
+        case 'FLOW_SANDBOX':
+          document.getElementById('screen-flow-sandbox').classList.add('active');
+          titleTag.textContent = 'Flow Sandbox';
+          break;
+        case 'TRANSFER_INFO':
+          document.getElementById('screen-transfer-info').classList.add('active');
+          titleTag.textContent = 'Datos Bancarios';
+          break;
+        case 'CONFIRMED':
+          document.getElementById('screen-confirmed').classList.add('active');
+          titleTag.textContent = 'Confirmación';
+          break;
+        case 'ORDERS':
+          document.getElementById('screen-orders').classList.add('active');
+          document.getElementById('tab-orders').classList.add('active');
+          titleTag.textContent = 'Mis Pedidos';
+          renderOrdersScreen();
+          break;
+        case 'MAP':
+          document.getElementById('screen-map').classList.add('active');
+          document.getElementById('tab-map').classList.add('active');
+          titleTag.textContent = 'Mapa de Museos';
+          break;
+        case 'SHIPPING':
+          document.getElementById('screen-shipping').classList.add('active');
+          document.getElementById('tab-shipping').classList.add('active');
+          titleTag.textContent = 'Cotizador Courier';
+          computeShippingRates();
+          break;
+        case 'SETTINGS':
+          document.getElementById('screen-settings').classList.add('active');
+          titleTag.textContent = 'Configuración';
+          break;
+      }
+
+      updateCartBadgeDisplay();
+    }
+
+    // ── Catálogo ──
+    function renderCatalogProducts() {
+      const grid = document.getElementById('catalog-grid-container');
+      grid.innerHTML = '';
+
+      const query = (document.getElementById('catalog-search-field')?.value || '').toLowerCase();
+      const filtered = PRODUCTS.filter(p => {
+        const matchesCategory = selectedCategoryFilter === 'ALL' || p.category === selectedCategoryFilter;
+        const matchesSearch = p.title.toLowerCase().includes(query) || p.subtitle.toLowerCase().includes(query);
+        return matchesCategory && matchesSearch;
+      });
+
+      filtered.forEach(item => {
+        const isFav = favorites.has(item.id);
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <div class="product-img-box" onclick="viewProductDetail('${item.id}')">
+            <img src="${item.imageUrl}" alt="${item.title}">
+            <span class="tag" style="position: absolute; bottom: 6px; left: 6px; font-size: 9px; background: rgba(20,22,37,0.85);">${item.isVirtual ? 'Virtual' : item.weightKg + ' kg'}</span>
+            <button class="icon-btn" onclick="toggleProductFavorite('${item.id}', event)" style="position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; font-size: 14px; background: rgba(20,22,37,0.8); color: ${isFav ? '#EF4444' : '#FFF'};">
+              ${isFav ? '♥' : '♡'}
+            </button>
+          </div>
+          <div class="product-info" onclick="viewProductDetail('${item.id}')">
+            <div class="product-title">${item.title}</div>
+            <div class="product-price">$${item.price.toLocaleString('es-CL')} CLP</div>
+          </div>
+          <button class="btn-primary" onclick="addProductToCart('${item.id}')" style="border-radius: 0; padding: 8px; font-size: 11px;">
+            🛒 Añadir
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openCatalogCategory(cat) {
+      selectedCategoryFilter = cat;
+      navigateTo('CATALOG');
+      updateCategoryChips(cat);
+    }
+
+    function selectCategory(cat) {
+      selectedCategoryFilter = cat;
+      updateCategoryChips(cat);
+      renderCatalogProducts();
+    }
+
+    function updateCategoryChips(cat) {
+      document.querySelectorAll('.catalog-chips .chip').forEach(c => c.classList.remove('chip-selected'));
+      if (cat === 'ALL') document.getElementById('chip-filter-all')?.classList.add('chip-selected');
+      if (cat === 'COURSES') document.getElementById('chip-filter-courses')?.classList.add('chip-selected');
+      if (cat === 'MATERIALS') document.getElementById('chip-filter-materials')?.classList.add('chip-selected');
+      if (cat === 'PUBLICATIONS') document.getElementById('chip-filter-pubs')?.classList.add('chip-selected');
+    }
+
+    function onCatalogSearch() {
+      renderCatalogProducts();
+    }
+
+    function viewProductDetail(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (p) {
+        currentDetailProduct = p;
+        navigateTo('DETAIL');
+      }
+    }
+
+    function renderProductDetail() {
+      const p = currentDetailProduct;
+      document.getElementById('detail-img-tag').src = p.imageUrl;
+      document.getElementById('detail-title-tag').textContent = p.title;
+      document.getElementById('detail-subtitle-tag').textContent = p.subtitle;
+      document.getElementById('detail-desc-tag').textContent = p.description;
+      document.getElementById('detail-modality-badge').textContent = p.isVirtual ? 'Formación Virtual' : 'Insumo Físico';
+      document.getElementById('detail-price-tag').textContent = `$${p.price.toLocaleString('es-CL')} CLP`;
+      document.getElementById('detail-weight-tag').textContent = p.isVirtual ? 'Modalidad Virtual · 0.0 kg flete' : `Despacho Físico · ${p.weightKg} kg`;
+
+      const favBtn = document.getElementById('detail-fav-toggle');
+      const isFav = favorites.has(p.id);
+      favBtn.style.color = isFav ? '#EF4444' : '#FFF';
+      favBtn.textContent = isFav ? '♥' : '♡';
+    }
+
+    function toggleProductFavorite(id, evt) {
+      if (evt) evt.stopPropagation();
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        triggerToast('Eliminado de tus favoritos');
+      } else {
+        favorites.add(id);
+        triggerToast('Guardado en tus favoritos (Room)');
+      }
+      renderCatalogProducts();
+    }
+
+    function toggleDetailFavorite() {
+      toggleProductFavorite(currentDetailProduct.id);
+      renderProductDetail();
+    }
+
+    // ── Carrito ──
+    function addProductToCart(id) {
+      const item = PRODUCTS.find(x => x.id === id);
+      const existing = cart.find(x => x.item.id === id);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ item: item, quantity: 1 });
+      }
+      updateCartBadgeDisplay();
+      triggerToast(`«${item.title}» añadido al carrito`);
+    }
+
+    function addCurrentProductToCart() {
+      addProductToCart(currentDetailProduct.id);
+    }
+
+    function updateCartBadgeDisplay() {
+      const totalUnits = cart.reduce((acc, c) => acc + c.quantity, 0);
+      const badge = document.getElementById('cart-counter-badge');
+      if (totalUnits > 0) {
+        badge.textContent = totalUnits;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderCartScreen() {
+      const container = document.getElementById('cart-items-scroll-box');
+      container.innerHTML = '';
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="card fill-width" style="text-align: center; padding: 32px 16px;">
+            <span style="font-size: 38px;">🛒</span>
+            <div style="font-weight: 700; font-size: 15px; margin-top: 8px;">Tu carrito está vacío</div>
+            <p class="text-body-small">Explora nuestro catálogo para añadir cursos o materiales.</p>
+            <button class="btn-primary" onclick="navigateTo('CATALOG')" style="margin-top: 12px;">Explorar Catálogo</button>
+          </div>
+        `;
+        document.getElementById('btn-cart-checkout').disabled = true;
+        document.getElementById('cart-text-subtotal').textContent = '$0 CLP';
+        document.getElementById('cart-text-weight').textContent = '0.00 kg';
+        document.getElementById('cart-text-shipping').textContent = '$0 CLP';
+        document.getElementById('cart-text-total').textContent = '$0 CLP';
+        return;
+      }
+
+      document.getElementById('btn-cart-checkout').disabled = false;
+      let subtotal = 0;
+      let physicalWeight = 0;
+
+      cart.forEach(line => {
+        subtotal += line.item.price * line.quantity;
+        if (!line.item.isVirtual) {
+          physicalWeight += line.item.weightKg * line.quantity;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'card fill-width';
+        card.style.display = 'flex';
+        card.style.gap = '10px';
+        card.style.alignItems = 'center';
+        card.style.padding = '10px';
+        card.innerHTML = `
+          <img src="${line.item.imageUrl}" style="width: 48px; height: 48px; border-radius: 8px; object-fit: cover;">
+          <div style="flex: 1;">
+            <div style="font-weight: 700; font-size: 13px;">${line.item.title}</div>
+            <div style="font-size: 11px; color: var(--md-on-surface-variant);">$${line.item.price.toLocaleString('es-CL')} c/u</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; background: rgba(22, 26, 55, 0.6); border: 1px solid var(--md-outline); border-radius: 20px; padding: 2px 8px;">
+            <button class="btn-text" onclick="modifyQuantity('${line.item.id}', -1)" style="padding: 0 4px; font-weight: 800;">−</button>
+            <span style="font-size: 12px; font-weight: 700;">${line.quantity}</span>
+            <button class="btn-text" onclick="modifyQuantity('${line.item.id}', 1)" style="padding: 0 4px; font-weight: 800;">+</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      const shippingCost = physicalWeight > 0 ? activeCourierCost : 0;
+      const total = subtotal + shippingCost;
+
+      document.getElementById('cart-text-subtotal').textContent = `$${subtotal.toLocaleString('es-CL')} CLP`;
+      document.getElementById('cart-text-weight').textContent = `${physicalWeight.toFixed(2)} kg`;
+      document.getElementById('cart-text-shipping').textContent = physicalWeight > 0 ? `$${shippingCost.toLocaleString('es-CL')} CLP` : '$0 (Cursos Exentos)';
+      document.getElementById('cart-text-total').textContent = `$${total.toLocaleString('es-CL')} CLP`;
+    }
+
+    function modifyQuantity(id, delta) {
+      const idx = cart.findIndex(x => x.item.id === id);
+      if (idx !== -1) {
+        cart[idx].quantity += delta;
+        if (cart[idx].quantity <= 0) {
+          cart.splice(idx, 1);
+          triggerToast('Ítem eliminado del carrito');
+        }
+      }
+      updateCartBadgeDisplay();
+      renderCartScreen();
+    }
+
+    function emptyCart() {
+      cart = [];
+      updateCartBadgeDisplay();
+      renderCartScreen();
+      triggerToast('Carrito vaciado');
+    }
+
+    // ── Checkout ──
+    function renderCheckoutScreen() {
+      const subtotal = cart.reduce((acc, c) => acc + (c.item.price * c.quantity), 0);
+      const physicalWeight = cart.filter(x => !x.item.isVirtual).reduce((acc, c) => acc + (c.item.weightKg * c.quantity), 0);
+      const shipping = physicalWeight > 0 ? activeCourierCost : 0;
+      const total = subtotal + shipping;
+
+      const courierBox = document.getElementById('checkout-courier-box');
+      if (physicalWeight <= 0) {
+        courierBox.innerHTML = `
+          <div class="card fill-width" style="background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.4);">
+            <span class="text-body-small">✅ <strong>Solo Cursos Digitales:</strong> Despacho exento ($0 CLP).</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('checkout-total-text').textContent = `$${total.toLocaleString('es-CL')} CLP`;
+      document.getElementById('checkout-uuid-text').textContent = crypto.randomUUID ? crypto.randomUUID().slice(0, 18) + '...' : 'a4d3f2c1-88bc...';
+    }
+
+    function pickCourier(courier, cost) {
+      activeCourierId = courier;
+      activeCourierCost = cost;
+      document.getElementById('card-courier-starken').style.borderColor = courier === 'STARKEN' ? 'var(--md-primary)' : 'var(--md-outline-variant)';
+      document.getElementById('card-courier-chilexpress').style.borderColor = courier === 'CHILEXPRESS' ? 'var(--md-primary)' : 'var(--md-outline-variant)';
+      renderCheckoutScreen();
+    }
+
+    function pickPayment(type) {
+      activePaymentType = type;
+      document.getElementById('card-pay-webpay').style.borderColor = type === 'WEBPAY' ? 'var(--md-primary)' : 'var(--md-outline-variant)';
+      document.getElementById('card-pay-transfer').style.borderColor = type === 'TRANSFER' ? 'var(--md-primary)' : 'var(--md-outline-variant)';
+    }
+
+    function submitCheckoutPayment() {
+      const subtotal = cart.reduce((acc, c) => acc + (c.item.price * c.quantity), 0);
+      const physicalWeight = cart.filter(x => !x.item.isVirtual).reduce((acc, c) => acc + (c.item.weightKg * c.quantity), 0);
+      const total = subtotal + (physicalWeight > 0 ? activeCourierCost : 0);
+
+      if (activePaymentType === 'WEBPAY') {
+        document.getElementById('flow-checkout-amount').textContent = `$${total.toLocaleString('es-CL')} CLP`;
+        navigateTo('FLOW_SANDBOX');
+      } else {
+        document.getElementById('transfer-amount-text').textContent = `$${total.toLocaleString('es-CL')} CLP`;
+        const code = generateNewOrder('PENDIENTE', total, 'Transferencia Institucional');
+        document.getElementById('transfer-code-ref').textContent = `#${code}`;
+        navigateTo('TRANSFER_INFO');
+      }
+    }
+
+    function onFlowPaymentSuccess() {
+      const subtotal = cart.reduce((acc, c) => acc + (c.item.price * c.quantity), 0);
+      const physicalWeight = cart.filter(x => !x.item.isVirtual).reduce((acc, c) => acc + (c.item.weightKg * c.quantity), 0);
+      const total = subtotal + (physicalWeight > 0 ? activeCourierCost : 0);
+
+      const code = generateNewOrder('EN_PROCESO', total, 'Webpay Plus (Flow)');
+      document.getElementById('confirmed-badge-display').textContent = code;
+      cart = [];
+      updateCartBadgeDisplay();
+      navigateTo('CONFIRMED');
+      triggerToast('¡Pago aprobado en Flow! Pedido registrado.');
+    }
+
+    function onFlowPaymentCancel() {
+      triggerToast('⚠️ Pago rechazado o cancelado en Flow Sandbox.');
+      navigateTo('CHECKOUT');
+    }
+
+    function generateNewOrder(status, total, method) {
+      const code = `SOL-${Math.floor(10000 + Math.random() * 90000)}`;
+      ordersList.unshift({
+        code: code,
+        date: 'Hoy (25 Oct)',
+        status: status,
+        total: total,
+        courier: activeCourierId === 'STARKEN' ? 'Starken Nacional' : 'Chilexpress Express'
+      });
+      return code;
+    }
+
+    // ── Mis Pedidos ──
+    function renderOrdersScreen() {
+      const container = document.getElementById('orders-timeline-container');
+      container.innerHTML = '';
+
+      ordersList.forEach(order => {
+        const badgeClass = order.status === 'COMPLETADA' ? 'badge-done' : (order.status === 'EN_PROCESO' ? 'badge-progress' : 'badge-pending');
+        const card = document.createElement('div');
+        card.className = 'card fill-width';
+        card.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="${badgeClass}">${order.status}</span>
+            <span style="font-size: 11px; color: var(--md-on-surface-variant);">${order.date}</span>
+          </div>
+          <div style="font-weight: 700; font-size: 15px; margin-top: 4px;">Pedido ${order.code}</div>
+          <div style="font-size: 12px; color: var(--md-on-surface-variant);">Courier: ${order.courier}</div>
+          <div style="font-size: 16px; font-weight: 800; color: var(--md-primary); margin-top: 6px;">$${order.total.toLocaleString('es-CL')} CLP</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ── Cotizador Algorítmico ──
+    function computeShippingRates() {
+      const weight = parseFloat(document.getElementById('calc-weight-input')?.value || 1.0);
+      const dest = document.getElementById('calc-dest-select')?.value || 'CHILE';
+      const container = document.getElementById('calc-results-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const quotes = [
+        { name: 'Starken Nacional', maxWeight: 30, base: 3500, perKg: 200, days: '3–5 días', onlyChile: true },
+        { name: 'Chilexpress Express', maxWeight: 15, base: 4200, perKg: 350, days: '1–2 días', onlyChile: true },
+        { name: 'DHL Express Iberoamérica', maxWeight: 50, base: 12000, perKg: 800, days: dest === 'CHILE' ? '2–3 días' : '5–8 días', onlyChile: false }
+      ];
+
+      quotes.forEach(q => {
+        const hasCoverage = !q.onlyChile || dest === 'CHILE';
+        const isWeightValid = weight <= q.maxWeight;
+        const total = q.base + Math.ceil(weight * q.perKg);
+
+        const card = document.createElement('div');
+        card.className = 'card fill-width';
+        if (!hasCoverage || !isWeightValid) {
+          card.style.opacity = '0.5';
+          card.innerHTML = `
+            <div style="display: flex; justify-content: space-between;">
+              <strong>${q.name}</strong>
+              <span style="color: var(--md-error); font-size: 11px;">${!hasCoverage ? 'Sin Cobertura' : 'Peso Excedido'}</span>
+            </div>
+            <div style="font-size: 11px; color: var(--md-on-surface-variant);">Límite: ${q.maxWeight} kg</div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; font-weight: 700;">
+              <span>${q.name}</span>
+              <span style="color: var(--md-primary);">$${total.toLocaleString('es-CL')} CLP</span>
+            </div>
+            <div style="font-size: 11px; color: var(--md-on-surface-variant);">Plazo: ${q.days} · Hasta ${q.maxWeight} kg</div>
+          `;
+        }
+        container.appendChild(card);
+      });
+    }
+
+    function displayMuseumCard(name, country, coords, desc) {
+      document.getElementById('museum-detail-card').style.display = 'flex';
+      document.getElementById('museum-card-name').textContent = name;
+      document.getElementById('museum-card-country').textContent = country;
+      document.getElementById('museum-card-desc').textContent = `${desc} (Coordenadas: ${coords})`;
+    }
+
+    // ── Modales ──
+    function openFilterModal() { document.getElementById('modal-filter-dialog').classList.add('active'); }
+    function closeFilterModal() { document.getElementById('modal-filter-dialog').classList.remove('active'); }
+    function applyFiltersAction() { closeFilterModal(); triggerToast('Filtros aplicados'); }
+    function resetFiltersAction() { closeFilterModal(); triggerToast('Filtros reiniciados'); }
+
+    function openScannerModal() { document.getElementById('modal-scanner-dialog').classList.add('active'); }
+    function closeScannerModal() { document.getElementById('modal-scanner-dialog').classList.remove('active'); }
+    function executeSimulatedScan(id) {
+      closeScannerModal();
+      viewProductDetail(id);
+      triggerToast('¡Código EAN-13 resuelto en base local Room!');
+    }
+
+    function showCancelPaymentDialog() { document.getElementById('modal-cancel-dialog').classList.add('active'); }
+    function dismissCancelDialog() { document.getElementById('modal-cancel-dialog').classList.remove('active'); }
+    function confirmExitToCart() { dismissCancelDialog(); navigateTo('CART'); }
+
+    function openDebugSimulatorModal() { document.getElementById('modal-debug-dialog').classList.add('active'); }
+    function closeDebugSimulatorModal() { document.getElementById('modal-debug-dialog').classList.remove('active'); }
+    function updateOrderStatusDebug(st) {
+      if (ordersList.length > 0) {
+        ordersList[0].status = st;
+        document.getElementById('home-order-status-badge').textContent = st;
+      }
+      closeDebugSimulatorModal();
+      triggerToast(`Estado de orden actualizado a: ${st}`);
+      renderOrdersScreen();
+    }
+
+    function copyBankTransferInfo() {
+      navigator.clipboard?.writeText("Banco Estado - Cta Cte 001-0-84920-9 - RUT 76.840.120-K - pagos@museodelosmuseos.cl");
+      triggerToast('Datos bancarios copiados al portapapeles');
+    }
+
+    function openResetDataDialog() {
+      resetApp();
+    }
+
+    function triggerToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-banner-text').textContent = msg;
+      banner.classList.add('active');
+      clearTimeout(window.toastTimerRef);
+      window.toastTimerRef = setTimeout(() => banner.classList.remove('active'), 2800);
+    }
+    function dismissToast() { document.getElementById('toast-banner').classList.remove('active'); }
+
+    function resetApp() {
+      cart = [{ item: PRODUCTS[0], quantity: 1 }];
+      favorites = new Set(['crs-01']);
+      updateCartBadgeDisplay();
+      navigateTo('SPLASH');
+      triggerToast('Aplicación restablecida al estado inicial');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress += 25;
+        const bar = document.getElementById('splash-progress-bar');
+        if (bar) bar.style.width = progress + '%';
+        if (progress >= 100) {
+          clearInterval(timer);
+          document.getElementById('splash-status-text').textContent = 'Persistencia Room lista.';
+        }
+      }, 200);
+
+      updateCartBadgeDisplay();
+    });
+  </script>
+</body>
+</html>

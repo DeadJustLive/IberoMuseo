@@ -144,6 +144,7 @@ fun MuseoShellNavHost(
                 shippingCostClp = selectedShippingCost,
                 onNavigateToOrders = { onNavigateTo(Destination.ORDERS) },
                 onNavigateHome = { onNavigateTo(Destination.HOME) },
+                onNavigateToCart = { onNavigateTo(Destination.CART) },
             )
         }
         composable(

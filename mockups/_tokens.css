@@ -1,57 +1,70 @@
 /*
  * _tokens.css — Tokens de Diseño · Museo de los Museos
  * =====================================================
- * Cada variable CSS mapea DIRECTAMENTE a un token de Material 3.
- * Al traducir a Jetpack Compose, reemplaza la variable por su equivalente.
+ * Fuente de verdad cromática alineada 100% con:
+ * - mockups/design.md (Identidad Visual Oficial)
+ * - cl.duoc.iberomuseos.core.theme.Color.kt (IberoMuseosDarkColorScheme)
  *
- * REGLA: Nunca uses un color o tamaño fuera de este archivo en los mockups.
- *        Si necesitas un nuevo token, agrégalo aquí primero.
+ * PALETA DARK-ONLY OFICIAL:
+ * New Cork (#B89C6B) · Folkstone Grey (#5F677A) · Haunted Dreams (#323754)
+ * Nightwalker (#161A37) · River Styx (#141625) · TextPrimary (#F8F9FA)
  */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
 
 :root {
 
-  /* ── Paleta de Color (Material 3 ColorScheme) ──────────────────────────
+  /* ── Tipografía de Marca ────────────────────────────────────────────────
+   *  Titulares con Playfair Display (Serif clásica y sofisticada)
+   *  Cuerpo y UI con Inter (Limpia, alta legibilidad en pantallas)
+   * ───────────────────────────────────────────────────────────────────── */
+  --font-serif:              'Playfair Display', Georgia, serif;
+  --font-sans:               'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* ── Paleta de Color Dark-Only Oficial (Material 3 DarkColorScheme) ─────
    *
-   *  CSS Variable             →  Compose Equivalente
-   * ─────────────────────────────────────────────────────────────────── */
+   *  CSS Variable             →  Compose Equivalente (Color.kt)
+   * ───────────────────────────────────────────────────────────────────── */
 
-  --md-primary:              #4A6FA5;   /* MaterialTheme.colorScheme.primary          */
-  --md-on-primary:           #FFFFFF;   /* MaterialTheme.colorScheme.onPrimary         */
-  --md-primary-container:    #D6E4FF;   /* MaterialTheme.colorScheme.primaryContainer  */
-  --md-on-primary-container: #001D36;   /* MaterialTheme.colorScheme.onPrimaryContainer*/
+  --md-primary:              #B89C6B;   /* NewCork: CTA, acentos y bordes destacados */
+  --md-on-primary:           #141625;   /* RiverStyx: texto oscuro sobre dorado */
+  --md-primary-container:    #4A3F2A;   /* NewCorkDim: contenedor primario oscurecido */
+  --md-on-primary-container: #E9D8B0;   /* NewCorkSoft: texto claro sobre primario dim */
 
-  --md-secondary:            #7B5EA7;   /* MaterialTheme.colorScheme.secondary         */
-  --md-on-secondary:         #FFFFFF;   /* MaterialTheme.colorScheme.onSecondary        */
-  --md-secondary-container:  #ECDCFF;   /* MaterialTheme.colorScheme.secondaryContainer */
+  --md-secondary:            #5F677A;   /* FolkstoneGrey: bordes, iconos y deshabilitados */
+  --md-on-secondary:         #F8F9FA;   /* TextPrimary */
+  --md-secondary-container:  #323754;   /* HauntedDreams */
+  --md-on-secondary-container:#F8F9FA;  /* TextPrimary */
 
-  --md-error:                #BA1A1A;   /* MaterialTheme.colorScheme.error             */
-  --md-on-error:             #FFFFFF;   /* MaterialTheme.colorScheme.onError           */
-  --md-error-container:      #FFDAD6;   /* MaterialTheme.colorScheme.errorContainer    */
+  --md-error:                #EF4444;   /* ErrorRed */
+  --md-on-error:             #141625;   /* RiverStyx */
+  --md-error-container:      #7F1D1D;   /* ErrorDim */
+  --md-on-error-container:   #FECACA;   /* ErrorSoft */
 
-  --md-background:           #FAFCFF;   /* MaterialTheme.colorScheme.background        */
-  --md-on-background:        #1A1C1E;   /* MaterialTheme.colorScheme.onBackground      */
+  --md-background:           #161A37;   /* Nightwalker: Fondo general de la aplicación */
+  --md-on-background:        #F8F9FA;   /* TextPrimary: Blanco nítido */
 
-  --md-surface:              #FAFCFF;   /* MaterialTheme.colorScheme.surface           */
-  --md-on-surface:           #1A1C1E;   /* MaterialTheme.colorScheme.onSurface         */
-  --md-surface-variant:      #E0E2EC;   /* MaterialTheme.colorScheme.surfaceVariant    */
-  --md-on-surface-variant:   #44474E;   /* MaterialTheme.colorScheme.onSurfaceVariant  */
+  --md-surface:              #323754;   /* HauntedDreams: Contenedores y tarjetas */
+  --md-on-surface:           #F8F9FA;   /* TextPrimary */
+  --md-surface-variant:      #2A3054;   /* SurfaceHigh */
+  --md-on-surface-variant:   #A7AEBF;   /* FolkstoneLight: Texto secundario WCAG AA (5.2:1) */
 
-  --md-outline:              #74777F;   /* MaterialTheme.colorScheme.outline           */
-  --md-outline-variant:      #C4C6D0;   /* MaterialTheme.colorScheme.outlineVariant    */
+  --md-outline:              #5F677A;   /* FolkstoneGrey: Bordes generales */
+  --md-outline-variant:      #3A3F5C;   /* OutlineVariantSoft: Bordes tenues */
 
-  --md-inverse-surface:      #2F3033;   /* MaterialTheme.colorScheme.inverseSurface    */
-  --md-inverse-on-surface:   #F1F0F4;   /* MaterialTheme.colorScheme.inverseOnSurface  */
+  --md-inverse-surface:      #0E1020;   /* SurfaceDeep: Fondo mesa de trabajo mockup */
+  --md-inverse-on-surface:   #F8F9FA;   /* TextPrimary */
 
   /* Capa de oscurecimiento tras diálogos y modales (AlertDialog / Dialog)  */
-  --md-scrim:                rgba(0, 0, 0, 0.55); /* MaterialTheme.colorScheme.scrim    */
+  --md-scrim:                rgba(14, 16, 32, 0.75);
 
-  /* Estado deshabilitado (alpha 0.38 sobre --md-on-surface)              */
-  --md-disabled-content:     rgba(26, 28, 30, 0.38);
-  --md-disabled-container:   rgba(26, 28, 30, 0.12);
+  /* Estado deshabilitado (alpha 0.38 sobre FolkstoneLight)               */
+  --md-disabled-content:     rgba(167, 174, 191, 0.38);
+  --md-disabled-container:   rgba(95, 103, 122, 0.20);
 
-  /* Estado de éxito (no está en M3 base, lo definimos como extensión)    */
-  --md-success:              #1B6E2E;   /* usar con Color(0xFF1B6E2E) en Compose       */
-  --md-success-container:    #B7F1C3;
+  /* Estado de éxito (confirmación de pedidos y transacciones)            */
+  --md-success:              #22C55E;   /* Emerald 500 */
+  --md-success-container:    #14532D;
 
   /* ── Tema Oscuro Exclusivo del Home (Home 100% oscuro) ──────────────────
    *
@@ -200,31 +213,34 @@
 .grid-2col    { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-12); }
 
 /* Card (Surface con elevación y border-radius) */
-.card         { background: var(--md-surface); border-radius: var(--radius-md); box-shadow: var(--elevation-2); padding: var(--sp-12); }
-.card-lg      { background: var(--md-surface); border-radius: var(--radius-lg); box-shadow: var(--elevation-2); padding: var(--sp-16); }
+.card         { background: var(--md-surface); border: 1px solid var(--md-outline-variant); border-radius: var(--radius-md); box-shadow: var(--elevation-2); padding: var(--sp-12); }
+.card-lg      { background: var(--md-surface); border: 1px solid var(--md-outline-variant); border-radius: var(--radius-lg); box-shadow: var(--elevation-2); padding: var(--sp-16); }
 
 /* Surface de fondo */
 .surface      { background: var(--md-surface); }
 .surface-var  { background: var(--md-surface-variant); }
 
 /* Chip habilitado / deshabilitado */
-.chip         { display: inline-flex; align-items: center; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-full); border: 1px solid var(--md-outline); font-size: var(--type-label-large); color: var(--md-on-surface-variant); gap: var(--sp-4); }
-.chip-selected{ background: var(--md-secondary-container); color: var(--md-on-surface); border-color: transparent; }
+.chip         { display: inline-flex; align-items: center; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-full); border: 1px solid var(--md-outline); font-family: var(--font-sans); font-size: var(--type-label-large); color: var(--md-on-surface-variant); gap: var(--sp-4); }
+.chip-selected{ background: var(--md-primary-container); color: var(--md-on-primary-container); border-color: var(--md-primary); }
 
 /* Botón primario (FilledButton) */
-.btn-primary  { background: var(--md-primary); color: var(--md-on-primary); border: none; border-radius: var(--radius-xl); padding: var(--sp-12) var(--sp-24); font-size: var(--type-label-large); font-weight: 600; min-height: var(--touch-target); cursor: pointer; }
+.btn-primary  { background: var(--md-primary); color: var(--md-on-primary); border: none; border-radius: var(--radius-xl); padding: var(--sp-12) var(--sp-24); font-family: var(--font-sans); font-size: var(--type-label-large); font-weight: 700; min-height: var(--touch-target); cursor: pointer; transition: opacity 0.2s; }
+.btn-primary:active { opacity: 0.85; }
 /* Botón outline (OutlinedButton) */
-.btn-outline  { background: transparent; color: var(--md-primary); border: 1px solid var(--md-outline); border-radius: var(--radius-xl); padding: var(--sp-12) var(--sp-24); font-size: var(--type-label-large); font-weight: 600; min-height: var(--touch-target); cursor: pointer; }
+.btn-outline  { background: transparent; color: var(--md-primary); border: 1px solid var(--md-primary); border-radius: var(--radius-xl); padding: var(--sp-12) var(--sp-24); font-family: var(--font-sans); font-size: var(--type-label-large); font-weight: 600; min-height: var(--touch-target); cursor: pointer; }
+/* Botón tonal / secundario (FilledTonalButton) */
+.btn-tonal    { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border: 1px solid var(--md-outline-variant); border-radius: var(--radius-xl); padding: var(--sp-12) var(--sp-24); font-family: var(--font-sans); font-size: var(--type-label-large); font-weight: 600; min-height: var(--touch-target); cursor: pointer; }
 /* Botón de texto (TextButton) */
-.btn-text     { background: transparent; color: var(--md-primary); border: none; padding: var(--sp-8) var(--sp-12); font-size: var(--type-label-large); font-weight: 600; min-height: var(--touch-target); cursor: pointer; }
+.btn-text     { background: transparent; color: var(--md-primary); border: none; padding: var(--sp-8) var(--sp-12); font-family: var(--font-sans); font-size: var(--type-label-large); font-weight: 600; min-height: var(--touch-target); cursor: pointer; }
 
 /* Estado deshabilitado — aplica a .card, .btn-primary, .chip, etc. */
 .disabled     { opacity: 0.38; pointer-events: none; }
 
-/* Badge / estado de solicitud */
-.badge-pending   { background: #FFF3CD; color: #856404; border-radius: var(--radius-xs); padding: 2px 8px; font-size: var(--type-label-small); font-weight: 600; }
-.badge-progress  { background: #CCE5FF; color: #004085; border-radius: var(--radius-xs); padding: 2px 8px; font-size: var(--type-label-small); font-weight: 600; }
-.badge-done      { background: #D4EDDA; color: #155724; border-radius: var(--radius-xs); padding: 2px 8px; font-size: var(--type-label-small); font-weight: 600; }
+/* Badge / estado de solicitud alineado a paleta oscura */
+.badge-pending   { background: rgba(184, 156, 107, 0.20); color: #E9D8B0; border: 1px solid rgba(184, 156, 107, 0.45); border-radius: var(--radius-xs); padding: 2px 8px; font-family: var(--font-sans); font-size: var(--type-label-small); font-weight: 600; }
+.badge-progress  { background: rgba(95, 103, 122, 0.30); color: #D3D7E3; border: 1px solid rgba(95, 103, 122, 0.50); border-radius: var(--radius-xs); padding: 2px 8px; font-family: var(--font-sans); font-size: var(--type-label-small); font-weight: 600; }
+.badge-done      { background: rgba(34, 197, 94, 0.20); color: #86EFAC; border: 1px solid rgba(34, 197, 94, 0.45); border-radius: var(--radius-xs); padding: 2px 8px; font-family: var(--font-sans); font-size: var(--type-label-small); font-weight: 600; }
 
 /* Skeleton / placeholder de carga */
 .skeleton     { background: linear-gradient(90deg, var(--md-surface-variant) 25%, var(--md-outline-variant) 50%, var(--md-surface-variant) 75%); background-size: 200% 100%; border-radius: var(--radius-sm); }
@@ -249,10 +265,10 @@
 .brand-logo-md { width: 40px; height: 40px; border-radius: var(--radius-md); } /* Header destacado */
 .brand-logo-lg { width: 90px; height: 90px; border-radius: var(--radius-xl); } /* Splash */
 
-/* Tipografía — clases semánticas */
-.text-title-large   { font-size: var(--type-title-large);  font-weight: 500; color: var(--md-on-surface); }
-.text-title-medium  { font-size: var(--type-title-medium); font-weight: 500; color: var(--md-on-surface); }
-.text-body-large    { font-size: var(--type-body-large);   font-weight: 400; color: var(--md-on-surface); }
-.text-body-medium   { font-size: var(--type-body-medium);  font-weight: 400; color: var(--md-on-surface); }
-.text-body-small    { font-size: var(--type-body-small);   font-weight: 400; color: var(--md-on-surface-variant); }
-.text-label-large   { font-size: var(--type-label-large);  font-weight: 500; color: var(--md-on-surface-variant); }
+/* Tipografía — clases semánticas de marca */
+.text-title-large   { font-family: var(--font-serif); font-size: var(--type-title-large);  font-weight: 700; color: var(--md-primary); letter-spacing: -0.01em; }
+.text-title-medium  { font-family: var(--font-serif); font-size: var(--type-title-medium); font-weight: 600; color: var(--md-on-surface); }
+.text-body-large    { font-family: var(--font-sans);  font-size: var(--type-body-large);   font-weight: 400; color: var(--md-on-surface); }
+.text-body-medium   { font-family: var(--font-sans);  font-size: var(--type-body-medium);  font-weight: 400; color: var(--md-on-surface); }
+.text-body-small    { font-family: var(--font-sans);  font-size: var(--type-body-small);   font-weight: 400; color: var(--md-on-surface-variant); }
+.text-label-large   { font-family: var(--font-sans);  font-size: var(--type-label-large);  font-weight: 600; color: var(--md-on-surface); }

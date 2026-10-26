@@ -19,17 +19,19 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.request.crossfade
+import org.osmdroid.config.Configuration
 
 /**
  * Clase Application de IberoMuseos.
- * Inicializa la red de seguridad anti-crash, el observador de conectividad, canales de notificación
- * y la base de datos local Room Offline-First.
+ * Inicializa la red de seguridad anti-crash, el observador de conectividad, canales de notificación,
+ * configuración segura de osmdroid offline y la base de datos local Room Offline-First.
  */
 class MuseoApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
         Thread.setDefaultUncaughtExceptionHandler(GlobalCrashHandler())
+        Configuration.getInstance().userAgentValue = packageName
         ConnectivityObserver.init(this)
         MuseoNotificationHelper.createChannels(this)
         OfflineFirstSyncManager.init(this)

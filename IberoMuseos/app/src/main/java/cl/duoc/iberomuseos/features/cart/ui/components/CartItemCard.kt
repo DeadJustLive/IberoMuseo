@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.cart.itemcard)
 // @kind(component)
-// @limit(lines: 190)
+// @limit(lines: 205)
 // @contract(composable: CartItemCard(item, isProcessing, onIncrement, onDecrement, onRemove, modifier)
 // @relates(feature.cart.model)
 // @relates(core.ui.icons)
@@ -91,6 +91,7 @@ fun CartItemCard(
                 QuantityStepper(
                     quantity = item.quantity,
                     enabled = !isProcessing,
+                    isVirtual = item.isVirtual,
                     onDecrement = onDecrement,
                     onIncrement = onIncrement,
                 )
@@ -150,10 +151,13 @@ private fun ModalityChip(isVirtual: Boolean, weightKg: Double, modifier: Modifie
 private fun QuantityStepper(
     quantity: Int,
     enabled: Boolean,
+    isVirtual: Boolean,
     onDecrement: () -> Unit,
     onIncrement: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val canDecrement = enabled && quantity > 1
+    val canIncrement = enabled && (!isVirtual && quantity < 20)
     Row(
         modifier = modifier
             .clip(CircleShape)
@@ -162,8 +166,8 @@ private fun QuantityStepper(
             .padding(2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onDecrement, enabled = enabled, modifier = Modifier.size(TOUCH_TARGET)) {
-            Icon(imageVector = MuseoIcons.ZoomOut, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
+        IconButton(onClick = onDecrement, enabled = canDecrement, modifier = Modifier.size(TOUCH_TARGET)) {
+            Icon(imageVector = MuseoIcons.ZoomOut, contentDescription = null, tint = if (canDecrement) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.size(16.dp))
         }
         Text(
             text = quantity.toString(),
@@ -173,8 +177,8 @@ private fun QuantityStepper(
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(min = QTY_MIN_WIDTH),
         )
-        IconButton(onClick = onIncrement, enabled = enabled, modifier = Modifier.size(TOUCH_TARGET)) {
-            Icon(imageVector = MuseoIcons.ZoomIn, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
+        IconButton(onClick = onIncrement, enabled = canIncrement, modifier = Modifier.size(TOUCH_TARGET)) {
+            Icon(imageVector = MuseoIcons.ZoomIn, contentDescription = null, tint = if (canIncrement) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.size(16.dp))
         }
     }
 }

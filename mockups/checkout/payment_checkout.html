@@ -491,5 +491,210 @@
     </div><!-- /phone -->
   </div>
 
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 5: Pasarela Flow / Webpay Sandbox (Custom Tab / WebView Seguro)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">5. CHECKOUT — STATE: Pasarela Flow Sandbox (Chrome Custom Tab)</div>
+    <div class="phone">
+
+      <!-- Status bar -->
+      <div class="status-bar"><span>21:02</span><span>● ● ▌▌</span></div>
+
+      <!-- Barra de Seguridad Navegador Seguro Flow -->
+      <!-- Compose: TopAppBar con URL segura de Flow y botón cerrar -->
+      <div class="top-bar" style="background: #0E1020; border-bottom: 2px solid var(--md-primary);">
+        <div class="icon-btn" aria-label="Cerrar y volver">✕</div>
+        <div style="display: flex; flex-direction: column; flex: 1;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 13px; color: #22C55E;">🔒</span>
+            <span style="font-family: monospace; font-size: 12px; color: var(--md-on-surface); font-weight: 600;">sandbox.flow.cl/app/web/pay</span>
+          </div>
+          <span style="font-size: 10px; color: var(--md-on-surface-variant);">Conexión cifrada TLS 1.3 · Flow Pagos Chile</span>
+        </div>
+      </div>
+
+      <div class="content" style="background: #111424; padding: var(--sp-16); gap: var(--sp-16);">
+
+        <!-- Header Flow Institucional -->
+        <div class="card fill-width" style="background: #161B30; border-color: rgba(184, 156, 107, 0.3); text-align: center; padding: var(--sp-16);">
+          <span style="font-size: 11px; color: var(--md-primary); text-transform: uppercase; font-weight: 700; letter-spacing: 1px;">Pasarela Certificada Flow</span>
+          <h3 class="text-title-medium" style="margin-top: 4px;">Museo de los Museos</h3>
+          <span class="text-body-small">Orden #SOL-84920 · Monto a Pagar:</span>
+          <div style="font-size: 26px; font-weight: 800; color: var(--md-primary); margin-top: 6px;">$123.570 CLP</div>
+        </div>
+
+        <span class="text-title-medium" style="font-size: 14px;">Selecciona tu forma de pago segura:</span>
+
+        <!-- Medio Flow 1: Webpay Plus -->
+        <div class="payment-option payment-option-selected" style="background: rgba(184, 156, 107, 0.12); border-color: var(--md-primary);">
+          <div class="radio-circle"><div class="radio-dot"></div></div>
+          <div class="col" style="flex: 1;">
+            <span class="text-body-medium" style="font-weight: 600;">Webpay Plus (Transbank)</span>
+            <span class="text-body-small">Tarjetas de Débito, Crédito y Prepago</span>
+          </div>
+          <span style="font-size: 11px; background: rgba(34, 197, 94, 0.2); color: #86EFAC; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Inmediato</span>
+        </div>
+
+        <!-- Medio Flow 2: Mach / Servipag -->
+        <div class="payment-option">
+          <div class="radio-circle"></div>
+          <div class="col" style="flex: 1;">
+            <span class="text-body-medium" style="font-weight: 600;">MACH / Cuenta Corriente</span>
+            <span class="text-body-small">Pago rápido desde tu aplicación móvil</span>
+          </div>
+        </div>
+
+        <!-- Medio Flow 3: Servipag en línea -->
+        <div class="payment-option">
+          <div class="radio-circle"></div>
+          <div class="col" style="flex: 1;">
+            <span class="text-body-medium" style="font-weight: 600;">Servipag / Khipu</span>
+            <span class="text-body-small">Transferencia electrónica bancaria directa</span>
+          </div>
+        </div>
+
+        <!-- Banner Cero Captura Bancaria (Seguridad PCI-DSS) -->
+        <div class="card fill-width" style="background: rgba(95, 103, 122, 0.15); border-color: var(--md-outline-variant); margin-top: auto;">
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="font-size: 16px;">🛡️</span>
+            <span class="text-body-small" style="line-height: 1.4;">
+              <strong>Protección de Privacidad:</strong> La aplicación IberoMuseos jamás recibe ni almacena tus claves bancarias o números de tarjeta. Los datos se procesan en los servidores seguros de Flow.
+            </span>
+          </div>
+        </div>
+
+        <!-- Botón Pagar en Sandbox Flow -->
+        <button class="btn-primary fill-width" type="button" style="margin-top: 4px;">🔒 Continuar a Webpay ($123.570)</button>
+
+      </div><!-- /content -->
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 6: Instrucciones de Transferencia Institucional
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">6. CHECKOUT — STATE: Datos de Transferencia Institucional</div>
+    <div class="phone">
+
+      <div class="status-bar"><span>21:05</span><span>● ● ▌▌</span></div>
+
+      <!-- Top bar -->
+      <div class="top-bar">
+        <div class="icon-btn" aria-label="Volver">←</div>
+        <div class="top-bar-title">Datos para Transferir</div>
+      </div>
+
+      <div class="content">
+
+        <!-- Banner Estado Pendiente de Pago -->
+        <div class="card fill-width" style="border-left: 4px solid var(--md-primary); background: rgba(184, 156, 107, 0.10);">
+          <span class="text-body-small" style="color: var(--md-on-primary-container);">
+            Solicitud generada: <strong>#SOL-84920</strong>. Dispones de <strong>24 horas</strong> para enviar tu comprobante antes de que el cupo o stock se libere.
+          </span>
+        </div>
+
+        <!-- Ficha Bancaria de IberoMuseos -->
+        <div class="summary-card fill-width" style="gap: var(--sp-12);">
+          <span class="text-title-medium">Cuenta Institucional Museo de los Museos</span>
+
+          <div class="summary-row">
+            <span class="text-body-small">Banco:</span>
+            <span class="text-body-medium" style="font-weight: 700;">Banco del Estado de Chile</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-body-small">Tipo de Cuenta:</span>
+            <span class="text-body-medium" style="font-weight: 600;">Cuenta Corriente</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-body-small">Número de Cuenta:</span>
+            <span class="text-body-medium" style="font-family: monospace; font-weight: 700; color: var(--md-primary);">001-0-84920-9</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-body-small">RUT Institución:</span>
+            <span class="text-body-medium" style="font-family: monospace; font-weight: 600;">76.840.120-K</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-body-small">Titular:</span>
+            <span class="text-body-medium">Fundación Museo de los Museos</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-body-small">Correo de Comprobante:</span>
+            <span class="text-body-medium" style="color: var(--md-primary);">pagos@museodelosmuseos.cl</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span class="text-title-medium">Monto Exacto:</span>
+            <span class="text-title-medium" style="font-size: 20px;">$123.570 CLP</span>
+          </div>
+        </div>
+
+        <!-- Botón Copiar Datos -->
+        <button class="btn-tonal fill-width" type="button">📋 Copiar Datos Bancarios al Portapapeles</button>
+
+        <div class="card fill-width" style="background: rgba(95, 103, 122, 0.12); border-color: var(--md-outline-variant);">
+          <span class="text-body-small">
+            💡 <strong>Asunto a indicar en la transferencia:</strong> Ingresa tu código de orden <strong>SOL-84920</strong> en el mensaje para una validación automatizada.
+          </span>
+        </div>
+
+        <!-- Botón Ir a Mis Pedidos -->
+        <div class="col-gap-8 fill-width" style="margin-top: auto;">
+          <button class="btn-primary fill-width" type="button">Entendido, ir a Mis Pedidos</button>
+        </div>
+
+      </div><!-- /content -->
+
+    </div><!-- /phone -->
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       TELÉFONO 7: Modales Defensivos (Cancelación y Términos Legales)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone-label">7. CHECKOUT — MODAL: Cancelación y Términos Legales (Leyes 21.719 / 19.628)</div>
+    <div class="phone" style="position: relative;">
+
+      <div class="status-bar"><span>21:06</span><span>● ● ▌▌</span></div>
+
+      <!-- Fondo difuminado / Scrim del modal -->
+      <div style="position: absolute; inset: 0; background: var(--md-scrim); backdrop-filter: blur(4px); z-index: 10; display: flex; align-items: center; justify-content: center; padding: var(--sp-20);">
+
+        <!-- Diálogo Modal en Primer Plano (AlertDialog Compose) -->
+        <div class="card fill-width" style="background: var(--md-surface); border: 2px solid var(--md-primary); box-shadow: 0 12px 32px rgba(0,0,0,0.7); padding: var(--sp-20); display: flex; flex-direction: column; gap: var(--sp-16);">
+
+          <div style="display: flex; align-items: center; gap: var(--sp-8);">
+            <span style="font-size: 24px;">⚠️</span>
+            <h3 class="text-title-medium" style="color: var(--md-primary); margin: 0;">¿Deseas cancelar el proceso de pago?</h3>
+          </div>
+
+          <p class="text-body-medium" style="color: var(--md-on-surface); line-height: 1.5;">
+            Si regresas ahora, la pasarela de pago Flow cancelará la transacción en curso.
+          </p>
+
+          <div class="card" style="background: var(--md-surface-variant); border-color: var(--md-outline-variant); padding: var(--sp-12);">
+            <span class="text-body-small">
+              ✅ <strong>No te preocupes:</strong> Los productos y cursos seleccionados permanecerán seguros en tu carrito de compras para que reanudes cuando quieras.
+            </span>
+          </div>
+
+          <div class="col-gap-8 fill-width" style="margin-top: var(--sp-8);">
+            <!-- Compose: Button(onClick = onContinuePayment) -->
+            <button class="btn-primary fill-width" type="button">Continuar con el pago</button>
+            <!-- Compose: OutlinedButton(onClick = onCancelAndExit) -->
+            <button class="btn-outline fill-width" type="button" style="border-color: var(--md-error); color: var(--md-error);">Sí, cancelar y salir al carrito</button>
+          </div>
+
+        </div>
+
+      </div><!-- /modal scrim -->
+
+    </div><!-- /phone -->
+  </div>
+
 </body>
 </html>
