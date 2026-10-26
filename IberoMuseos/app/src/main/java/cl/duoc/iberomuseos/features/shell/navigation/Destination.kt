@@ -19,7 +19,7 @@ import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 /**
  * Destinos de navegación de IberoMuseos.
  *
- * [HOME], [CATALOG], [MAP], [SHIPPING] y [ORDERS] son las pestañas de la barra inferior
+ * [HOME], [CATALOG], [MAP], [CART] y [ORDERS] son las pestañas de la barra inferior
  * ([isTopLevel]) con iconos vectoriales SVG de `MuseoIcons`.
  */
 enum class Destination(
@@ -32,8 +32,9 @@ enum class Destination(
     HOME(route = "home", labelRes = R.string.nav_home, icon = MuseoIcons.Museum),
     CATALOG(route = "catalog", labelRes = R.string.nav_catalog, icon = MuseoIcons.BookPublication),
     MAP(route = "map", labelRes = R.string.nav_map, icon = MuseoIcons.Compass),
-    SHIPPING(route = "shipping", labelRes = R.string.nav_shipping, icon = MuseoIcons.TruckShipping),
+    CART(route = "cart", labelRes = R.string.nav_cart, icon = MuseoIcons.Cart, isTopLevel = true),
     ORDERS(route = "orders", labelRes = R.string.nav_orders, icon = MuseoIcons.OrdersReceipt),
+    SHIPPING(route = "shipping", labelRes = R.string.nav_shipping, icon = MuseoIcons.TruckShipping, isTopLevel = false),
     SETTINGS(
         route = "settings",
         labelRes = R.string.nav_settings,
@@ -41,7 +42,6 @@ enum class Destination(
         titleRes = R.string.settings_title,
         isTopLevel = false,
     ),
-    CART(route = "cart", labelRes = R.string.nav_cart, icon = MuseoIcons.Cart, isTopLevel = false),
     FAVORITES(route = "favorites", labelRes = R.string.nav_favorites, icon = Icons.Filled.Favorite, isTopLevel = false),
     CHECKOUT(route = "checkout", labelRes = R.string.nav_checkout, icon = MuseoIcons.ShieldLock, isTopLevel = false),
     ;

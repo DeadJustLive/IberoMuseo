@@ -89,10 +89,10 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T12 | Suite de Pruebas Unitarias JUnit para ShippingCalculator | Matías | Sprint 3 | Hecho | `RNF-02`, `CONV-GEN-04` |
 | T12-01 | Suite JUnit ShippingCalculator (EC-SHIP-01..07) sin dependencias de Android | Matías | Sprint 3 | Hecho | `RNF-02`, `CONV-GEN-04`, `KOT-DOM-01` |
 | T13 | Pantalla Cotizador Independiente y Compartir (`US-11`, `US-13`) | Matías | Sprint 3 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
-| T14 | Carrito de Compras Mixto con Persistencia Room (`US-05`) | Anais | Sprint 3 | Pendiente | `KOT-DAT-01`, `KOT-MOD-01` |
+| T14 | Carrito de Compras Mixto con Persistencia Room (`US-05`) | Anais | Sprint 3 | Hecho | `KOT-DAT-01`, `KOT-MOD-01` |
 | T14-02 | Carrito: Room SQLite SSOT, límites de cantidad (cursos 1, físicos 20) y orden estable | Anais | Sprint 3 | Hecho | `KOT-DAT-01`, `KOT-SEC-03`, `CMP-EVT-01` |
-| T15 | UI Carrito, Aviso Capa 8 y Componentes Defensivos (`US-05`) | Anais | Sprint 3 | Pendiente | `CONV-UI-02`, `CONV-ERR-04` |
-| T16 | Punto de Integración Carrito ↔ Cotizador y Confirmación (`US-06`) | Ambos | Sprint 4 | Pendiente | `CONV-TIP-02`, `KOT-DAT-01` |
+| T15 | UI Carrito, Aviso Capa 8 y Componentes Defensivos (`US-05`) | Anais | Sprint 3 | Hecho | `CONV-UI-02`, `CONV-ERR-04` |
+| T16 | Punto de Integración Carrito ↔ Cotizador y Confirmación (`US-06`) | Ambos | Sprint 4 | Hecho | `CONV-TIP-02`, `KOT-DAT-01` |
 | T16-FIX-01 | Checkout: Fix de tipos, cálculo de peso físico y redirección segura con carrito vacío | Matías | Sprint 4 | Hecho | `CONV-TIP-03`, `CONV-ERR-01`, `KOT-DOM-01` |
 | T16-02 | Checkout: Persistencia Room de Órdenes, vaciado atómico de carrito y notificación push local | Anais | Sprint 4 | Hecho | `CONV-ERR-01`, `KOT-SEC-03`, `KOT-DAT-01` |
 | T17 | Pantalla "Mis Solicitudes" con Trazabilidad (`US-07`) | Anais | Sprint 4 | Pendiente | `CONV-UI-02`, `CMP-NAM-01` |

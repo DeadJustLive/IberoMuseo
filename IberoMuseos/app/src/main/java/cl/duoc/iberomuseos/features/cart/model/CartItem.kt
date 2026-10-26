@@ -34,18 +34,27 @@ data class CartItem(
     val lineWeightKg: Double get() = weightKg * quantity
 }
 
-/** Totales agregados del carrito. El envío se cotiza recién en T16, por eso [total] == [subtotal]. */
+/** Totales agregados del carrito con soporte de despacho cotizado. */
 data class CartTotals(
     val unitCount: Int,
     val subtotal: Double,
     val physicalWeightKg: Double,
     val total: Double,
+    val shippingCost: Int = 0,
+    val courierName: String = "",
 )
 
 /** Calcula los totales del pedido; el peso considera sólo los ítems físicos (Capa 8). */
-fun List<CartItem>.toTotals(): CartTotals = CartTotals(
-    unitCount = sumOf { it.quantity },
-    subtotal = sumOf { it.lineTotal },
-    physicalWeightKg = sumOf { if (it.isVirtual) 0.0 else it.lineWeightKg },
-    total = sumOf { it.lineTotal },
-)
+fun List<CartItem>.toTotals(shippingCost: Int = 0, courierName: String = ""): CartTotals {
+    val sub = sumOf { it.lineTotal }
+    val physWeight = sumOf { if (it.isVirtual) 0.0 else it.lineWeightKg }
+    val effectiveShipping = if (physWeight > 0.0) shippingCost else 0
+    return CartTotals(
+        unitCount = sumOf { it.quantity },
+        subtotal = sub,
+        physicalWeightKg = physWeight,
+        total = sub + effectiveShipping,
+        shippingCost = effectiveShipping,
+        courierName = if (physWeight > 0.0) courierName else "",
+    )
+}

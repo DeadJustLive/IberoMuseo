@@ -2,6 +2,7 @@ package cl.duoc.iberomuseos.features.cart
 
 import cl.duoc.iberomuseos.data.local.CartSessionStore
 import cl.duoc.iberomuseos.features.cart.model.CartItem
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Before
@@ -12,12 +13,14 @@ class CartSessionStoreTest {
     @Before
     fun setUp() = runBlocking {
         CartSessionStore.clear()
+        delay(50L)
     }
 
     @Test
-    fun `carrito inicia vacio sin datos semilla artificiales`() {
+    fun `carrito inicia vacio sin datos semilla artificiales`() = runBlocking {
         val items = CartSessionStore.itemsFlow.value
         assertTrue("El carrito debe iniciar vacio", items.isEmpty())
+        delay(30L)
         assertEquals(0, CartSessionStore.totalCountFlow.value)
     }
 

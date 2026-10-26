@@ -99,13 +99,14 @@ fun CartSummaryCard(
                     value = stringResource(R.string.cart_summary_weight_value, formatWeightKg(totals.physicalWeightKg)),
                 )
             }
-            val shippingText = if (totals.physicalWeightKg > 0.0) {
-                "Se elige en el paso de pago"
+            if (totals.physicalWeightKg > 0.0) {
+                val courierLabel = if (totals.courierName.isNotBlank()) totals.courierName else stringResource(R.string.cart_summary_shipping_label)
+                SummaryRow(label = courierLabel, value = "+${formatClp(totals.shippingCost.toDouble())}")
             } else {
-                stringResource(R.string.cart_summary_shipping_not_applicable)
+                SummaryRow(label = stringResource(R.string.cart_summary_shipping_label), value = "$0 CLP (Modalidad digital exenta)")
             }
-            SummaryRow(label = stringResource(R.string.cart_summary_shipping_label), value = shippingText)
             HorizontalDivider(modifier = Modifier.padding(vertical = spacing.xxs), color = MaterialTheme.colorScheme.outlineVariant)
+            val finalTotal = if (totals.physicalWeightKg > 0.0) totals.subtotal + totals.shippingCost else totals.subtotal
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -118,7 +119,7 @@ fun CartSummaryCard(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = formatClp(totals.total),
+                    text = formatClp(finalTotal),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -126,7 +127,7 @@ fun CartSummaryCard(
             }
             Column(modifier = Modifier.padding(top = spacing.xxs), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Button(onClick = onContinue, enabled = !isProcessing, modifier = Modifier.fillMaxWidth()) {
-                    Text(text = "Continuar al pago y despacho")
+                    Text(text = "Continuar al Pago Seguro")
                 }
                 TextButton(onClick = onExploreCatalog, enabled = !isProcessing, modifier = Modifier.fillMaxWidth()) {
                     Text(text = s.keepShopping)

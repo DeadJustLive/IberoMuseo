@@ -979,10 +979,12 @@
         "settings.aboutgroup",
         "settings.resetdialog",
         "settings.group",
+        "settings.row",
         "feature.shell.destination",
+        "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias, debug, legal, reset y pie"
+      "desc": "Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias con idioma/escritura, herramientas docentes de flete, debug, legal, reset y pie"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsProfileCard.kt",
@@ -1388,14 +1390,28 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/components/CartItemCard.kt",
       "id": "feature.cart.itemcard",
       "kind": "component",
-      "limit": 190,
+      "limit": 160,
       "contract": "composable: CartItemCard(item, isProcessing, onIncrement, onDecrement, onRemove, modifier",
       "relates": [
         "feature.cart.model",
         "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Tarjeta de línea del carrito con icono vectorial SVG, chip de modalidad/peso, stepper accesible de 48dp, subtotal CLP y eliminar"
+      "desc": "Tarjeta accesible con franja lateral de 6dp, píldora de alto contraste de envío o digital, peso en flete y TalkBack"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/components/CartShippingSection.kt",
+      "id": "feature.cart.shipping.section",
+      "kind": "component",
+      "limit": 160,
+      "contract": "composable: CartShippingSection(physicalItems, physicalWeightKg, courierQuotes, selectedCourierId, onSelectCourier, modifier",
+      "relates": [
+        "feature.shipping.model",
+        "feature.cart.model",
+        "core.ui.icons",
+        "core.theme"
+      ],
+      "desc": "Sección de Despacho y Encomienda integrada en el Carrito con franja visual conectora y opciones de couriers"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/ui/components/CartSummaryCard.kt",

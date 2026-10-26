@@ -16,7 +16,7 @@
 // @relates(feature.scanner.dialog)
 // @relates(feature.shell.offline.dialog)
 // @relates(core.theme)
-// @desc(Shell central con barra inferior River Styx / New Cork, textos multi-idioma, anuncios TalkBack, FAB centrado en Catálogo y modales QA)
+// @desc(Shell central con barra inferior River Styx / New Cork, textos multi-idioma, badge de carrito y modales QA)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
@@ -95,18 +95,6 @@ fun MuseoShell(modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        floatingActionButtonPosition = FabPosition.Center,
-        floatingActionButton = {
-            if (currentRoute == Destination.CATALOG.route && cartCount > 0) {
-                ExtendedFloatingActionButton(
-                    onClick = { navigateToDestination(Destination.CART) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    icon = { Icon(imageVector = MuseoIcons.Cart, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    text = { Text(text = shellStr.viewCartFab(cartCount)) },
-                )
-            }
-        },
         topBar = {
             when {
                 isCustomTopBarRoute -> Unit
@@ -153,7 +141,15 @@ fun MuseoShell(modifier: Modifier = Modifier) {
                     NavigationBarItem(
                         selected = destination == currentDestination && currentRoute == destination.route,
                         onClick = { navigateToDestination(destination) },
-                        icon = { Icon(imageVector = destination.icon, contentDescription = null) },
+                        icon = {
+                            if (destination == Destination.CART && cartCount > 0) {
+                                BadgedBox(badge = { Badge { Text(text = cartCount.toString()) } }) {
+                                    Icon(imageVector = destination.icon, contentDescription = null)
+                                }
+                            } else {
+                                Icon(imageVector = destination.icon, contentDescription = null)
+                            }
+                        },
                         label = { Text(text = destination.localizedLabel(shellStr)) },
                         colors = navColors,
                     )

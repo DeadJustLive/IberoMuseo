@@ -11,9 +11,11 @@
 // @relates(settings.aboutgroup)
 // @relates(settings.resetdialog)
 // @relates(settings.group)
+// @relates(settings.row)
 // @relates(feature.shell.destination)
+// @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias con idioma/escritura, debug, legal, reset y pie)
+// @desc(Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias con idioma/escritura, herramientas docentes de flete, debug, legal, reset y pie)
 // @pca:end
 package cl.duoc.iberomuseos.features.settings.ui
 
@@ -34,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.settings.model.SettingsLanguageOption
 import cl.duoc.iberomuseos.features.settings.ui.components.ResetDataDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsAboutGroup
@@ -42,6 +45,7 @@ import cl.duoc.iberomuseos.features.settings.ui.components.SettingsDebugCard
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsGroup
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsPreferencesGroup
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsProfileCard
+import cl.duoc.iberomuseos.features.settings.ui.components.SettingsRow
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
 /**
@@ -89,6 +93,16 @@ fun SettingsScreen(
                 selectedLanguage = uiState.selectedLanguage,
                 onLanguageChange = actions.onLanguageChange,
             )
+        }
+        item(key = "shipping") {
+            SettingsGroup(title = "Herramientas Docentes") {
+                SettingsRow(
+                    icon = MuseoIcons.TruckShipping,
+                    title = "Calculadora de Fletes (Modo Libre / Docente)",
+                    description = "Simulador de envíos independiente Starken, Chilexpress y DHL (Rúbrica US-11..13)",
+                    onClick = { actions.onNavigateTo(Destination.SHIPPING) },
+                )
+            }
         }
         if (uiState.isDebugBuild) {
             item(key = "debug") {

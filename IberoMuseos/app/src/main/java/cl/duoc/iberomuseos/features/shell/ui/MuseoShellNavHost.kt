@@ -121,7 +121,11 @@ fun MuseoShellNavHost(
         }
         composable(Destination.CART.route) {
             CartRoute(
-                onContinueToShipping = { onNavigateTo(Destination.CHECKOUT) },
+                onContinueToShipping = { courier, cost ->
+                    selectedCourier = courier
+                    selectedShippingCost = cost
+                    onNavigateTo(Destination.CHECKOUT)
+                },
                 onExploreCatalog = { onNavigateTo(Destination.CATALOG) },
             )
         }
