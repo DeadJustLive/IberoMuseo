@@ -79,7 +79,7 @@ interface CartLocalDao {
 
 @Dao
 interface OrderLocalDao {
-    @Query("SELECT * FROM cached_orders")
+    @Query("SELECT * FROM cached_orders ORDER BY rowid DESC")
     fun observeOrders(): Flow<List<OrderEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

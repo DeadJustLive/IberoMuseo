@@ -71,8 +71,15 @@ object OrdersSampleData {
                 if (cached.isNotEmpty()) {
                     val domainOrders = cached.map { it.toDomain() }
                     _ordersFlow.update { current ->
-                        val idsInRoom = domainOrders.map { it.id }.toSet()
-                        domainOrders + current.filterNot { it.id in idsInRoom }
+                        val cachedMap = domainOrders.associateBy { it.id }
+                        val updatedCurrent = current.map { cachedMap[it.id] ?: it }
+                        val existingIds = updatedCurrent.map { it.id }.toSet()
+                        val newFromRoom = domainOrders.filterNot { it.id in existingIds }
+                        val combined = newFromRoom + updatedCurrent
+                        val recentOrder = combined.find { it.code.startsWith("#SOL-") || it.dateLabel.contains("Hoy") }
+                        if (recentOrder != null && combined.firstOrNull()?.id != recentOrder.id) {
+                            listOf(recentOrder) + combined.filterNot { it.id == recentOrder.id }
+                        } else combined
                     }
                 }
             }
@@ -81,7 +88,7 @@ object OrdersSampleData {
 
     /** Registra o actualiza un pedido confirmado desde la pasarela de pagos. */
     fun addOrder(order: OrderSummary) {
-        _ordersFlow.update { current -> listOf(order) + current.filterNot { it.code == order.code } }
+        _ordersFlow.update { current -> listOf(order) + current.filterNot { it.code == order.code || it.id == order.id } }
         scope.launch { orderDao?.upsertAll(listOf(order.toEntity())) }
     }
 
@@ -99,6 +106,18 @@ object OrdersSampleData {
         _ordersFlow.value = initialOrders
     }
 
+    private fun serializeItems(items: List<OrderLineItem>): String =
+        items.joinToString(";;") { "${it.title}::${it.modalityLabel}::${it.priceClp}" }
+
+    private fun deserializeItems(raw: String, subtotal: Int): List<OrderLineItem> {
+        if (raw.isBlank()) return listOf(OrderLineItem("Pedido Confirmado", "Patrimonio & Catálogo", subtotal))
+        val parsed = raw.split(";;").mapNotNull { p ->
+            val t = p.split("::")
+            if (t.size >= 3) OrderLineItem(t[0], t[1], t[2].toIntOrNull() ?: 0) else null
+        }
+        return parsed.ifEmpty { listOf(OrderLineItem("Pedido Confirmado", "Patrimonio & Catálogo", subtotal)) }
+    }
+
     private fun OrderEntity.toDomain(): OrderSummary = OrderSummary(
         id = id, code = code, dateLabel = dateLabel,
         status = when (statusName.uppercase()) {
@@ -107,11 +126,12 @@ object OrdersSampleData {
             else -> OrderStatus.PENDING
         },
         courierLabel = courierLabel, subtotalClp = subtotalClp, shippingClp = shippingClp,
-        totalClp = totalClp, items = listOf(OrderLineItem("Pedido Confirmado", "Patrimonio & Catálogo", subtotalClp)),
+        totalClp = totalClp, items = deserializeItems(itemsSummary, subtotalClp),
     )
 
     private fun OrderSummary.toEntity(): OrderEntity = OrderEntity(
         id = id, code = code, dateLabel = dateLabel, statusName = status.name,
         courierLabel = courierLabel, subtotalClp = subtotalClp, shippingClp = shippingClp, totalClp = totalClp,
+        itemsSummary = serializeItems(items),
     )
 }

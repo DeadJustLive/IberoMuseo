@@ -1,13 +1,19 @@
 package cl.duoc.iberomuseos.features.orders
 
+import cl.duoc.iberomuseos.core.network.ConnectivityObserver
 import cl.duoc.iberomuseos.data.local.CartSessionStore
 import cl.duoc.iberomuseos.features.cart.model.CartItem
+import cl.duoc.iberomuseos.features.checkout.ui.CheckoutUiState
+import cl.duoc.iberomuseos.features.checkout.viewmodel.CheckoutViewModel
 import cl.duoc.iberomuseos.features.orders.data.OrdersSampleData
 import cl.duoc.iberomuseos.features.orders.model.OrderLineItem
 import cl.duoc.iberomuseos.features.orders.model.OrderStatus
 import cl.duoc.iberomuseos.features.orders.model.OrderSummary
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -109,5 +115,66 @@ class OrdersAndCheckoutTest {
         // Order is at the top of ordersFlow
         assertEquals(orderCode, OrdersSampleData.ordersFlow.value.first().code)
         assertEquals(32070, OrdersSampleData.ordersFlow.value.first().totalClp)
+    }
+
+    @Test
+    fun testCheckoutViewModelConfirmPaymentCreatesRealOrder() = runBlocking {
+        val vm = CheckoutViewModel(this)
+        val cartItems = listOf(
+            CartItem(
+                id = "c1",
+                catalogItemId = "item1",
+                type = "MATERIAL",
+                title = "Set Pinceles",
+                meta = "Pelo marta",
+                unitPrice = 12000.0,
+                quantity = 2,
+                weightKg = 0.35,
+                isVirtual = false,
+                thumbnailGlyph = "MATERIAL",
+            ),
+            CartItem(
+                id = "c2",
+                catalogItemId = "item2",
+                type = "COURSE",
+                title = "Curso Conservación",
+                meta = "Online",
+                unitPrice = 25000.0,
+                quantity = 1,
+                weightKg = 0.0,
+                isVirtual = true,
+                thumbnailGlyph = "COURSE",
+            )
+        )
+
+        vm.setShippingQuote("Starken Express", 4000, 49000)
+        vm.confirmPayment(context = null, processingDelayMs = 0L, cartItems = cartItems)
+
+        delay(50L) // Wait for viewModelScope launch
+        val state = vm.uiState.value
+        assertTrue(state is CheckoutUiState.Confirmed)
+
+        val latestOrder = OrdersSampleData.ordersFlow.value.first()
+        assertTrue(latestOrder.code.startsWith("#SOL-"))
+        assertTrue(latestOrder.dateLabel.contains("Hoy · Recién creada (2 ítems)"))
+        assertEquals(2, latestOrder.items.size)
+        assertEquals("Set Pinceles (x2)", latestOrder.items[0].title)
+        assertTrue(latestOrder.items[0].modalityLabel.contains("Físico · 0.7 kg"))
+        assertEquals(24000, latestOrder.items[0].priceClp)
+
+        assertEquals("Curso Conservación (x1)", latestOrder.items[1].title)
+        assertEquals("Virtual · 0 kg", latestOrder.items[1].modalityLabel)
+        assertEquals(25000, latestOrder.items[1].priceClp)
+    }
+
+    @Test
+    fun testConnectivityObserverOfflineAndManualReconnect() = runBlocking {
+        ConnectivityObserver.setSimulatedOffline(true)
+        delay(20L)
+        assertTrue(ConnectivityObserver.isOfflineFlow.value)
+
+        ConnectivityObserver.triggerManualReconnect()
+        delay(50L)
+        assertFalse(ConnectivityObserver.isOfflineFlow.value)
     }
 }

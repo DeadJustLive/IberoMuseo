@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.shell)
 // @kind(component)
-// @limit(lines: 195)
+// @limit(lines: 200)
 // @contract(composable: MuseoShell(modifier)
 // @relates(feature.shell.destination)
 // @relates(feature.shell.brandbar)
@@ -83,8 +83,15 @@ fun MuseoShell(modifier: Modifier = Modifier) {
         } else {
             MuseoNotificationHelper.cancelOfflineNotification(context)
             hasShownOfflineAlert = false
+            showOfflineDialog = false
         }
         OfflineFirstSyncManager.syncCatalogIfNeeded(MuseoDatabase.getInstance(context).catalogDao(), isOffline = isOffline)
+    }
+
+    LaunchedEffect(Unit) {
+        ConnectivityObserver.connectionRestoredFlow.collect {
+            snackbarHostState.showSnackbar("✓ Conexión a Internet reestablecida. Catálogo sincronizado.")
+        }
     }
 
     val navigateToDestination: (Destination) -> Unit = { destination ->
@@ -196,6 +203,7 @@ private fun Destination.localizedLabel(s: ShellStrings): String = when (this) {
     Destination.HOME -> s.navHome; Destination.CATALOG -> s.navCatalog; Destination.MAP -> s.navMap
     Destination.SHIPPING -> s.navShipping; Destination.ORDERS -> s.navOrders; Destination.CART -> s.titleCart
     Destination.FAVORITES -> s.titleFavorites; Destination.CHECKOUT -> s.titleCheckout; Destination.SETTINGS -> s.titleSettings
+    Destination.PODCAST -> "Podcast Patrimonial"
 }
 
 private fun NavHostController.navigateToRootOrSecondary(destination: Destination) {

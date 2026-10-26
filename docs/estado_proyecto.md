@@ -68,6 +68,7 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T03 | Shell de Navegación y Bottom Navigation Bar (`US-16`) | Ambos | Sprint 1 | Hecho | `CONV-UI-01`, `CMP-MOD-01` |
 | T-SPLASH-01 | Pantalla de Bienvenida (Splash) | Compartido | Sprint 1 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
 | T-SETTINGS-01 | Pantalla de Configuración y Perfil (`US-17`) | Anais | Sprint 1 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
+| T-SETTINGS-02 | Suite de Modales Funcionales en Ajustes: Perfil, Despacho, Sincronización Room, Medidas, Privacidad y Acerca de | Anais | Sprint 4 | Hecho | `CMP-MOD-01`, `CONV-UI-01`, `CONV-UI-02` |
 | T-UI-01 | Pantalla de Inicio (Hub Visual de Paneles) (`US-18`) | Matías | Sprint 1 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
 | T04 | Módulo de Resiliencia, Errores Globales y de Red (`KOT-ERR-02`) | Ambos | Sprint 1 | Pendiente | `CONV-ERR-01`, `KOT-ERR-01` |
 | T05 | Archivos de Datos Sintéticos JSON (Catálogo, Museos, Couriers) | Ambos | Sprint 1 | Pendiente | `CONV-SEG-01`, `RNF-03` |
@@ -96,11 +97,15 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T16-FIX-01 | Checkout: Fix de tipos, cálculo de peso físico y redirección segura con carrito vacío | Matías | Sprint 4 | Hecho | `CONV-TIP-03`, `CONV-ERR-01`, `KOT-DOM-01` |
 | T16-FIX-02 | Checkout & Catálogo: Couriers en pila vertical responsiva y preservación de estado/pestaña al volver de detalle | Ambos | Sprint 4 | Hecho | `CMP-MOD-01`, `CONV-UI-01`, `CMP-ACC-01` |
 | T16-02 | Checkout: Persistencia Room de Órdenes, vaciado atómico de carrito y notificación push local | Anais | Sprint 4 | Hecho | `CONV-ERR-01`, `KOT-SEC-03`, `KOT-DAT-01` |
-| T17 | Pantalla "Mis Solicitudes" con Trazabilidad (`US-07`) | Anais | Sprint 4 | Pendiente | `CONV-UI-02`, `CMP-NAM-01` |
+| T17 | Pantalla "Mis Solicitudes" con Trazabilidad (`US-07`) | Anais | Sprint 4 | Hecho | `CONV-UI-02`, `CMP-NAM-01` |
+| T17-02 | Pedidos Reales tras Pago: Mapeo de ítems del carrito, persistencia Room SQLite y badge TU COMPRA | Ambos | Sprint 4 | Hecho | `KOT-DAT-01`, `CMP-MOD-01`, `CONV-UI-02` |
+| T04-02 | Reconexión Automática: Detección activa de caída de red, bucle de sondeo cada 4s y feedback | Ambos | Sprint 4 | Hecho | `CONV-ERR-01`, `KOT-ERR-02`, `CMP-MOD-01` |
+| T-HOME-02 | Paneles de Inicio con Filtro Automático en Catálogo y Módulo de Podcast Patrimonial | Ambos | Sprint 4 | Hecho | `CMP-MOD-01`, `CONV-UI-01`, `CONV-UI-02` |
 | T18 | Servicio de Notificaciones Locales NotificationManager (`US-08`) | Anais | Sprint 4 | Pendiente | `CONV-ERR-01`, `KOT-ERR-02` |
 | T19 | Panel Flotante de Depuración / Simulaciones DEBUG (`US-17`) | Matías | Sprint 4 | Pendiente | `CONV-UI-01`, `CONV-GEN-02` |
 | T20 | Escáner Simulado (`US-14`) y Banner de Modo Offline (`US-15`) | Matías | Sprint 4 | Pendiente | `CONV-UI-02`, `KOT-ERR-02` |
 | T20-01 | Escáner EAN-13: Selección de códigos de laboratorio, validación y navegación a ficha | Matías | Sprint 4 | Hecho | `CONV-UI-02`, `KOT-ERR-02`, `CMP-MOD-01` |
+| T20-02 | Escáner con Cámara Real: Camera2 TextureView en Compose, permisos en runtime y retícula óptica | Matías | Sprint 4 | Hecho | `CONV-UI-01`, `CMP-MOD-01`, `KOT-ERR-02` |
 | T21 | Auditoría de Calidad, Generación de APK y Cierre de Entrega | Ambos | Sprint 4 | Hecho | `CONV-GEN-01`, `RNF-03` |
 | T21-01 | APK final debug compilado (`app-debug.apk`) y checklist de 10 puntos en Modo Avión | Ambos | Sprint 4 | Hecho | `CONV-GEN-01`, `RNF-03` |
 | T-TOOL-01 | Resiliencia de la Herramienta de Anotaciones (`selftest`, deriva y `check` automático) | Ambos | Sprint 4 | Hecho | `CONV-TIP-03`, `CONV-TIP-04`, `CONV-DOC-05` |

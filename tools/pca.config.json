@@ -417,7 +417,7 @@
       "id": "feature.shell.destination",
       "kind": "component",
       "limit": 80,
-      "contract": "routes: home, catalog, map, shipping, orders, settings, cart, favorites, checkout; titleRes, isTopLevel",
+      "contract": "routes: home, catalog, map, shipping, orders, settings, cart, favorites, checkout, podcast; titleRes, isTopLevel",
       "relates": [
         "core.ui.icons"
       ],
@@ -427,7 +427,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "id": "feature.shell",
       "kind": "component",
-      "limit": "lines: 190",
+      "limit": 200,
       "contract": "composable: MuseoShell(modifier",
       "relates": [
         "feature.shell.destination",
@@ -448,13 +448,14 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/OfflineAlertDialog.kt",
       "id": "feature.shell.offline.dialog",
       "kind": "component",
-      "limit": 60,
+      "limit": 95,
       "contract": "composable: OfflineAlertDialog(onDismiss)",
       "relates": [
         "core.ui.icons",
-        "core.theme"
+        "core.theme",
+        "core.network.connectivity"
       ],
-      "desc": "Modal de alerta que avisa al usuario de la pérdida de conexión o Modo Avión activo"
+      "desc": "Modal de alerta que avisa al usuario de la pérdida de conexión o Modo Avión activo con auto-reintento"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/BrandTopBar.kt",
@@ -525,8 +526,8 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/ui/CatalogRoute.kt",
       "id": "feature.catalog.route",
       "kind": "component",
-      "limit": 160,
-      "contract": "composable: CatalogRoute(viewModel, onItemClick, onAddToCart, onOpenFavorites, onOpenScanner, resetTrigger, modifier",
+      "limit": 175,
+      "contract": "composable: CatalogRoute(viewModel, targetCategory, onTargetCategoryConsumed, onItemClick, onAddToCart, onOpenFavorites, onOpenScanner, resetTrigger, modifier)",
       "relates": [
         "feature.catalog.state",
         "feature.catalog.viewmodel",
@@ -692,10 +693,11 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/model/HomeModels.kt",
       "id": "home.models",
       "kind": "model",
-      "limit": "lines: 70",
+      "limit": "lines: 75",
       "contract": "models: HomePanel, ActiveOrderSummary, FeaturedCourse, RecentItemKind, RecentlyViewedItem",
       "relates": [
-        "feature.shell.destination"
+        "feature.shell.destination",
+        "feature.catalog.model"
       ],
       "desc": "Modelos de presentación del Home: panel visual, resumen de solicitud activa y curso destacado"
     },
@@ -714,11 +716,12 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/data/HomeSampleData.kt",
       "id": "home.sampledata",
       "kind": "util",
-      "limit": "lines: 110",
+      "limit": "lines: 130",
       "contract": "data: panels, activeOrder, recentlyViewedFlow, recordViewed(item)",
       "relates": [
         "home.models",
-        "feature.shell.destination"
+        "feature.shell.destination",
+        "feature.catalog.model"
       ],
       "desc": "Datos sintéticos locales del Home (paneles con fotografías de museo y arte, y pedido activo"
     },
@@ -741,12 +744,13 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeRoute.kt",
       "id": "home.route",
       "kind": "component",
-      "limit": "lines: 50",
-      "contract": "composable: HomeRoute(onNavigateTo, modifier, viewModel",
+      "limit": "lines: 55",
+      "contract": "composable: HomeRoute(onNavigateTo, modifier, onOpenItemDetail, onNavigateToCategory, viewModel)",
       "relates": [
         "home.viewmodel",
         "home.screen",
         "home.sampledata",
+        "feature.catalog.model",
         "core.theme"
       ],
       "desc": "Composable stateful del Home: conecta el ViewModel, observa su estado y delega en HomeScreen"
@@ -755,8 +759,8 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeScreen.kt",
       "id": "home.screen",
       "kind": "component",
-      "limit": "lines: 190",
-      "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier",
+      "limit": "lines: 205",
+      "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier, recentlyViewed, onOpenItemDetail, onNavigateToCategory)",
       "relates": [
         "home.uistate",
         "home.models",
@@ -765,6 +769,7 @@
         "home.activeordercard",
         "home.featuredcoursecard",
         "home.recentlyviewed",
+        "feature.catalog.model",
         "feature.shell.destination",
         "core.theme"
       ],
@@ -913,16 +918,16 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/model/SettingsModels.kt",
       "id": "settings.models",
       "kind": "model",
-      "limit": 40,
-      "contract": "models: UserProfile",
-      "desc": "Modelo del perfil sintético que encabeza la pantalla de Configuración y Perfil"
+      "limit": 75,
+      "contract": "models: UserProfile, PersonalShippingData, UnitSystem, SettingsLanguageOption, SettingsActiveDialog",
+      "desc": "Modelos de dominio de Ajustes: perfil de usuario, despacho, unidades de medida y modales activos"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsUiState.kt",
       "id": "settings.uistate",
       "kind": "model",
       "limit": 50,
-      "contract": "state: SettingsUiState(profile, notificationsEnabled, isDebugBuild, appVersion, buildLabel",
+      "contract": "state: SettingsUiState(profile, shippingData, unitSystem, notificationsEnabled, isDebugBuild, appVersion, buildLabel, selectedLanguage",
       "relates": [
         "settings.models"
       ],
@@ -932,44 +937,48 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/data/SettingsSampleData.kt",
       "id": "settings.sampledata",
       "kind": "util",
-      "limit": 50,
-      "contract": "data: profile, BUILD_LABEL, NOTIFICATIONS_ENABLED_DEFAULT",
+      "limit": 55,
+      "contract": "data: profile, shippingData, defaultUnitSystem, BUILD_LABEL, NOTIFICATIONS_ENABLED_DEFAULT",
       "relates": [
         "settings.models"
       ],
-      "desc": "Datos sintéticos del perfil y etiquetas de laboratorio para la pantalla de Configuración y Perfil"
+      "desc": "Datos sintéticos del perfil, despacho y etiquetas de laboratorio para Ajustes"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/viewmodel/SettingsViewModel.kt",
       "id": "settings.viewmodel",
       "kind": "component",
-      "limit": 70,
+      "limit": 125,
       "contract": "state: StateFlow<SettingsUiState>",
       "relates": [
         "settings.uistate",
-        "settings.sampledata"
+        "settings.sampledata",
+        "settings.models",
+        "core.i18n.language",
+        "data.local.sync"
       ],
-      "desc": "ViewModel de Configuración y Perfil: expone el estado y la preferencia de notificaciones en memoria"
+      "desc": "ViewModel de Configuración: expone estado, notificaciones, perfil, despacho, unidades y reseteo reactivo"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsRoute.kt",
       "id": "settings.route",
       "kind": "component",
-      "limit": 80,
+      "limit": 90,
       "contract": "composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, modifier, viewModel",
       "relates": [
         "settings.viewmodel",
         "settings.screen",
+        "settings.models",
         "feature.shell.destination"
       ],
-      "desc": "Composable stateful de Ajustes: conecta el ViewModel, gobierna el diálogo de reset y delega en SettingsScreen"
+      "desc": "Composable stateful de Ajustes: conecta el ViewModel, gobierna modales reactivos y delega en SettingsScreen"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsScreen.kt",
       "id": "settings.screen",
       "kind": "component",
       "limit": 180,
-      "contract": "composable: SettingsScreen(uiState, actions, showResetDialog, modifier",
+      "contract": "composable: SettingsScreen(uiState, actions, showResetDialog, activeDialog, onDismissDialog, modifier",
       "relates": [
         "settings.uistate",
         "settings.profilecard",
@@ -978,13 +987,19 @@
         "settings.debugcard",
         "settings.aboutgroup",
         "settings.resetdialog",
+        "settings.editprofiledialog",
+        "settings.personaldatadialog",
+        "settings.synccachedialog",
+        "settings.unitsdialog",
+        "settings.privacydialog",
+        "settings.aboutdialog",
         "settings.group",
         "settings.row",
         "feature.shell.destination",
         "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias con idioma/escritura, herramientas docentes de flete, debug, legal, reset y pie"
+      "desc": "Pantalla stateless de Ajustes: perfil, cuenta, preferencias, debug, legal, reseteo y modales funcionales"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsProfileCard.kt",
@@ -1025,38 +1040,39 @@
       "id": "settings.accountgroup",
       "kind": "component",
       "limit": 115,
-      "contract": "composable: SettingsAccountGroup(onNavigateTo, modifier",
+      "contract": "composable: SettingsAccountGroup(onNavigateTo, onPersonalDataClick, modifier",
       "relates": [
         "settings.group",
         "settings.row",
         "feature.shell.destination"
       ],
-      "desc": "Grupo Gestión de Cuenta: datos personales informativos, mis pedidos y favoritos con navegación"
+      "desc": "Grupo Gestión de Cuenta: datos personales con modal, mis pedidos y favoritos con navegación"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsPreferencesGroup.kt",
       "id": "settings.preferencesgroup",
       "kind": "component",
-      "limit": 130,
-      "contract": "composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier",
+      "limit": 135,
+      "contract": "composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, unitSystem, onUnitsClick, modifier, selectedLanguage, onLanguageChange",
       "relates": [
         "settings.group",
         "settings.row",
+        "settings.models",
         "core.theme"
       ],
-      "desc": "Grupo de preferencias: switch de notificaciones, sincronización de Room y sistema de medidas"
+      "desc": "Grupo de preferencias: notificaciones, selector de idioma/escritura adaptativa, caché Room y selector de unidades"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsAboutGroup.kt",
       "id": "settings.aboutgroup",
       "kind": "component",
-      "limit": 105,
-      "contract": "composable: SettingsAboutGroup(buildLabel, appVersion, modifier",
+      "limit": 110,
+      "contract": "composable: SettingsAboutGroup(buildLabel, appVersion, onPrivacyClick, onAboutClick, modifier",
       "relates": [
         "settings.group",
         "settings.row"
       ],
-      "desc": "Grupo Acerca de la Aplicación: privacidad normativa y versión del sistema con su build"
+      "desc": "Grupo Acerca de la Aplicación: privacidad normativa y versión del sistema con modales interactivos"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SettingsDebugCard.kt",
@@ -1079,6 +1095,78 @@
         "core.theme"
       ],
       "desc": "Diálogo de confirmación para restablecer los datos locales de prueba, con acción en color error"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/EditProfileDialog.kt",
+      "id": "settings.editprofiledialog",
+      "kind": "component",
+      "limit": 135,
+      "contract": "composable: EditProfileDialog(profile, onSave, onDismiss, modifier",
+      "relates": [
+        "settings.models",
+        "core.theme"
+      ],
+      "desc": "Diálogo modal para editar datos del perfil sintético de usuario"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/PersonalDataDialog.kt",
+      "id": "settings.personaldatadialog",
+      "kind": "component",
+      "limit": 140,
+      "contract": "composable: PersonalDataDialog(data, onSave, onDismiss, modifier",
+      "relates": [
+        "settings.models",
+        "core.theme"
+      ],
+      "desc": "Diálogo modal para editar datos personales y de despacho sintéticos"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/SyncCacheDialog.kt",
+      "id": "settings.synccachedialog",
+      "kind": "component",
+      "limit": 155,
+      "contract": "composable: SyncCacheDialog(onDismiss, modifier",
+      "relates": [
+        "data.local.sync",
+        "data.local.db",
+        "core.network.connectivity",
+        "core.theme"
+      ],
+      "desc": "Diálogo modal de sincronización Offline-First con Room SQLite y diagnóstico de conectividad"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/UnitsDialog.kt",
+      "id": "settings.unitsdialog",
+      "kind": "component",
+      "limit": 120,
+      "contract": "composable: UnitsDialog(selectedUnit, onSelectUnit, onDismiss, modifier",
+      "relates": [
+        "settings.models",
+        "core.theme"
+      ],
+      "desc": "Diálogo modal para seleccionar sistema de medidas métrico o imperial"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/PrivacyPolicyDialog.kt",
+      "id": "settings.privacydialog",
+      "kind": "component",
+      "limit": 120,
+      "contract": "composable: PrivacyPolicyDialog(onDismiss, modifier",
+      "relates": [
+        "core.theme"
+      ],
+      "desc": "Diálogo modal informativo sobre privacidad, protección de datos y cumplimiento Leyes 21.719 y 19.628"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/AboutAppDialog.kt",
+      "id": "settings.aboutdialog",
+      "kind": "component",
+      "limit": 120,
+      "contract": "composable: AboutAppDialog(appVersion, buildLabel, isDebug, onDismiss, modifier",
+      "relates": [
+        "core.theme"
+      ],
+      "desc": "Diálogo modal Acerca de la Aplicación con versión, build, autoría institucional y licencia"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsPreviews.kt",
@@ -1155,6 +1243,20 @@
         "feature.shipping.model"
       ],
       "desc": "Pruebas unitarias JUnit rigurosas de ShippingCalculator y edge cases EC-SHIP"
+    },
+    {
+      "path": "IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/features/podcast/PodcastLogicTest.kt",
+      "id": "test.features.podcast",
+      "kind": "test",
+      "limit": "lines: 80",
+      "contract": "test: PodcastLogicTest",
+      "relates": [
+        "feature.podcast.model",
+        "home.sampledata",
+        "feature.catalog.model",
+        "feature.shell.destination"
+      ],
+      "desc": "Pruebas unitarias de episodios de podcast, metadatos y enrutamiento con categoría en paneles del Home"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/model/VirtualMuseum.kt",
@@ -1824,15 +1926,18 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/viewmodel/CheckoutViewModel.kt",
       "id": "feature.checkout.viewmodel",
       "kind": "viewmodel",
-      "limit": 135,
+      "limit": 155,
       "contract": "viewmodel: CheckoutViewModel(uiState, setShippingQuote, selectPaymentMethod, toggleSimulateGatewayError, confirmPayment, retryPayment, backToForm",
       "relates": [
         "feature.checkout.state",
         "feature.checkout.model",
+        "feature.cart.model",
         "feature.orders.sampledata",
-        "feature.orders.model"
+        "feature.orders.model",
+        "core.notification.helper",
+        "data.local.sync"
       ],
-      "desc": "ViewModel de pasarela de pago con idempotencia EC-04 y creacion de orden en Mis Solicitudes"
+      "desc": "ViewModel de pasarela de pago con persistencia Room, notificacion local y vaciado de carrito"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/debug/ui/DebugSimulationDialog.kt",
@@ -1950,19 +2055,19 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/scanner/ui/BarcodeScannerDialog.kt",
       "id": "feature.scanner.dialog",
       "kind": "component",
-      "limit": 170,
+      "limit": 195,
       "contract": "composable: BarcodeScannerDialog, LabBarcodeOption",
       "relates": [
         "core.theme"
       ],
-      "desc": "Modal de escaner simulado EAN-13 T20 con visor optico, codigos de laboratorio y validacion"
+      "desc": "Modal de escaner de camara y laboratorio EAN-13 T20 con visor optico, reticula y validacion"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShellNavHost.kt",
       "id": "feature.shell.navhost",
       "kind": "component",
-      "limit": 180,
-      "contract": "composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier",
+      "limit": 200,
+      "contract": "composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier)",
       "relates": [
         "feature.shell.destination",
         "data.local.sync",
@@ -1973,6 +2078,7 @@
         "feature.catalog.route",
         "feature.catalog.detail.route",
         "feature.catalog.favorites.route",
+        "feature.podcast.route",
         "feature.map.route",
         "feature.shipping.route",
         "feature.checkout.route",
@@ -1981,6 +2087,42 @@
         "settings.route"
       ],
       "desc": "NavHost del Shell central conectado con CartSessionStore Room, reinicio de Catalogo y todas las rutas de la app"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/podcast/model/PodcastModels.kt",
+      "id": "feature.podcast.model",
+      "kind": "model",
+      "limit": "lines: 90",
+      "contract": "models: PodcastEpisode, samplePodcastEpisodes",
+      "relates": [
+        "feature.podcast.screen"
+      ],
+      "desc": "Modelos de dominio del Podcast Patrimonial y colección de episodios de muestra"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/podcast/ui/PodcastScreen.kt",
+      "id": "feature.podcast.screen",
+      "kind": "component",
+      "limit": "lines: 320",
+      "contract": "composable: PodcastScreen(episodes, currentEpisode, isPlaying, onTogglePlay, onSelectEpisode, onBack, modifier)",
+      "relates": [
+        "feature.podcast.model",
+        "core.ui.icons",
+        "core.theme"
+      ],
+      "desc": "Pantalla accesible de Podcast Patrimonial: reproductor interactivo y listado de episodios con badges"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/podcast/ui/PodcastRoute.kt",
+      "id": "feature.podcast.route",
+      "kind": "component",
+      "limit": "lines: 60",
+      "contract": "composable: PodcastRoute(onBack, modifier)",
+      "relates": [
+        "feature.podcast.screen",
+        "feature.podcast.model"
+      ],
+      "desc": "Route stateful de Podcast Patrimonial: gestiona el estado de reproducción y delega en PodcastScreen"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/data/ShippingCalculatorService.kt",
@@ -2087,9 +2229,13 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/network/ConnectivityObserver.kt",
       "id": "core.network.connectivity",
       "kind": "service",
-      "limit": 110,
-      "contract": "service: ConnectivityObserver(init, isOfflineFlow, setSimulatedOffline",
-      "desc": "Observador reactivo de conectividad real ConnectivityManager combinado con simulador QA Offline"
+      "limit": 135,
+      "contract": "service: ConnectivityObserver(init, isOfflineFlow, isReconnectingFlow, reconnectAttemptFlow, connectionRestoredFlow, triggerManualReconnect, setSimulatedOffline",
+      "relates": [
+        "data.local.db",
+        "data.local.sync"
+      ],
+      "desc": "Observador reactivo de conectividad ConnectivityManager con auto-reconexión periódica y sincronización Room"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/notification/MuseoNotificationHelper.kt",
@@ -2115,7 +2261,7 @@
       "id": "core.ui.icons",
       "kind": "component",
       "limit": 180,
-      "contract": "icons: Cart, CloudOffline, Museum, VirtualCourse, PhysicalPackage, BookPublication, ConservationBrush, BarcodeScanner, FilterSliders, OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes",
+      "contract": "icons: Cart, CloudOffline, Museum, VirtualCourse, PhysicalPackage, BookPublication, ConservationBrush, BarcodeScanner, FilterSliders, OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes, Play, Pause, Podcast",
       "relates": [
         "core.ui.domainicons"
       ],

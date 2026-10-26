@@ -1,13 +1,15 @@
 // @pca:start
 // @id(home.models)
 // @kind(model)
-// @limit(lines: 70)
+// @limit(lines: 75)
 // @contract(models: HomePanel, ActiveOrderSummary, FeaturedCourse, RecentItemKind, RecentlyViewedItem)
 // @relates(feature.shell.destination)
+// @relates(feature.catalog.model)
 // @desc(Modelos de presentación del Home: panel visual, resumen de solicitud activa y curso destacado)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.model
 
+import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
 data class HomePanel(
@@ -18,6 +20,7 @@ data class HomePanel(
     val cta: String,
     val imageUrl: String,
     val onClickLabel: String,
+    val targetCategory: CatalogCategory? = null,
 )
 
 data class ActiveOrderSummary(

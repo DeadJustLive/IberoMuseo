@@ -1,14 +1,14 @@
 // @pca:start
 // @id(feature.catalog.route)
 // @kind(component)
-// @limit(lines: 160)
-// @contract(composable: CatalogRoute(viewModel, onItemClick, onAddToCart, onOpenFavorites, onOpenScanner, resetTrigger, modifier)
+// @limit(lines: 175)
+// @contract(composable: CatalogRoute(viewModel, targetCategory, onTargetCategoryConsumed, onItemClick, onAddToCart, onOpenFavorites, onOpenScanner, resetTrigger, modifier))
 // @relates(feature.catalog.state)
 // @relates(feature.catalog.viewmodel)
 // @relates(feature.catalog.screen)
 // @relates(feature.catalog.model)
 // @relates(feature.catalog.filterdialog)
-// @desc(Route stateful del Catálogo: conecta ViewModel, soporta resetTrigger de navbar, abre FilterFullScreenDialog y expone callbacks)
+// @desc(Route stateful del Catálogo: conecta ViewModel, soporta resetTrigger de navbar, targetCategory de paneles, abre FilterFullScreenDialog y expone callbacks)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui
 
@@ -34,6 +34,8 @@ import cl.duoc.iberomuseos.features.catalog.viewmodel.CatalogViewModel
 fun CatalogRoute(
     modifier: Modifier = Modifier,
     viewModel: CatalogViewModel = viewModel(),
+    targetCategory: CatalogCategory? = null,
+    onTargetCategoryConsumed: () -> Unit = {},
     onItemClick: (String) -> Unit = {},
     onAddToCart: (String) -> Unit = {},
     onOpenFavorites: () -> Unit = {},
@@ -52,6 +54,19 @@ fun CatalogRoute(
             lastHandledResetTrigger = resetTrigger
             query = ""
             viewModel.resetToCategoryHome()
+        }
+    }
+
+    LaunchedEffect(targetCategory, uiState) {
+        val target = targetCategory
+        if (target != null && uiState is CatalogUiState.Success) {
+            when (target) {
+                CatalogCategory.COURSES -> selectedTab = CatalogTabType.COURSES
+                CatalogCategory.MATERIALS -> selectedTab = CatalogTabType.MATERIALS
+                CatalogCategory.PUBLICATIONS, CatalogCategory.MERCH -> selectedTab = CatalogTabType.PUBLICATIONS
+            }
+            viewModel.onSelectCategory(target)
+            onTargetCategoryConsumed()
         }
     }
 

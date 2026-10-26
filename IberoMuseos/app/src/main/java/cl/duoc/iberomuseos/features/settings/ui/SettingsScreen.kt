@@ -2,7 +2,7 @@
 // @id(settings.screen)
 // @kind(component)
 // @limit(lines: 180)
-// @contract(composable: SettingsScreen(uiState, actions, showResetDialog, modifier)
+// @contract(composable: SettingsScreen(uiState, actions, showResetDialog, activeDialog, onDismissDialog, modifier))
 // @relates(settings.uistate)
 // @relates(settings.profilecard)
 // @relates(settings.accountgroup)
@@ -10,12 +10,18 @@
 // @relates(settings.debugcard)
 // @relates(settings.aboutgroup)
 // @relates(settings.resetdialog)
+// @relates(settings.editprofiledialog)
+// @relates(settings.personaldatadialog)
+// @relates(settings.synccachedialog)
+// @relates(settings.unitsdialog)
+// @relates(settings.privacydialog)
+// @relates(settings.aboutdialog)
 // @relates(settings.group)
 // @relates(settings.row)
 // @relates(feature.shell.destination)
 // @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Pantalla stateless de Configuración y Perfil: perfil, cuenta, preferencias con idioma/escritura, herramientas docentes de flete, debug, legal, reset y pie)
+// @desc(Pantalla stateless de Ajustes: perfil, cuenta, preferencias, debug, legal, reseteo y modales funcionales)
 // @pca:end
 package cl.duoc.iberomuseos.features.settings.ui
 
@@ -37,7 +43,13 @@ import androidx.compose.ui.text.style.TextAlign
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
+import cl.duoc.iberomuseos.features.settings.model.SettingsActiveDialog
 import cl.duoc.iberomuseos.features.settings.model.SettingsLanguageOption
+import cl.duoc.iberomuseos.features.settings.model.UnitSystem
+import cl.duoc.iberomuseos.features.settings.ui.components.AboutAppDialog
+import cl.duoc.iberomuseos.features.settings.ui.components.EditProfileDialog
+import cl.duoc.iberomuseos.features.settings.ui.components.PersonalDataDialog
+import cl.duoc.iberomuseos.features.settings.ui.components.PrivacyPolicyDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.ResetDataDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsAboutGroup
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsAccountGroup
@@ -46,29 +58,36 @@ import cl.duoc.iberomuseos.features.settings.ui.components.SettingsGroup
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsPreferencesGroup
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsProfileCard
 import cl.duoc.iberomuseos.features.settings.ui.components.SettingsRow
+import cl.duoc.iberomuseos.features.settings.ui.components.SyncCacheDialog
+import cl.duoc.iberomuseos.features.settings.ui.components.UnitsDialog
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
-/**
- * Reúne los callbacks de [SettingsScreen] para que su firma no crezca con una lambda por acción.
- * Todos los eventos suben al Route, que es quien conoce al ViewModel y la navegación.
- */
 data class SettingsActions(
     val onNotificationsChange: (Boolean) -> Unit,
     val onNavigateTo: (Destination) -> Unit,
     val onEditProfile: () -> Unit,
+    val onPersonalData: () -> Unit = {},
     val onSyncCache: () -> Unit,
+    val onUnitsClick: () -> Unit = {},
+    val onPrivacyClick: () -> Unit = {},
+    val onAboutClick: () -> Unit = {},
     val onOpenDebugPanel: () -> Unit,
     val onResetRequest: () -> Unit,
     val onResetConfirm: () -> Unit,
     val onResetDismiss: () -> Unit,
     val onLanguageChange: (SettingsLanguageOption) -> Unit = {},
+    val onSaveProfile: (name: String, role: String, email: String, phone: String) -> Unit = { _, _, _, _ -> },
+    val onSavePersonalData: (street: String, number: String, city: String, region: String, phone: String) -> Unit = { _, _, _, _, _ -> },
+    val onSelectUnitSystem: (UnitSystem) -> Unit = {},
 )
 
 @Composable
 fun SettingsScreen(
     uiState: SettingsUiState,
     actions: SettingsActions,
-    showResetDialog: Boolean,
+    showResetDialog: Boolean = false,
+    activeDialog: SettingsActiveDialog? = if (showResetDialog) SettingsActiveDialog.RESET_DATA else null,
+    onDismissDialog: () -> Unit = actions.onResetDismiss,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -77,19 +96,21 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         item(key = "profile") {
-            SettingsProfileCard(
-                profile = uiState.profile,
-                onEditProfile = actions.onEditProfile,
-            )
+            SettingsProfileCard(profile = uiState.profile, onEditProfile = actions.onEditProfile)
         }
         item(key = "account") {
-            SettingsAccountGroup(onNavigateTo = actions.onNavigateTo)
+            SettingsAccountGroup(
+                onNavigateTo = actions.onNavigateTo,
+                onPersonalDataClick = actions.onPersonalData,
+            )
         }
         item(key = "preferences") {
             SettingsPreferencesGroup(
                 notificationsEnabled = uiState.notificationsEnabled,
                 onNotificationsChange = actions.onNotificationsChange,
                 onSyncCache = actions.onSyncCache,
+                unitSystem = uiState.unitSystem,
+                onUnitsClick = actions.onUnitsClick,
                 selectedLanguage = uiState.selectedLanguage,
                 onLanguageChange = actions.onLanguageChange,
             )
@@ -115,15 +136,15 @@ fun SettingsScreen(
             SettingsAboutGroup(
                 buildLabel = uiState.buildLabel,
                 appVersion = uiState.appVersion,
+                onPrivacyClick = actions.onPrivacyClick,
+                onAboutClick = actions.onAboutClick,
             )
         }
         item(key = "reset") {
             OutlinedButton(
                 onClick = actions.onResetRequest,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error,
-                ),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
                 Text(text = stringResource(R.string.settings_reset))
             }
@@ -139,8 +160,35 @@ fun SettingsScreen(
         }
     }
 
-    if (showResetDialog) {
-        ResetDataDialog(onConfirm = actions.onResetConfirm, onDismiss = actions.onResetDismiss)
+    when (activeDialog) {
+        SettingsActiveDialog.EDIT_PROFILE -> EditProfileDialog(
+            profile = uiState.profile,
+            onSave = actions.onSaveProfile,
+            onDismiss = onDismissDialog,
+        )
+        SettingsActiveDialog.PERSONAL_DATA -> PersonalDataDialog(
+            data = uiState.shippingData,
+            onSave = actions.onSavePersonalData,
+            onDismiss = onDismissDialog,
+        )
+        SettingsActiveDialog.SYNC_CACHE -> SyncCacheDialog(onDismiss = onDismissDialog)
+        SettingsActiveDialog.UNITS -> UnitsDialog(
+            selectedUnit = uiState.unitSystem,
+            onSelectUnit = actions.onSelectUnitSystem,
+            onDismiss = onDismissDialog,
+        )
+        SettingsActiveDialog.PRIVACY -> PrivacyPolicyDialog(onDismiss = onDismissDialog)
+        SettingsActiveDialog.ABOUT -> AboutAppDialog(
+            appVersion = uiState.appVersion,
+            buildLabel = uiState.buildLabel,
+            isDebug = uiState.isDebugBuild,
+            onDismiss = onDismissDialog,
+        )
+        SettingsActiveDialog.RESET_DATA -> ResetDataDialog(
+            onConfirm = actions.onResetConfirm,
+            onDismiss = actions.onResetDismiss,
+        )
+        null -> Unit
     }
 }
 

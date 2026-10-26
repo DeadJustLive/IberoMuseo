@@ -2,7 +2,7 @@
 // @id(feature.shell.destination)
 // @kind(component)
 // @limit(lines: 80)
-// @contract(routes: home, catalog, map, shipping, orders, settings, cart, favorites, checkout; titleRes, isTopLevel)
+// @contract(routes: home, catalog, map, shipping, orders, settings, cart, favorites, checkout, podcast; titleRes, isTopLevel)
 // @relates(core.ui.icons)
 // @desc(Modelo de destinos de navegación con iconos vectoriales SVG: cinco pestañas principales y rutas secundarias)
 // @pca:end
@@ -25,7 +25,7 @@ import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 enum class Destination(
     val route: String,
     @param:StringRes val labelRes: Int,
-    val icon: ImageVector,
+    val icon: ImageVector = MuseoIcons.VirtualCourse,
     @param:StringRes val titleRes: Int = labelRes,
     val isTopLevel: Boolean = true,
 ) {
@@ -44,6 +44,7 @@ enum class Destination(
     ),
     FAVORITES(route = "favorites", labelRes = R.string.nav_favorites, icon = Icons.Filled.Favorite, isTopLevel = false),
     CHECKOUT(route = "checkout", labelRes = R.string.nav_checkout, icon = MuseoIcons.ShieldLock, isTopLevel = false),
+    PODCAST(route = "podcast", labelRes = R.string.destination_podcast, icon = MuseoIcons.Podcast, isTopLevel = false),
     ;
 
     companion object {

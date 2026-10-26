@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.shell.navhost)
 // @kind(component)
-// @limit(lines: 180)
+// @limit(lines: 200)
 // @contract(composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier)
 // @relates(feature.shell.destination)
 // @relates(data.local.sync)
@@ -12,6 +12,7 @@
 // @relates(feature.catalog.route)
 // @relates(feature.catalog.detail.route)
 // @relates(feature.catalog.favorites.route)
+// @relates(feature.podcast.route)
 // @relates(feature.map.route)
 // @relates(feature.shipping.route)
 // @relates(feature.checkout.route)
@@ -30,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -52,6 +54,7 @@ import cl.duoc.iberomuseos.features.home.model.RecentlyViewedItem
 import cl.duoc.iberomuseos.features.home.ui.HomeRoute
 import cl.duoc.iberomuseos.features.map.ui.MapRoute
 import cl.duoc.iberomuseos.features.orders.ui.OrdersRoute
+import cl.duoc.iberomuseos.features.podcast.ui.PodcastRoute
 import cl.duoc.iberomuseos.features.settings.ui.SettingsRoute
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 import cl.duoc.iberomuseos.features.shipping.ui.ShippingRoute
@@ -71,6 +74,7 @@ fun MuseoShellNavHost(
 ) {
     var selectedCourier by rememberSaveable { mutableStateOf("Starken Nacional") }
     var selectedShippingCost by rememberSaveable { mutableIntStateOf(4070) }
+    var targetCatalogCategory by remember { mutableStateOf<CatalogCategory?>(null) }
 
     val handleAddProductToCart: (String) -> Unit = { itemId ->
         val product = CatalogSampleData.findProductById(itemId)
@@ -98,12 +102,18 @@ fun MuseoShellNavHost(
         composable(Destination.HOME.route) {
             HomeRoute(
                 onNavigateTo = onNavigateTo,
+                onNavigateToCategory = { category ->
+                    targetCatalogCategory = category
+                    onNavigateTo(Destination.CATALOG)
+                },
                 onOpenItemDetail = { itemId -> navController.navigate("$ROUTE_ITEM_DETAIL_PREFIX/$itemId") },
             )
         }
         composable(Destination.CATALOG.route) {
             CatalogRoute(
                 resetTrigger = catalogResetTrigger,
+                targetCategory = targetCatalogCategory,
+                onTargetCategoryConsumed = { targetCatalogCategory = null },
                 onItemClick = { itemId -> navController.navigate("$ROUTE_ITEM_DETAIL_PREFIX/$itemId") },
                 onAddToCart = handleAddProductToCart,
                 onOpenFavorites = { onNavigateTo(Destination.FAVORITES) },
@@ -112,6 +122,9 @@ fun MuseoShellNavHost(
         }
         composable(Destination.MAP.route) {
             MapRoute()
+        }
+        composable(Destination.PODCAST.route) {
+            PodcastRoute(onBack = { navController.navigateUp() })
         }
         composable(Destination.SHIPPING.route) {
             ShippingRoute()

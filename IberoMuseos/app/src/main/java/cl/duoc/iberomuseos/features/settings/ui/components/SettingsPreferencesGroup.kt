@@ -1,13 +1,13 @@
 // @pca:start
 // @id(settings.preferencesgroup)
 // @kind(component)
-// @limit(lines: 130)
-// @contract(composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, modifier, selectedLanguage, onLanguageChange)
+// @limit(lines: 135)
+// @contract(composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, unitSystem, onUnitsClick, modifier, selectedLanguage, onLanguageChange))
 // @relates(settings.group)
 // @relates(settings.row)
 // @relates(settings.models)
 // @relates(core.theme)
-// @desc(Grupo de preferencias: notificaciones, selector de idioma/escritura adaptativa ES/PT/EN/ZH, caché Room y medidas)
+// @desc(Grupo de preferencias: notificaciones, selector de idioma/escritura adaptativa, caché Room y selector de unidades)
 // @pca:end
 package cl.duoc.iberomuseos.features.settings.ui.components
 
@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.stateDescription
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.settings.model.SettingsLanguageOption
+import cl.duoc.iberomuseos.features.settings.model.UnitSystem
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -45,6 +46,8 @@ fun SettingsPreferencesGroup(
     notificationsEnabled: Boolean,
     onNotificationsChange: (Boolean) -> Unit,
     onSyncCache: () -> Unit,
+    unitSystem: UnitSystem = UnitSystem.METRIC,
+    onUnitsClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     selectedLanguage: SettingsLanguageOption = SettingsLanguageOption.ES,
     onLanguageChange: (SettingsLanguageOption) -> Unit = {},
@@ -117,7 +120,8 @@ fun SettingsPreferencesGroup(
             icon = Icons.Filled.Build,
             title = stringResource(R.string.settings_units),
             description = stringResource(R.string.settings_units_desc),
-            trailing = { SettingsRowValue(text = stringResource(R.string.settings_units_value)) },
+            onClick = onUnitsClick,
+            trailing = { SettingsRowValue(text = unitSystem.label) },
         )
     }
 }

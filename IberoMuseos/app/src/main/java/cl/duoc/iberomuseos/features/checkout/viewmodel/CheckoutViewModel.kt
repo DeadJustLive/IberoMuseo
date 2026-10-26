@@ -1,10 +1,11 @@
 // @pca:start
 // @id(feature.checkout.viewmodel)
 // @kind(viewmodel)
-// @limit(lines: 145)
+// @limit(lines: 155)
 // @contract(viewmodel: CheckoutViewModel(uiState, setShippingQuote, selectPaymentMethod, toggleSimulateGatewayError, confirmPayment, retryPayment, backToForm)
 // @relates(feature.checkout.state)
 // @relates(feature.checkout.model)
+// @relates(feature.cart.model)
 // @relates(feature.orders.sampledata)
 // @relates(feature.orders.model)
 // @relates(core.notification.helper)
@@ -18,6 +19,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.iberomuseos.core.notification.MuseoNotificationHelper
 import cl.duoc.iberomuseos.data.local.CartSessionStore
+import cl.duoc.iberomuseos.features.cart.model.CartItem
 import cl.duoc.iberomuseos.features.checkout.model.PaymentMethod
 import cl.duoc.iberomuseos.features.checkout.ui.CheckoutUiState
 import cl.duoc.iberomuseos.features.orders.data.OrdersSampleData
@@ -25,6 +27,7 @@ import cl.duoc.iberomuseos.features.orders.model.OrderLineItem
 import cl.duoc.iberomuseos.features.orders.model.OrderStatus
 import cl.duoc.iberomuseos.features.orders.model.OrderSummary
 import java.util.UUID
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +37,10 @@ import kotlinx.coroutines.launch
 /**
  * Gestiona el flujo de pago, llave de idempotencia UUID v4 (EC-04) y alta en Mis Solicitudes.
  */
-class CheckoutViewModel : ViewModel() {
+class CheckoutViewModel(
+    private val externalScope: kotlinx.coroutines.CoroutineScope? = null,
+) : ViewModel() {
+    private val activeScope: kotlinx.coroutines.CoroutineScope get() = externalScope ?: viewModelScope
 
     private var lastFormState = CheckoutUiState.Form(
         transactionUuid = UUID.randomUUID().toString(),
@@ -75,12 +81,16 @@ class CheckoutViewModel : ViewModel() {
         }
     }
 
-    fun confirmPayment(context: Context? = null, processingDelayMs: Long = 1000L) {
+    fun confirmPayment(
+        context: Context? = null,
+        processingDelayMs: Long = 1000L,
+        cartItems: List<CartItem> = CartSessionStore.itemsFlow.value,
+    ) {
         if (_uiState.value is CheckoutUiState.Processing) return
         val form = lastFormState
         _uiState.value = CheckoutUiState.Processing(transactionUuid = form.transactionUuid)
 
-        viewModelScope.launch {
+        activeScope.launch {
             if (processingDelayMs > 0L) delay(processingDelayMs)
             if (form.simulateGatewayError) {
                 _uiState.value = CheckoutUiState.PaymentError(
@@ -90,22 +100,33 @@ class CheckoutViewModel : ViewModel() {
                 )
             } else {
                 val orderCode = "#SOL-${(10000..99999).random()}"
-                val newOrder = OrderSummary(
-                    id = "order-${form.transactionUuid.take(8)}",
-                    code = orderCode,
-                    dateLabel = "Hoy · Recién creada",
-                    status = OrderStatus.PENDING,
-                    courierLabel = form.courierName,
-                    subtotalClp = form.itemsSubtotalClp,
-                    shippingClp = form.shippingCostClp,
-                    totalClp = form.totalClp,
-                    items = listOf(
+                val lineItems = if (cartItems.isNotEmpty()) {
+                    cartItems.map { item ->
+                        OrderLineItem(
+                            title = "${item.title} (x${item.quantity})",
+                            modalityLabel = if (item.isVirtual) "Virtual · 0 kg" else "Físico · ${formatWeight(item.lineWeightKg)} kg",
+                            priceClp = item.lineTotal.toInt(),
+                        )
+                    }
+                } else {
+                    listOf(
                         OrderLineItem(
                             title = "Pedido Museológico Confirmado",
                             modalityLabel = "Patrimonio & Catálogo",
                             priceClp = form.itemsSubtotalClp,
                         ),
-                    ),
+                    )
+                }
+                val newOrder = OrderSummary(
+                    id = "order-${form.transactionUuid.take(8)}",
+                    code = orderCode,
+                    dateLabel = "Hoy · Recién creada (${lineItems.size} ítems)",
+                    status = OrderStatus.PENDING,
+                    courierLabel = form.courierName,
+                    subtotalClp = form.itemsSubtotalClp,
+                    shippingClp = form.shippingCostClp,
+                    totalClp = form.totalClp,
+                    items = lineItems,
                 )
                 OrdersSampleData.addOrder(newOrder)
                 CartSessionStore.clear()
@@ -126,12 +147,22 @@ class CheckoutViewModel : ViewModel() {
         }
     }
 
-    fun retryPayment(context: Context? = null, processingDelayMs: Long = 900L) {
+    fun retryPayment(
+        context: Context? = null,
+        processingDelayMs: Long = 900L,
+        cartItems: List<CartItem> = CartSessionStore.itemsFlow.value,
+    ) {
         lastFormState = lastFormState.copy(simulateGatewayError = false)
-        confirmPayment(context = context, processingDelayMs = processingDelayMs)
+        confirmPayment(context = context, processingDelayMs = processingDelayMs, cartItems = cartItems)
     }
 
     fun backToForm() {
         _uiState.value = lastFormState
+    }
+
+    private fun formatWeight(weightKg: Double): String {
+        val scaled = (weightKg * 100.0).roundToInt()
+        val (intPart, dec) = scaled / 100 to scaled % 100
+        return if (dec == 0) "$intPart" else if (dec % 10 == 0) "$intPart.${dec / 10}" else "$intPart.${dec.toString().padStart(2, '0')}"
     }
 }

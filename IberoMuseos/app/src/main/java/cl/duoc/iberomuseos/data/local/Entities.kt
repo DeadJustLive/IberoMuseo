@@ -84,4 +84,5 @@ data class OrderEntity(
     val subtotalClp: Int,
     val shippingClp: Int,
     val totalClp: Int,
+    val itemsSummary: String = "",
 )
