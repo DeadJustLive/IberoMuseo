@@ -69,26 +69,13 @@ fun CheckoutScreen(
         )
         when (uiState) {
             is CheckoutUiState.Form -> CheckoutFormContent(
-                state = uiState,
-                physicalWeightKg = physicalWeightKg,
-                courierQuotes = courierQuotes,
-                selectedCourierId = selectedCourierId,
-                onSelectCourier = onSelectCourier,
-                onSelectMethod = onSelectMethod,
-                onToggleSimulateError = onToggleSimulateError,
-                onConfirmPayment = onConfirmPayment,
+                state = uiState, physicalWeightKg = physicalWeightKg, courierQuotes = courierQuotes,
+                selectedCourierId = selectedCourierId, onSelectCourier = onSelectCourier,
+                onSelectMethod = onSelectMethod, onToggleSimulateError = onToggleSimulateError, onConfirmPayment = onConfirmPayment,
             )
             is CheckoutUiState.Processing -> CheckoutProcessingView(state = uiState)
-            is CheckoutUiState.Confirmed -> CheckoutConfirmedView(
-                state = uiState,
-                onNavigateToOrders = onNavigateToOrders,
-                onNavigateHome = onNavigateHome,
-            )
-            is CheckoutUiState.PaymentError -> CheckoutErrorView(
-                state = uiState,
-                onRetry = onRetryPayment,
-                onBackToForm = onBackToForm,
-            )
+            is CheckoutUiState.Confirmed -> CheckoutConfirmedView(state = uiState, onNavigateToOrders = onNavigateToOrders, onNavigateHome = onNavigateHome)
+            is CheckoutUiState.PaymentError -> CheckoutErrorView(state = uiState, onRetry = onRetryPayment, onBackToForm = onBackToForm)
         }
     }
 }
@@ -116,15 +103,26 @@ private fun CheckoutFormContent(
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.a11yHeader(),
             )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                 courierQuotes.filter { it.status is CourierQuoteStatus.Available }.forEach { quote ->
                     val cost = (quote.status as CourierQuoteStatus.Available).totalClp
                     val isSelected = quote.id == selectedCourierId
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { onSelectCourier(quote.id) },
-                        label = { Text(text = "${quote.name} (${formatCheckoutClp(cost)})", style = MaterialTheme.typography.labelSmall) },
-                    )
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .a11yMergedCard(spokenSummary = "${quote.name}, ${formatCheckoutClp(cost)}", stateLabel = if (isSelected) a11y.selectedState else a11y.notSelectedState, isButton = true)
+                            .clickable { onSelectCourier(quote.id) },
+                    ) {
+                        Row(modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = isSelected, onClick = { onSelectCourier(quote.id) })
+                            Spacer(modifier = Modifier.width(spacing.xs))
+                            Text(text = quote.name, style = MaterialTheme.typography.bodyMedium, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                            Text(text = formatCheckoutClp(cost), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
                 }
             }
         }

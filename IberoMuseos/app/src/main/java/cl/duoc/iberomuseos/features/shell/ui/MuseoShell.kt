@@ -88,7 +88,9 @@ fun MuseoShell(modifier: Modifier = Modifier) {
     }
 
     val navigateToDestination: (Destination) -> Unit = { destination ->
-        if (destination == Destination.CATALOG) catalogResetTrigger++
+        if (destination == Destination.CATALOG && currentDestination == Destination.CATALOG && currentRoute == Destination.CATALOG.route) {
+            catalogResetTrigger++
+        }
         navController.navigateToRootOrSecondary(destination)
     }
 

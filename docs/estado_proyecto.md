@@ -94,6 +94,7 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T15 | UI Carrito, Aviso Capa 8 y Componentes Defensivos (`US-05`) | Anais | Sprint 3 | Hecho | `CONV-UI-02`, `CONV-ERR-04` |
 | T16 | Punto de Integración Carrito ↔ Cotizador y Confirmación (`US-06`) | Ambos | Sprint 4 | Hecho | `CONV-TIP-02`, `KOT-DAT-01` |
 | T16-FIX-01 | Checkout: Fix de tipos, cálculo de peso físico y redirección segura con carrito vacío | Matías | Sprint 4 | Hecho | `CONV-TIP-03`, `CONV-ERR-01`, `KOT-DOM-01` |
+| T16-FIX-02 | Checkout & Catálogo: Couriers en pila vertical responsiva y preservación de estado/pestaña al volver de detalle | Ambos | Sprint 4 | Hecho | `CMP-MOD-01`, `CONV-UI-01`, `CMP-ACC-01` |
 | T16-02 | Checkout: Persistencia Room de Órdenes, vaciado atómico de carrito y notificación push local | Anais | Sprint 4 | Hecho | `CONV-ERR-01`, `KOT-SEC-03`, `KOT-DAT-01` |
 | T17 | Pantalla "Mis Solicitudes" con Trazabilidad (`US-07`) | Anais | Sprint 4 | Pendiente | `CONV-UI-02`, `CMP-NAM-01` |
 | T18 | Servicio de Notificaciones Locales NotificationManager (`US-08`) | Anais | Sprint 4 | Pendiente | `CONV-ERR-01`, `KOT-ERR-02` |

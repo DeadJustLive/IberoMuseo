@@ -15,8 +15,10 @@ package cl.duoc.iberomuseos.features.catalog.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,12 +42,14 @@ fun CatalogRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
-    var query by remember { mutableStateOf("") }
-    var selectedTab by remember { mutableStateOf(CatalogTabType.COURSES) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedTab by rememberSaveable { mutableStateOf(CatalogTabType.COURSES) }
     var showFilterDialog by remember { mutableStateOf(false) }
+    var lastHandledResetTrigger by rememberSaveable { mutableIntStateOf(resetTrigger) }
 
     LaunchedEffect(resetTrigger) {
-        if (resetTrigger > 0) {
+        if (resetTrigger > lastHandledResetTrigger) {
+            lastHandledResetTrigger = resetTrigger
             query = ""
             viewModel.resetToCategoryHome()
         }

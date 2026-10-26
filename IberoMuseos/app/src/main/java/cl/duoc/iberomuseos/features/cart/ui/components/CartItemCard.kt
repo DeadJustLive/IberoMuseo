@@ -66,13 +66,10 @@ fun CartItemCard(
         colors = CardDefaults.cardColors(containerColor = cardBackground),
         border = BorderStroke(1.dp, cardBorder),
     ) {
-        Column(
-            modifier = Modifier.padding(start = 16.dp, end = spacing.sm, top = spacing.sm, bottom = spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(spacing.xs),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+        Column(modifier = Modifier.padding(start = 16.dp, end = spacing.sm, top = spacing.sm, bottom = spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.Top) {
                 Box(
-                    modifier = Modifier.size(56.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    modifier = Modifier.size(52.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center,
                 ) {
                     val icon = when {
@@ -80,7 +77,7 @@ fun CartItemCard(
                         item.type == "PUBLICATIONS" -> MuseoIcons.BookPublication
                         else -> MuseoIcons.ConservationBrush
                     }
-                    Icon(imageVector = icon, contentDescription = null, tint = stripeColor, modifier = Modifier.size(26.dp))
+                    Icon(imageVector = icon, contentDescription = null, tint = stripeColor, modifier = Modifier.size(24.dp))
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                     HighContrastModalityPill(isVirtual = isVirtual, weightKg = item.weightKg)
@@ -89,22 +86,21 @@ fun CartItemCard(
                     val legend = if (isVirtual) "✓ Acceso inmediato en aula virtual · Sin envío ($0)" else "${formatWeight(item.lineWeightKg)} kg en flete"
                     Text(text = legend, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = stripeColor)
                 }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                QuantityStepper(item.quantity, !isProcessing, isVirtual, onDecrement, onIncrement)
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(formatClp(item.unitPrice), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.cart_subtotal_line, formatClp(item.lineTotal)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                IconButton(onClick = onRemove, enabled = !isProcessing, modifier = Modifier.size(36.dp)) {
+                    Icon(imageVector = MuseoIcons.Trash, contentDescription = stringResource(R.string.cart_remove_action), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onRemove, enabled = !isProcessing, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
-                    Icon(imageVector = MuseoIcons.Trash, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text(text = stringResource(R.string.cart_remove_action), modifier = Modifier.padding(start = spacing.xxs))
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                if (isVirtual) {
+                    Text(text = "1 cupo · Licencia digital", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    QuantityStepper(item.quantity, !isProcessing, isVirtual, onDecrement, onIncrement)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(formatClp(item.lineTotal), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    if (!isVirtual && item.quantity > 1) {
+                        Text(stringResource(R.string.cart_subtotal_line, formatClp(item.unitPrice)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
@@ -137,23 +133,22 @@ private fun QuantityStepper(
             .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), CircleShape).padding(2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onDecrement, enabled = canDecrement, modifier = Modifier.size(48.dp)) {
+        IconButton(onClick = onDecrement, enabled = canDecrement, modifier = Modifier.size(36.dp)) {
             Icon(MuseoIcons.ZoomOut, stringResource(R.string.cart_decrement_cd), tint = if (canDecrement) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.size(16.dp))
         }
-        Text(quantity.toString(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 32.dp))
-        IconButton(onClick = onIncrement, enabled = canIncrement, modifier = Modifier.size(48.dp)) {
+        Text(quantity.toString(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 28.dp))
+        IconButton(onClick = onIncrement, enabled = canIncrement, modifier = Modifier.size(36.dp)) {
             Icon(MuseoIcons.ZoomIn, stringResource(R.string.cart_increment_cd), tint = if (canIncrement) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.size(16.dp))
         }
     }
 }
 
-fun formatClp(amount: Double): String =
-    "$" + amount.toLong().toString().reversed().chunked(3).joinToString(".").reversed()
+fun formatClp(amount: Double): String = "$" + amount.toLong().toString().reversed().chunked(3).joinToString(".").reversed()
 
-fun formatWeightKg(weightKg: Double): String {
+fun formatWeight(weightKg: Double): String {
     val scaled = (weightKg * 100.0).roundToInt()
     val (intPart, dec) = scaled / 100 to scaled % 100
     return if (dec == 0) "$intPart" else if (dec % 10 == 0) "$intPart.${dec / 10}" else "$intPart.${dec.toString().padStart(2, '0')}"
 }
 
-fun formatWeight(weightKg: Double): String = formatWeightKg(weightKg)
+fun formatWeightKg(weightKg: Double): String = formatWeight(weightKg)
