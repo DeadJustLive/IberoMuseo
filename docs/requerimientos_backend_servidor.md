@@ -375,3 +375,54 @@ Permite que el cliente envíe en un único lote múltiples órdenes generadas mi
 ### 4.4. Cumplimiento Normativo Estricto (Leyes N.º 21.719 y N.º 19.628) (`RNF-LEGAL-01`)
 - **Datos 100% Sintéticos:** Los usuarios, direcciones, correos y catálogos corresponden a datos simulados de prueba.
 - **Prohibición Expresa:** Queda terminantemente prohibido almacenar RUTs reales, números de tarjeta de crédito/débito reales o direcciones domiciliarias verificadas de personas reales en la base de datos del servidor.
+
+---
+
+## 5. Hoja de Ruta de Continuidad: Panel de Administración y Telemetría de Impacto Cultural (Post-MVP)
+
+> [!NOTE]
+> **Alcance del Módulo:** Esta sección formaliza la propuesta de extensibilidad y continuidad comercial del proyecto tras la entrega del MVP móvil (DSY1105 Duoc UC CITT). Define cómo la arquitectura actual se acopla de manera natural a un **Backoffice de Gestión y Métricas Estadísticas** para las autoridades de *Museo de los Museos*.
+
+### 5.1. Justificación y Valor para la Institución
+Las instituciones museales y culturales requieren justificar su operación y postular a fondos concursables públicos e internacionales (FONDART, Fondos Ibermuseos, UNESCO, Fondos de Patrimonio). Para ello, la aplicación móvil opera como un sensor de campo de alta fidelidad, recopilando telemetría anonimizada y métricas de consumo cultural sin requerir reestructuración de código.
+
+### 5.2. Clusters de Métricas Diseñados sobre la Arquitectura Actual
+
+#### 1. Telemetría de Interés Cartográfico y Patrimonial
+* **Fuente de Datos en App:** Interacciones con `VirtualMuseum` en `MapScreen` (OpenStreetMap / osmdroid).
+* **Métricas Extraíbles:**
+  * Museos virtuales más consultados por país y categoría (Arte, Arqueología, Historia).
+  * Mapa de calor (Heatmap) de puntos georreferenciados con mayor tasa de apertura de fichas técnicas.
+  * Tiempos de permanencia en descripciones patrimoniales.
+* **Endpoint Propuesto:** `GET /api/v1/admin/analytics/museums`
+* **Utilidad Institucional:** Detección de brechas de visibilidad para museos de zonas rurales o regiones aisladas de Iberoamérica.
+
+#### 2. Estadísticas de Formación y Comercialización (Cursos vs. Bienes Físicos)
+* **Fuente de Datos en App:** `OrderEntity` (`itemsSummary`), catálogo unificado y Room SQLite.
+* **Métricas Extraíbles:**
+  * Ratio de consumo formativo (Cursos 100% digitales) versus bienes culturales tangibles (Libros, Materiales de Conservación, Merchandising).
+  * Ticket promedio por usuario y tasa de conversión del carrito de compras.
+  * Productos y publicaciones con mayor rotación de stock.
+* **Endpoint Propuesto:** `GET /api/v1/admin/analytics/commerce`
+* **Utilidad Institucional:** Planificación presupuestaria de tirajes editoriales y apertura de nuevos cupos para programas formativos con alta demanda.
+
+#### 3. Logística y Cobertura Geográfica de Envíos
+* **Fuente de Datos en App:** Resultados de `ShippingCalculator` (Starken, Chilexpress, DHL) almacenados en pedidos consolidados.
+* **Métricas Extraíbles:**
+  * Comunas y regiones de Chile con mayor volumen de despachos físicos.
+  * Proporción de envíos nacionales versus internacionales (DHL Iberoamérica).
+  * Costo promedio de flete absorbido por zona geográfica.
+* **Endpoint Propuesto:** `GET /api/v1/admin/analytics/shipping`
+* **Utilidad Institucional:** Negociación de convenios corporativos con couriers para subsidiar o abaratar costos de flete a zonas extremas.
+
+#### 4. Generador de Reportes de Impacto para Fondos Concursables
+* **Fuente de Datos:** Agregación estadística de órdenes y eventos de sincronización del `OfflineFirstSyncManager`.
+* **Funcionalidad:**
+  * Exportación en formatos estándar (PDF ejecutivo y CSV/Excel) de resúmenes de impacto cultural por período trimestral/anual.
+  * Total de beneficiarios alcanzados, desglose por región y nivel de interacción en terreno.
+* **Endpoint Propuesto:** `GET /api/v1/admin/reports/grants-export?format=pdf&year=2026`
+
+### 5.3. Garantía de Cumplimiento Legal (Leyes N.º 21.719 y 19.628)
+Todas las métricas administrativas se calculan a nivel de **datos agregados y anonimizados**:
+* El panel de administración no expone nombres, correos ni datos personales sensibles de los compradores.
+* Las consultas estadísticas operan sobre identificadores hash y agrupaciones cuantitativas (`GROUP BY category`, `COUNT(DISTINCT sessionHash)`), garantizando cumplimiento normativo estricto y seguridad por diseño (*Privacy by Design*).
