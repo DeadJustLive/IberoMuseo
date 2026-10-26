@@ -155,6 +155,50 @@
       ]
     },
     {
+      "path": "docs/README.md",
+      "id": "docs.index",
+      "kind": "doc",
+      "desc": "Indice central de navegacion y mapa de documentacion tecnica y arquitectonica del proyecto",
+      "relates": [
+        "docs.estado_proyecto",
+        "docs.backlog_requisitos",
+        "docs.plan_sprints",
+        "docs.convenciones",
+        "docs.reglas_ui",
+        "docs.reglas_backend",
+        "docs.sistema_anotaciones",
+        "docs.backend_local_offline",
+        "docs.requerimientos_backend_servidor",
+        "docs.arquitectura_desacoplamiento_room_flow",
+        "docs.diccionario_portabilidad_ts",
+        "docs.inventario_tecnologias"
+      ]
+    },
+    {
+      "path": "docs/diccionario_arquitectura_y_portabilidad_crossplatform_ts.md",
+      "id": "docs.diccionario_portabilidad_ts",
+      "kind": "doc",
+      "desc": "Diccionario canonico de variables funciones y blueprint arquitectonico de portabilidad a React Native y Angular con TypeScript para iOS",
+      "relates": [
+        "docs.index",
+        "docs.convenciones",
+        "docs.reglas_backend",
+        "docs.backend_local_offline",
+        "docs.arquitectura_desacoplamiento_room_flow"
+      ]
+    },
+    {
+      "path": "docs/inventario_tecnologias_y_librerias.md",
+      "id": "docs.inventario_tecnologias",
+      "kind": "doc",
+      "desc": "Inventario detallado de herramientas frameworks y bibliotecas con mapa de archivos de implementacion",
+      "relates": [
+        "docs.index",
+        "docs.backend_local_offline",
+        "docs.diccionario_portabilidad_ts"
+      ]
+    },
+    {
       "path": "docs/instrucciones_desarrollo_offline.md",
       "id": "docs.instrucciones_desarrollo_offline",
       "kind": "doc",

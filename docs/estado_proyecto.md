@@ -109,6 +109,8 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T21 | Auditoría de Calidad, Generación de APK y Cierre de Entrega | Ambos | Sprint 4 | Hecho | `CONV-GEN-01`, `RNF-03` |
 | T21-01 | APK final debug compilado (`app-debug.apk`) y checklist de 10 puntos en Modo Avión | Ambos | Sprint 4 | Hecho | `CONV-GEN-01`, `RNF-03` |
 | T-TOOL-01 | Resiliencia de la Herramienta de Anotaciones (`selftest`, deriva y `check` automático) | Ambos | Sprint 4 | Hecho | `CONV-TIP-03`, `CONV-TIP-04`, `CONV-DOC-05` |
+| T-ARCH-01 | Diccionario Canónico de Variables, Funciones y Blueprint de Portabilidad TS (React Native/Angular para iOS) | Ambos | Sprint 4 | Hecho | `CONV-DOC-01`, `CONV-DOC-05`, `CONV-TIP-03` |
+| T-ARCH-02 | Inventario Detallado de Tecnologías, Frameworks y Bibliotecas por Archivo (Room, Compose, M3, Scanner, osmdroid, Coil) | Ambos | Sprint 4 | Hecho | `CONV-DOC-01`, `CONV-DOC-05`, `CONV-TIP-03` |
 
 Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
@@ -124,7 +126,10 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 Siguiente paso:
 Instalar `app-debug.apk` en dispositivo físico, activar Modo Avión y ejecutar la lista de chequeo de 10 puntos de aceptación funcional.
 
-**Actualización (20-10-2026):** Se completaron todos los mockups HTML/CSS en `mockups/`, todas las vistas y modales en Jetpack Compose, la biblioteca de iconos vectoriales SVG (`MuseoIcons.kt` / `MuseoDomainIcons.kt` con 0 emojis), fotografías reales por URL en Inicio/Categorías/Productos/Museos, ocultamiento de botones nativos en `osmdroid`, renombre de "Solicitudes" a "Pedidos", reinicio directo al pulsar pestañas de la navbar, notificación + icono Offline junto al carrito en TopBar, FAB de carrito exclusivo en Catálogo y el Backend Local Offline-First con Room SQLite (`MuseoDatabase`, `MuseoDaos`, `OfflineFirstSyncManager`). Grafo PCA en **164 nodos y 456 relaciones** (`check --strict` con 0 errores, 0 sobre-límites y 0 deriva) y APKs firmados (`app-debug.apk` y `app-release.apk`).
+**Actualización (26-10-2026):**
+- **Inventario Tecnológico y Blueprint de Migración:** Se formalizaron [`docs/inventario_tecnologias_y_librerias.md`](docs/inventario_tecnologias_y_librerias.md) (inventario exhaustivo por archivo de Room, Escáner de Cámara, Jetpack Compose, Material Design 3, osmdroid, Coil y NotificationManager) y [`docs/diccionario_arquitectura_y_portabilidad_crossplatform_ts.md`](docs/diccionario_arquitectura_y_portabilidad_crossplatform_ts.md) (diccionario canónico de variables, funciones y blueprint TypeScript para portabilidad a React Native y Angular en iOS).
+- **Integración de Assets Locales Rescatados:** Se migraron las imágenes locales de publicaciones y merchandising (`assets/images/libros/` y `assets/images/mercancia/`) junto con el `catalog_data.json` referenciando URLs de activos locales (`file:///android_asset/...`) y el archivo de configuración `keystore.properties.example`, fortaleciendo el despliegue 100% offline.
+- **Grafo PCA:** 189 nodos y 592 relaciones (`check --strict` con 0 errores, 0 FKs huérfanas y 0 duplicados). Suite de pruebas JUnit pasando al 100% y `assembleDebug` exitoso.
 
 
 ---
