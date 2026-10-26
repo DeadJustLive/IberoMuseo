@@ -1,11 +1,11 @@
 // @pca:start
 // @id(core.network.connectivity)
 // @kind(service)
-// @limit(lines: 135)
+// @limit(lines: 165)
 // @contract(service: ConnectivityObserver(init, isOfflineFlow, isReconnectingFlow, reconnectAttemptFlow, connectionRestoredFlow, triggerManualReconnect, setSimulatedOffline)
 // @relates(data.local.db)
 // @relates(data.local.sync)
-// @desc(Observador reactivo de conectividad ConnectivityManager con auto-reconexión periódica y sincronización Room)
+// @desc(Observador reactivo de conectividad ConnectivityManager con sondeo cada 2.5s y auto-reconexión)
 // @pca:end
 package cl.duoc.iberomuseos.core.network
 
@@ -35,7 +35,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Monitor reactivo de conectividad (Req #5 / EC-01) con auto-reconexión periódica cada 4s.
+ * Monitor reactivo de conectividad con latido activo cada 2.5s y auto-reconexión periódica.
  */
 object ConnectivityObserver {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -63,24 +63,47 @@ object ConnectivityObserver {
         appContext = context.applicationContext
         val cm = appContext?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
         connectivityManager = cm
-        networkAvailableFlow.value = hasInternetCapability(cm)
+        networkAvailableFlow.value = checkRealInternet(cm)
         runCatching {
             cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: Network) { networkAvailableFlow.value = true }
-                override fun onLost(network: Network) { networkAvailableFlow.value = hasInternetCapability(cm) }
+                override fun onAvailable(network: Network) { networkAvailableFlow.value = checkRealInternet(cm) }
+                override fun onLost(network: Network) { networkAvailableFlow.value = checkRealInternet(cm) }
                 override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                    networkAvailableFlow.value = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    val hasNet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    val validated = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                    networkAvailableFlow.value = hasNet && (validated || checkRealInternet(cm))
                 }
             })
         }
+        startHeartbeat(cm)
         scope.launch { isOfflineFlow.collect { if (it) startAutoReconnect() else stopAutoReconnect() } }
+    }
+
+    private fun startHeartbeat(cm: ConnectivityManager) {
+        scope.launch {
+            while (isActive) {
+                delay(2500L)
+                if (simulatedOfflineFlow.value) continue
+                val hasInternet = checkRealInternet(cm)
+                if (networkAvailableFlow.value != hasInternet) {
+                    networkAvailableFlow.value = hasInternet
+                    if (hasInternet) onRestored()
+                }
+            }
+        }
     }
 
     fun setSimulatedOffline(enabled: Boolean) { simulatedOfflineFlow.value = enabled }
 
     fun triggerManualReconnect() {
         simulatedOfflineFlow.value = false
-        scope.launch { probeAndRecover() }
+        val cm = connectivityManager ?: return
+        scope.launch {
+            if (checkRealInternet(cm)) {
+                networkAvailableFlow.value = true
+                onRestored()
+            }
+        }
     }
 
     private fun startAutoReconnect() {
@@ -88,12 +111,17 @@ object ConnectivityObserver {
         _reconnectAttemptFlow.value = 0
         autoReconnectJob = scope.launch {
             while (isActive && isOfflineFlow.value) {
-                delay(4000L)
+                delay(2500L)
                 _reconnectAttemptFlow.value += 1
                 _isReconnectingFlow.value = true
-                val restored = probeAndRecover()
+                val cm = connectivityManager
+                val restored = cm != null && !simulatedOfflineFlow.value && checkRealInternet(cm)
                 _isReconnectingFlow.value = false
-                if (restored) break
+                if (restored) {
+                    networkAvailableFlow.value = true
+                    onRestored()
+                    break
+                }
             }
         }
     }
@@ -105,34 +133,28 @@ object ConnectivityObserver {
         _reconnectAttemptFlow.value = 0
     }
 
-    private suspend fun probeAndRecover(): Boolean {
-        if (probeInternet()) {
-            networkAvailableFlow.value = true
-            simulatedOfflineFlow.value = false
-            stopAutoReconnect()
-            _connectionRestoredFlow.tryEmit(Unit)
-            appContext?.let { ctx ->
+    private fun onRestored() {
+        stopAutoReconnect()
+        _connectionRestoredFlow.tryEmit(Unit)
+        appContext?.let { ctx ->
+            scope.launch {
                 runCatching {
                     OfflineFirstSyncManager.syncCatalogIfNeeded(MuseoDatabase.getInstance(ctx).catalogDao(), isOffline = false)
                 }
             }
-            return true
         }
-        return false
     }
 
-    private fun probeInternet(): Boolean {
+    private fun checkRealInternet(cm: ConnectivityManager): Boolean {
         if (simulatedOfflineFlow.value) return false
-        val cm = connectivityManager
-        if (cm != null && !hasInternetCapability(cm)) return false
-        return runCatching {
-            Socket().use { it.connect(InetSocketAddress("8.8.8.8", 53), 1500) }
-            true
-        }.getOrElse { cm != null && hasInternetCapability(cm) }
-    }
-
-    private fun hasInternetCapability(cm: ConnectivityManager): Boolean {
         val active = cm.activeNetwork ?: return false
-        return cm.getNetworkCapabilities(active)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        val caps = cm.getNetworkCapabilities(active) ?: return false
+        val hasNet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        if (!hasNet) return false
+        if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return true
+        return runCatching {
+            Socket().use { it.connect(InetSocketAddress("8.8.8.8", 53), 1000) }
+            true
+        }.getOrDefault(false)
     }
 }

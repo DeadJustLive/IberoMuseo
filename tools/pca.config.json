@@ -2229,7 +2229,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/network/ConnectivityObserver.kt",
       "id": "core.network.connectivity",
       "kind": "service",
-      "limit": 135,
+      "limit": 165,
       "contract": "service: ConnectivityObserver(init, isOfflineFlow, isReconnectingFlow, reconnectAttemptFlow, connectionRestoredFlow, triggerManualReconnect, setSimulatedOffline",
       "relates": [
         "data.local.db",
