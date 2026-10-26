@@ -148,3 +148,21 @@ Toda la aplicación prescinde de archivos XML de layout tradicionales, construy�
   * [`SettingsViewModelTest.kt`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/features/settings/SettingsViewModelTest.kt): Edición de perfil, despacho y sistema de medidas.
   * [`PodcastLogicTest.kt`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/features/podcast/PodcastLogicTest.kt): Integridad de episodios y paneles de Inicio.
   * [`CartSessionStoreTest.kt`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/data/local/CartSessionStoreTest.kt): Deduplicación y topes de cantidad.
+
+---
+
+## 7. Hoja de Ruta de Evolución: Adopción Prevista de Hilt (Dependency Injection)
+
+### 7.1. Diagnóstico Actual
+Actualmente, el proyecto utiliza **Inyección Manual / Service Locator** orquestado centralmente en [`MuseoApp.kt`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MuseoApp.kt) y en fábricas específicas. Esta arquitectura es deliberadamente simple, reduce tiempos de compilación y no introduce dependencias de frameworks externos en la lógica de dominio.
+
+### 7.2. Plan de Migración Prevista hacia Hilt
+Para escalar la aplicación a un nivel corporativo con decenas de módulos en paralelo, se prevé la adopción de **Hilt (Dagger)** bajo las siguientes condiciones arquitectónicas:
+
+1. **Aislamiento Estricto en Capa Exterior:** Las anotaciones `@HiltAndroidApp`, `@AndroidEntryPoint`, `@HiltViewModel` y `@Module` se restringirán **exclusivamente** a la capa de presentación y configuración (`shell/`, `ui/`, `di/`).
+2. **Cero Hilt en Capa de Dominio y Datos Puros:** Las clases de lógica de negocio ([`ShippingCalculator`](file:///home/nodead/Escritorio/MuseoDeLosMuseos/IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shipping/domain/ShippingCalculator.kt), validadores, modelos de dominio e interfaces de repositorios) deben permanecer **100% libres de anotaciones de Hilt** mediante inyección por constructor estándar (`constructor(repo: CatalogRepository)`).
+
+> [!IMPORTANT]
+> **Preservación de Legibilidad y Portabilidad hacia iOS:**  
+> Si las anotaciones propietarias de Hilt (`@Inject`, `@ApplicationContext`, `@SingletonComponent`) se filtraran en los contratos de datos o algoritmos, se destruiría la legibilidad y se entorpecería gravemente la traducción a Swift (iOS) o TypeScript (Angular / React Native).  
+> Al mantener la inyección por constructor limpia en el dominio, el patrón se traduce de forma idéntica y natural a los servicios `@Injectable()` de Angular o a la inyección por protocolos en Swift.

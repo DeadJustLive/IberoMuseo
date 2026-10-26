@@ -366,7 +366,26 @@ Para compilar la aplicación en iOS mediante **Angular 19+ / Ionic / Capacitor**
 
 ---
 
-## 6. Verificación de Cumplimiento Normativo (Leyes N.º 21.719 y 19.628)
+## 6. Inyección de Dependencias y Portabilidad hacia iOS (Hilt vs TypeScript / Swift)
+
+Una consideración arquitectónica clave al evaluar **Hilt** en Android es no contaminar la portabilidad hacia iOS:
+
+* **El Riesgo de Hilt:** Hilt utiliza anotaciones fuertemente acopladas al SDK de Android (`@HiltAndroidApp`, `@AndroidEntryPoint`, `@HiltViewModel`, `@Inject`, `@ApplicationContext`). Si estas anotaciones invaden las entidades, calculadores o repositorios del dominio, un desarrollador de iOS o TypeScript encontrará barreras de lectura, confundiendo la lógica del negocio con la "magia" del compilador de Android.
+* **La Regla de Aislamiento (Constructor Injection Universal):**
+  * Mantener el dominio puro recibiendo dependencias únicamente mediante parámetros en el constructor estándar de Kotlin (`class CatalogRepository(private val dao: CatalogDao)`).
+  * En **Angular (iOS):** Se mapea de forma 100% natural utilizando `@Injectable({ providedIn: 'root' })` con inyección por constructor en TypeScript:
+    ```typescript
+    @Injectable({ providedIn: 'root' })
+    export class CatalogService {
+      constructor(private catalogDao: CatalogDao) {}
+    }
+    ```
+  * En **React Native (iOS):** Se resuelve limpiamente mediante React Context Providers (`<CatalogProvider>`) o stores modulares como Zustand.
+  * En **Swift Nativo (iOS):** Se mapea directamente con inicializadores basados en protocolos (`init(catalogDao: CatalogDaoProtocol)`).
+
+---
+
+## 7. Verificación de Cumplimiento Normativo (Leyes N.º 21.719 y 19.628)
 
 En cualquiera de las dos plataformas de destino (React Native o Angular para iOS):
 * **Cero Captura de Datos Bancarios:** La pasarela opera exclusivamente mediante llaves de transacción de idempotencia (UUID v4) y redirección externa (Chrome Custom Tabs en Android / ASWebAuthenticationSession / SFSafariViewController en iOS).
