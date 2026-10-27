@@ -94,6 +94,11 @@
     <string name="settings_reset_dialog_text">Se borrarán los datos sintéticos de prueba (carrito, favoritos y solicitudes) guardados en el dispositivo. Esta acción no se puede deshacer.</string>
     <string name="settings_reset_dialog_confirm">Restablecer</string>
     <string name="settings_reset_dialog_cancel">Cancelar</string>
+    <string name="settings_logout">Cerrar Sesión</string>
+    <string name="settings_logout_dialog_title">¿Cerrar sesión?</string>
+    <string name="settings_logout_dialog_text">Saldrás de tu cuenta actual y volverás a la pantalla de inicio de sesión. Tus datos y solicitudes guardadas en el dispositivo se conservarán.</string>
+    <string name="settings_logout_dialog_confirm">Cerrar sesión</string>
+    <string name="settings_logout_dialog_cancel">Cancelar</string>
     <string name="settings_profile_edit">Editar datos del perfil</string>
     <string name="settings_edit_profile_title">Editar Perfil</string>
     <string name="settings_edit_profile_name">Nombre Completo</string>

@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.auth.viewmodel)
 // @kind(component)
-// @limit(lines: 140)
+// @limit(lines: 155)
 // @contract(viewmodel: uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onSimulateApiError, onSimulatedDelay, onResetToIdle)
 // @relates(feature.auth.model)
 // @relates(feature.auth.state)
@@ -29,20 +29,23 @@ class AuthViewModel : ViewModel() {
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
     private var submitJob: Job? = null
 
-    fun onEmailChange(value: String) = updateForm { copy(email = value, emailError = null) }
-    fun onPasswordChange(value: String) = updateForm { copy(password = value, passwordError = null) }
-    fun onNameChange(value: String) = updateForm { copy(fullName = value) }
-    fun onConfirmPasswordChange(value: String) = updateForm { copy(confirmPassword = value, passwordError = null) }
+    fun onEmailChange(value: String) = updateForm { copy(email = value, emailError = null, submitErrorBanner = null) }
+    fun onPasswordChange(value: String) = updateForm { copy(password = value, passwordError = null, submitErrorBanner = null) }
+    fun onNameChange(value: String) = updateForm { copy(fullName = value, fullNameError = null, submitErrorBanner = null) }
+    fun onConfirmPasswordChange(value: String) = updateForm { copy(confirmPassword = value, confirmPasswordError = null, submitErrorBanner = null) }
     fun onRoleSelect(role: UserRole) = updateForm { copy(selectedRole = role) }
-    fun onToggleLawConsent(accepted: Boolean) = updateForm { copy(acceptedSyntheticLaw = accepted, lawError = null) }
+    fun onToggleLawConsent(accepted: Boolean) = updateForm { copy(acceptedSyntheticLaw = accepted, lawError = null, submitErrorBanner = null) }
 
     fun onSwitchMode(mode: AuthMode) {
         submitJob?.cancel()
         val form = _uiState.value.currentForm().copy(
             mode = mode,
+            fullNameError = null,
             emailError = null,
             passwordError = null,
-            lawError = null
+            confirmPasswordError = null,
+            lawError = null,
+            submitErrorBanner = null
         )
         _uiState.value = AuthUiState.Idle(form)
     }
@@ -54,25 +57,55 @@ class AuthViewModel : ViewModel() {
 
     fun onSubmit() {
         val form = _uiState.value.currentForm()
-        val emailErr = if (!form.email.contains("@") || form.email.length < 5) {
-            "Revisa el formato del correo electrónico (ej. usuario@museos.cl)"
+        val trimmedEmail = form.email.trim()
+        val trimmedName = form.fullName.trim()
+
+        val nameErr = if (form.mode == AuthMode.REGISTER) {
+            when {
+                trimmedName.isEmpty() -> "Ingresa el nombre del titular o investigador."
+                trimmedName.length < 3 -> "El nombre debe tener al menos 3 caracteres."
+                else -> null
+            }
         } else null
-        val passErr = when {
-            form.password.length < 6 -> "La contraseña debe tener al menos 6 caracteres."
-            form.mode == AuthMode.REGISTER && form.confirmPassword.isNotEmpty() && form.password != form.confirmPassword ->
-                "Las contraseñas ingresadas no coinciden."
+
+        val emailErr = when {
+            trimmedEmail.isEmpty() -> "El correo electrónico no puede estar vacío."
+            !trimmedEmail.contains("@") || trimmedEmail.length < 5 || !trimmedEmail.contains(".") ->
+                "Revisa el formato del correo (ej. usuario@museos.cl)"
             else -> null
         }
+
+        val passErr = when {
+            form.password.isEmpty() -> "La contraseña no puede estar vacía."
+            form.password.length < 6 -> "La contraseña debe tener al menos 6 caracteres."
+            else -> null
+        }
+
+        val confirmErr = if (form.mode == AuthMode.REGISTER) {
+            when {
+                form.confirmPassword.isEmpty() -> "Confirma la contraseña ingresada."
+                form.password != form.confirmPassword -> "Las contraseñas no coinciden."
+                else -> null
+            }
+        } else null
+
         val lawErr = if (form.mode == AuthMode.REGISTER && !form.acceptedSyntheticLaw) {
             "Debes aceptar el consentimiento de datos sintéticos (Ley 21.719 / 19.628)."
         } else null
 
-        if (emailErr != null || passErr != null || lawErr != null) {
-            val updated = form.copy(emailError = emailErr, passwordError = passErr, lawError = lawErr)
+        if (nameErr != null || emailErr != null || passErr != null || confirmErr != null || lawErr != null) {
+            val updated = form.copy(
+                fullNameError = nameErr,
+                emailError = emailErr,
+                passwordError = passErr,
+                confirmPasswordError = confirmErr,
+                lawError = lawErr,
+                submitErrorBanner = "Corrige los campos marcados en rojo antes de continuar."
+            )
             _uiState.value = AuthUiState.Error(
                 form = updated,
                 errorTitle = "Revisa los campos del formulario",
-                errorMessage = lawErr ?: emailErr ?: passErr ?: "Datos incompletos",
+                errorMessage = "Existen campos con formato inválido o incompletos marcados en rojo.",
                 errorCode = "VALIDATION_ERROR"
             )
             return

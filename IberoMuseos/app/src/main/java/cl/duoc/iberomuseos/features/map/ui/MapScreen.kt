@@ -7,6 +7,7 @@
 // @relates(feature.map.model)
 // @relates(feature.map.floating.topbar)
 // @relates(feature.map.floating.controls)
+// @relates(feature.map.list.bottomsheet)
 // @relates(feature.map.peek.card)
 // @relates(core.theme)
 // @desc(UI stateless de mapa con lienzo osmdroid sin botones nativos, barra flotante de búsqueda, chips, controles colapsables y tarjeta peek)
@@ -14,6 +15,7 @@
 package cl.duoc.iberomuseos.features.map.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -31,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +46,7 @@ import cl.duoc.iberomuseos.features.map.model.VirtualMuseum
 import cl.duoc.iberomuseos.features.map.ui.components.MapFloatingControls
 import cl.duoc.iberomuseos.features.map.ui.components.MapFloatingTopBar
 import cl.duoc.iberomuseos.features.map.ui.components.MapMuseumPeekCard
+import cl.duoc.iberomuseos.features.map.ui.components.MuseumListBottomSheet
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -93,8 +97,13 @@ fun MapScreen(
             }
             is MapUiState.Success -> {
                 var mapViewRef by remember { mutableStateOf<MapView?>(null) }
+                var showMuseumListBottomSheet by rememberSaveable { mutableStateOf(false) }
                 val museumsToShow = uiState.filteredMuseums
                 val selected = uiState.selectedMuseum
+                val controlsBottomPadding by animateDpAsState(
+                    targetValue = if (selected != null) 180.dp else 24.dp,
+                    label = "MapControlsBottomPadding",
+                )
 
                 AndroidView(
                     factory = { ctx ->
@@ -141,6 +150,7 @@ fun MapScreen(
                     allMuseums = uiState.museums,
                     selectedCountry = uiState.filterCountry,
                     onCountrySelected = onSetFilterCountry,
+                    onOpenMuseumList = { showMuseumListBottomSheet = true },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
@@ -159,11 +169,28 @@ fun MapScreen(
                     },
                     onZoomIn = { mapViewRef?.controller?.zoomIn() },
                     onZoomOut = { mapViewRef?.controller?.zoomOut() },
+                    onOpenMuseumList = { showMuseumListBottomSheet = true },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = if (selected != null) 140.dp else 24.dp)
+                        .padding(bottom = controlsBottomPadding)
                         .zIndex(10f),
                 )
+
+                if (showMuseumListBottomSheet) {
+                    MuseumListBottomSheet(
+                        museums = museumsToShow,
+                        onSelectMuseum = { museum ->
+                            onSelectMuseum(museum)
+                            mapViewRef?.controller?.apply {
+                                setZoom(6.0)
+                                setCenter(GeoPoint(museum.latitude, museum.longitude))
+                            }
+                            showMuseumListBottomSheet = false
+                        },
+                        onNavigateToDetail = onNavigateToDetail,
+                        onDismiss = { showMuseumListBottomSheet = false },
+                    )
+                }
 
                 AnimatedVisibility(
                     visible = selected != null,

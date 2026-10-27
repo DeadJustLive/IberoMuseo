@@ -59,24 +59,12 @@ data class CatalogCardModel(
     val modalityBadge: String = "Virtual · 0 kg"
 )
 
-private val BarcodeScannerIcon: ImageVector by lazy {
-    ImageVector.Builder("BarcodeScanner", 24.dp, 24.dp, 24f, 24f).apply {
-        path(fill = SolidColor(Color.Black)) {
-            moveTo(4f, 6f); horizontalLineTo(6f); verticalLineTo(18f); horizontalLineTo(4f); close()
-            moveTo(8f, 6f); horizontalLineTo(10f); verticalLineTo(18f); horizontalLineTo(8f); close()
-            moveTo(12f, 6f); horizontalLineTo(15f); verticalLineTo(18f); horizontalLineTo(12f); close()
-            moveTo(17f, 6f); horizontalLineTo(20f); verticalLineTo(18f); horizontalLineTo(17f); close()
-        }
-    }.build()
-}
-
 @Composable
 fun CatalogSearchBar(
     query: String,
     onQueryChanged: (String) -> Unit,
     onFilterClick: () -> Unit,
     onOpenFavorites: () -> Unit,
-    onOpenScanner: () -> Unit,
     hasActiveFilters: Boolean,
     modifier: Modifier = Modifier
 ) {
@@ -103,9 +91,6 @@ fun CatalogSearchBar(
         }
         FilledTonalIconButton(onClick = onOpenFavorites, modifier = Modifier.size(48.dp)) {
             Icon(imageVector = Icons.Default.Favorite, contentDescription = "Abrir mis favoritos guardados", tint = MaterialTheme.colorScheme.error)
-        }
-        FilledTonalIconButton(onClick = onOpenScanner, modifier = Modifier.size(48.dp)) {
-            Icon(imageVector = BarcodeScannerIcon, contentDescription = "Abrir escáner de código QR o código de barras")
         }
     }
 }
@@ -136,7 +121,7 @@ fun CatalogScreen(
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = spacing.md, vertical = spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-            CatalogSearchBar(query, onQueryChanged, onFilterClick, onOpenFavorites, onOpenScanner, hasActiveFilters)
+            CatalogSearchBar(query, onQueryChanged, onFilterClick, onOpenFavorites, hasActiveFilters)
             CatalogStateContent(
                 modifier = Modifier.fillMaxSize().weight(1f),
                 uiState = uiState, cards = cards, isCategoryHomeMode = isCategoryHomeMode,

@@ -45,6 +45,7 @@ enum class SettingsActiveDialog {
     PRIVACY,
     ABOUT,
     RESET_DATA,
+    LOGOUT,
 }
 
 fun calculateInitials(name: String): String {

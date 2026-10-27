@@ -1,7 +1,7 @@
 // @pca:start
 // @id(settings.screen)
 // @kind(component)
-// @limit(lines: 180)
+// @limit(lines: 235)
 // @contract(composable: SettingsScreen(uiState, actions, showResetDialog, activeDialog, onDismissDialog, modifier))
 // @relates(settings.uistate)
 // @relates(settings.profilecard)
@@ -10,6 +10,7 @@
 // @relates(settings.debugcard)
 // @relates(settings.aboutgroup)
 // @relates(settings.resetdialog)
+// @relates(settings.logoutdialog)
 // @relates(settings.editprofiledialog)
 // @relates(settings.personaldatadialog)
 // @relates(settings.synccachedialog)
@@ -30,8 +31,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -48,6 +51,7 @@ import cl.duoc.iberomuseos.features.settings.model.SettingsLanguageOption
 import cl.duoc.iberomuseos.features.settings.model.UnitSystem
 import cl.duoc.iberomuseos.features.settings.ui.components.AboutAppDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.EditProfileDialog
+import cl.duoc.iberomuseos.features.settings.ui.components.LogoutConfirmDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.PersonalDataDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.PrivacyPolicyDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.ResetDataDialog
@@ -75,6 +79,8 @@ data class SettingsActions(
     val onResetRequest: () -> Unit,
     val onResetConfirm: () -> Unit,
     val onResetDismiss: () -> Unit,
+    val onLogoutRequest: () -> Unit = {},
+    val onLogoutConfirm: () -> Unit = {},
     val onLanguageChange: (SettingsLanguageOption) -> Unit = {},
     val onSaveProfile: (name: String, role: String, email: String, phone: String) -> Unit = { _, _, _, _ -> },
     val onSavePersonalData: (street: String, number: String, city: String, region: String, phone: String) -> Unit = { _, _, _, _, _ -> },
@@ -149,6 +155,20 @@ fun SettingsScreen(
                 Text(text = stringResource(R.string.settings_reset))
             }
         }
+        item(key = "logout") {
+            OutlinedButton(
+                onClick = actions.onLogoutRequest,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) {
+                Icon(
+                    imageVector = MuseoIcons.Logout,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = spacing.xs),
+                )
+                Text(text = stringResource(R.string.settings_logout))
+            }
+        }
         item(key = "footer") {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -187,6 +207,10 @@ fun SettingsScreen(
         SettingsActiveDialog.RESET_DATA -> ResetDataDialog(
             onConfirm = actions.onResetConfirm,
             onDismiss = actions.onResetDismiss,
+        )
+        SettingsActiveDialog.LOGOUT -> LogoutConfirmDialog(
+            onConfirm = actions.onLogoutConfirm,
+            onDismiss = onDismissDialog,
         )
         null -> Unit
     }

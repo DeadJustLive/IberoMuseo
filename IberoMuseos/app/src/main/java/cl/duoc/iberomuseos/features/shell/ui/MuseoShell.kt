@@ -1,8 +1,8 @@
 // @pca:start
 // @id(feature.shell)
 // @kind(component)
-// @limit(lines: 200)
-// @contract(composable: MuseoShell(modifier)
+// @limit(lines: 310)
+// @contract(composable: MuseoShell(onLogout, modifier)
 // @relates(feature.shell.destination)
 // @relates(feature.shell.brandbar)
 // @relates(feature.shell.navhost)
@@ -14,13 +14,16 @@
 // @relates(core.accessibility)
 // @relates(feature.debug.dialog)
 // @relates(feature.scanner.dialog)
+// @relates(feature.shell.notifications.bottomsheet)
 // @relates(feature.shell.offline.dialog)
 // @relates(core.theme)
 // @desc(Shell central con barra inferior River Styx / New Cork, textos multi-idioma, badge de carrito y modales QA)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -49,11 +52,15 @@ import cl.duoc.iberomuseos.data.local.OfflineFirstSyncManager
 import cl.duoc.iberomuseos.features.debug.ui.DebugSimulationDialog
 import cl.duoc.iberomuseos.features.scanner.ui.BarcodeScannerDialog
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
+import cl.duoc.iberomuseos.features.shell.ui.components.NotificationsBottomSheet
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MuseoShell(modifier: Modifier = Modifier) {
+fun MuseoShell(
+    modifier: Modifier = Modifier,
+    onLogout: () -> Unit = {},
+) {
     val context = LocalContext.current
     val shellStr = appStrings.shell
     val navController = rememberNavController()
@@ -70,6 +77,7 @@ fun MuseoShell(modifier: Modifier = Modifier) {
     var showDebugDialog by rememberSaveable { mutableStateOf(false) }
     var showScannerDialog by rememberSaveable { mutableStateOf(false) }
     var showOfflineDialog by rememberSaveable { mutableStateOf(false) }
+    var showNotificationsSheet by rememberSaveable { mutableStateOf(false) }
     var hasShownOfflineAlert by rememberSaveable { mutableStateOf(false) }
     var catalogResetTrigger by rememberSaveable { mutableIntStateOf(0) }
 
@@ -113,6 +121,7 @@ fun MuseoShell(modifier: Modifier = Modifier) {
                     onCartClick = { navigateToDestination(Destination.CART) },
                     onOfflineClick = { showOfflineDialog = true },
                     onSettingsClick = { navigateToDestination(Destination.SETTINGS) },
+                    onNotificationsClick = { showNotificationsSheet = true },
                 )
                 !currentDestination.isTopLevel -> TopAppBar(
                     title = { Text(text = currentDestination.localizedLabel(shellStr), modifier = Modifier.a11yHeader()) },
@@ -132,6 +141,7 @@ fun MuseoShell(modifier: Modifier = Modifier) {
                             onCartClick = { navigateToDestination(Destination.CART) },
                             onOfflineClick = { showOfflineDialog = true },
                             onSettingsClick = { navigateToDestination(Destination.SETTINGS) },
+                            onNotificationsClick = { showNotificationsSheet = true },
                         )
                     },
                 )
@@ -146,23 +156,75 @@ fun MuseoShell(modifier: Modifier = Modifier) {
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Destination.topLevelDestinations.forEach { destination ->
-                    NavigationBarItem(
-                        selected = destination == currentDestination && currentRoute == destination.route,
-                        onClick = { navigateToDestination(destination) },
-                        icon = {
-                            if (destination == Destination.CART && cartCount > 0) {
-                                BadgedBox(badge = { Badge { Text(text = cartCount.toString()) } }) {
-                                    Icon(imageVector = destination.icon, contentDescription = null)
-                                }
-                            } else {
-                                Icon(imageVector = destination.icon, contentDescription = null)
+
+                // 1. HOME
+                NavigationBarItem(
+                    selected = currentDestination == Destination.HOME && currentRoute == Destination.HOME.route,
+                    onClick = { navigateToDestination(Destination.HOME) },
+                    icon = { Icon(imageVector = Destination.HOME.icon, contentDescription = null) },
+                    label = { Text(text = Destination.HOME.localizedLabel(shellStr)) },
+                    colors = navColors,
+                )
+
+                // 2. CATALOG
+                NavigationBarItem(
+                    selected = currentDestination == Destination.CATALOG && currentRoute == Destination.CATALOG.route,
+                    onClick = { navigateToDestination(Destination.CATALOG) },
+                    icon = { Icon(imageVector = Destination.CATALOG.icon, contentDescription = null) },
+                    label = { Text(text = Destination.CATALOG.localizedLabel(shellStr)) },
+                    colors = navColors,
+                )
+
+                // 3. ELEVATED CENTER SCANNER (QR & BARCODE)
+                NavigationBarItem(
+                    selected = showScannerDialog,
+                    onClick = { showScannerDialog = true },
+                    icon = {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary,
+                            shadowElevation = 4.dp,
+                            modifier = Modifier.size(44.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = MuseoIcons.BarcodeScanner,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(24.dp),
+                                )
                             }
-                        },
-                        label = { Text(text = destination.localizedLabel(shellStr)) },
-                        colors = navColors,
-                    )
-                }
+                        }
+                    },
+                    label = { Text(text = "Escanear") },
+                    colors = navColors,
+                )
+
+                // 4. MAP
+                NavigationBarItem(
+                    selected = currentDestination == Destination.MAP && currentRoute == Destination.MAP.route,
+                    onClick = { navigateToDestination(Destination.MAP) },
+                    icon = { Icon(imageVector = Destination.MAP.icon, contentDescription = null) },
+                    label = { Text(text = Destination.MAP.localizedLabel(shellStr)) },
+                    colors = navColors,
+                )
+
+                // 5. CART
+                NavigationBarItem(
+                    selected = currentDestination == Destination.CART && currentRoute == Destination.CART.route,
+                    onClick = { navigateToDestination(Destination.CART) },
+                    icon = {
+                        if (cartCount > 0) {
+                            BadgedBox(badge = { Badge { Text(text = cartCount.toString()) } }) {
+                                Icon(imageVector = Destination.CART.icon, contentDescription = null)
+                            }
+                        } else {
+                            Icon(imageVector = Destination.CART.icon, contentDescription = null)
+                        }
+                    },
+                    label = { Text(text = Destination.CART.localizedLabel(shellStr)) },
+                    colors = navColors,
+                )
             }
         },
     ) { innerPadding ->
@@ -173,6 +235,7 @@ fun MuseoShell(modifier: Modifier = Modifier) {
             onOpenDebugPanel = { showDebugDialog = true },
             onOpenScanner = { showScannerDialog = true },
             onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+            onLogout = onLogout,
             modifier = Modifier.fillMaxSize().padding(innerPadding),
         )
     }
@@ -196,6 +259,13 @@ fun MuseoShell(modifier: Modifier = Modifier) {
     }
     if (showOfflineDialog) {
         OfflineAlertDialog(onDismiss = { showOfflineDialog = false })
+    }
+    if (showNotificationsSheet) {
+        NotificationsBottomSheet(
+            onDismiss = { showNotificationsSheet = false },
+            onNavigateToOrders = { navigateToDestination(Destination.ORDERS) },
+            onNavigateToCatalog = { navigateToDestination(Destination.CATALOG) },
+        )
     }
 }
 

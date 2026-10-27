@@ -109,6 +109,12 @@ dependencies {
     // Corrutinas
     implementation(libs.kotlinx.coroutines.android)
 
+    // Decodificador óptico de códigos QR y de barras 100% offline
+    implementation("com.google.zxing:core:3.5.3")
+
+    // Animaciones vectoriales Lottie
+    implementation("com.airbnb.android:lottie-compose:6.6.0")
+
     // Pruebas unitarias en JVM
     testImplementation(libs.junit)
 }

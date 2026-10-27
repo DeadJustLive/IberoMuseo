@@ -32,7 +32,10 @@ data class AuthFormState(
     val confirmPassword: String = "",
     val selectedRole: UserRole = UserRole.RESEARCHER,
     val acceptedSyntheticLaw: Boolean = true,
+    val fullNameError: String? = null,
     val emailError: String? = null,
     val passwordError: String? = null,
-    val lawError: String? = null
+    val confirmPasswordError: String? = null,
+    val lawError: String? = null,
+    val submitErrorBanner: String? = null,
 )

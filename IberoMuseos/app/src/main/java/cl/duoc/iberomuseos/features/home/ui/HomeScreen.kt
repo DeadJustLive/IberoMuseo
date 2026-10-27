@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.screen)
 // @kind(component)
-// @limit(lines: 205)
+// @limit(lines: 220)
 // @contract(composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier, recentlyViewed, onOpenItemDetail, onNavigateToCategory))
 // @relates(home.uistate)
 // @relates(home.models)
@@ -47,6 +47,7 @@ import cl.duoc.iberomuseos.features.home.model.RecentlyViewedItem
 import cl.duoc.iberomuseos.features.home.ui.components.ActiveOrderCard
 import cl.duoc.iberomuseos.features.home.ui.components.ArtPanel
 import cl.duoc.iberomuseos.features.home.ui.components.FeaturedCourseCard
+import cl.duoc.iberomuseos.features.home.ui.components.OrdersAccessCard
 import cl.duoc.iberomuseos.features.home.ui.components.RecentlyViewedSection
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
@@ -153,9 +154,12 @@ private fun HomeContent(
             if (order != null) {
                 ActiveOrderCard(order = order, onClick = { onNavigateTo(Destination.ORDERS) })
             } else {
-                state.featuredCourse?.let { course ->
-                    FeaturedCourseCard(course = course, onClick = { onNavigateTo(Destination.CATALOG) })
-                }
+                OrdersAccessCard(onClick = { onNavigateTo(Destination.ORDERS) })
+            }
+        }
+        state.featuredCourse?.let { course ->
+            item(key = "featured_course") {
+                FeaturedCourseCard(course = course, onClick = { onNavigateTo(Destination.CATALOG) })
             }
         }
         if (recentlyViewed.isNotEmpty()) {

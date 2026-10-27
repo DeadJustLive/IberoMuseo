@@ -33,7 +33,7 @@ enum class Destination(
     CATALOG(route = "catalog", labelRes = R.string.nav_catalog, icon = MuseoIcons.BookPublication),
     MAP(route = "map", labelRes = R.string.nav_map, icon = MuseoIcons.Compass),
     CART(route = "cart", labelRes = R.string.nav_cart, icon = MuseoIcons.Cart, isTopLevel = true),
-    ORDERS(route = "orders", labelRes = R.string.nav_orders, icon = MuseoIcons.OrdersReceipt),
+    ORDERS(route = "orders", labelRes = R.string.nav_orders, icon = MuseoIcons.OrdersReceipt, isTopLevel = false),
     SHIPPING(route = "shipping", labelRes = R.string.nav_shipping, icon = MuseoIcons.TruckShipping, isTopLevel = false),
     SETTINGS(
         route = "settings",

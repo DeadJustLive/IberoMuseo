@@ -1007,8 +1007,8 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsRoute.kt",
       "id": "settings.route",
       "kind": "component",
-      "limit": 90,
-      "contract": "composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, modifier, viewModel",
+      "limit": 95,
+      "contract": "composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, onLogout, modifier, viewModel",
       "relates": [
         "settings.viewmodel",
         "settings.screen",
@@ -1021,7 +1021,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/SettingsScreen.kt",
       "id": "settings.screen",
       "kind": "component",
-      "limit": 180,
+      "limit": 235,
       "contract": "composable: SettingsScreen(uiState, actions, showResetDialog, activeDialog, onDismissDialog, modifier",
       "relates": [
         "settings.uistate",
@@ -1031,6 +1031,7 @@
         "settings.debugcard",
         "settings.aboutgroup",
         "settings.resetdialog",
+        "settings.logoutdialog",
         "settings.editprofiledialog",
         "settings.personaldatadialog",
         "settings.synccachedialog",
@@ -1139,6 +1140,17 @@
         "core.theme"
       ],
       "desc": "Diálogo de confirmación para restablecer los datos locales de prueba, con acción en color error"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/LogoutConfirmDialog.kt",
+      "id": "settings.logoutdialog",
+      "kind": "component",
+      "limit": 80,
+      "contract": "composable: LogoutConfirmDialog(onConfirm, onDismiss, modifier",
+      "relates": [
+        "core.theme"
+      ],
+      "desc": "Diálogo de confirmación para cerrar la sesión activa y retornar a la pantalla de autenticación"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/EditProfileDialog.kt",
@@ -1380,6 +1392,7 @@
         "feature.map.model",
         "feature.map.floating.topbar",
         "feature.map.floating.controls",
+        "feature.map.list.bottomsheet",
         "feature.map.peek.card",
         "core.theme"
       ],
@@ -1603,21 +1616,21 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/components/MapFloatingControls.kt",
       "id": "feature.map.floating.controls",
       "kind": "component",
-      "limit": 100,
-      "contract": "composable: MapFloatingControls(isExpanded, onToggleExpanded, onCenterMap, onZoomIn, onZoomOut, modifier",
+      "limit": 125,
+      "contract": "composable: MapFloatingControls(isExpanded, onToggleExpanded, onCenterMap, onZoomIn, onZoomOut, onOpenMuseumList, modifier",
       "relates": [
         "feature.map.screen",
         "core.ui.icons",
         "core.theme"
       ],
-      "desc": "Controles flotantes colapsables de mapa con iconos SVG personalizados: centrado en Iberoamérica y zoom + / -"
+      "desc": "Controles flotantes colapsables de mapa con iconos SVG personalizados: centrado en Iberoamérica, lista de museos y zoom + / -"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/components/MapFloatingTopBar.kt",
       "id": "feature.map.floating.topbar",
       "kind": "component",
-      "limit": 175,
-      "contract": "composable: MapFloatingTopBar(searchQuery, onSearchQueryChange, activeCount, allMuseums, selectedCountry, onCountrySelected, modifier",
+      "limit": 205,
+      "contract": "composable: MapFloatingTopBar(searchQuery, onSearchQueryChange, activeCount, allMuseums, selectedCountry, onCountrySelected, onOpenMuseumList, modifier",
       "relates": [
         "feature.map.screen",
         "feature.map.model",
@@ -1625,6 +1638,19 @@
         "core.theme"
       ],
       "desc": "Barra superior flotante de mapa con emblema SVG, buscador y carrusel de chips por país"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/components/MuseumListBottomSheet.kt",
+      "id": "feature.map.list.bottomsheet",
+      "kind": "component",
+      "limit": 195,
+      "contract": "composable: MuseumListBottomSheet(museums, onSelectMuseum, onNavigateToDetail, onDismiss, modifier",
+      "relates": [
+        "feature.map.model",
+        "core.ui.icons",
+        "core.theme"
+      ],
+      "desc": "Hoja inferior accesible ModalBottomSheet que despliega el catálogo de museos virtuales con filtros activos"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/components/MapMuseumPeekCard.kt",
@@ -1779,12 +1805,13 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/AuthScreen.kt",
       "id": "feature.auth.screen",
       "kind": "component",
-      "limit": 175,
+      "limit": 205,
       "contract": "composable: AuthScreen(uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onGuestContinue, onSimulateDelay, onSimulateError, onResetState, modifier",
       "relates": [
         "feature.auth.state",
         "feature.auth.model",
         "feature.auth.components",
+        "core.ui.icons",
         "core.theme"
       ],
       "desc": "Pantalla stateless de Login y Registro con bloqueo CMP-EVT-01 durante carga, errores por campo y modo invitado de laboratorio"
@@ -1820,7 +1847,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/viewmodel/AuthViewModel.kt",
       "id": "feature.auth.viewmodel",
       "kind": "component",
-      "limit": 140,
+      "limit": 160,
       "contract": "viewmodel: uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onSimulateApiError, onSimulatedDelay, onResetToIdle",
       "relates": [
         "feature.auth.model",
@@ -2096,15 +2123,40 @@
       "desc": "ViewModel de Mis Solicitudes que observa OrdersSampleData, abre detalle de trazabilidad y simula estados de laboratorio"
     },
     {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/scanner/model/ScannerModels.kt",
+      "id": "feature.scanner.model",
+      "kind": "model",
+      "limit": 120,
+      "contract": "models: ScannerType, LabBarcodeOption, HeritageQrPayload, LabQrOption, parseHeritageQr",
+      "relates": [],
+      "desc": "Modelos de dominio del escaner hibrido: modos EAN-13 vs QR patrimonial, presets de laboratorio y parser JSON"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/scanner/ui/HeritageQrResultDialog.kt",
+      "id": "feature.scanner.qr.dialog",
+      "kind": "component",
+      "limit": 150,
+      "contract": "composable: HeritageQrResultDialog(payload, onOpenCatalogItem, onDismiss, modifier",
+      "relates": [
+        "feature.scanner.model",
+        "core.ui.icons",
+        "core.theme"
+      ],
+      "desc": "Modal visor de ficha tecnica y metadatos patrimoniales extraidos desde codigo QR con vinculacion a catalogo"
+    },
+    {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/scanner/ui/BarcodeScannerDialog.kt",
       "id": "feature.scanner.dialog",
       "kind": "component",
-      "limit": 195,
-      "contract": "composable: BarcodeScannerDialog, LabBarcodeOption",
+      "limit": 375,
+      "contract": "composable: BarcodeScannerDialog(onProductScanned, onHeritageQrScanned, onDismiss)",
       "relates": [
+        "feature.scanner.model",
+        "feature.scanner.optical.decoder",
+        "feature.scanner.qr.dialog",
         "core.theme"
       ],
-      "desc": "Modal de escaner de camara y laboratorio EAN-13 T20 con visor optico, reticula y validacion"
+      "desc": "Modal de escaner hibrido EAN-13 y QR patrimonial con laser animado, decodificador ZXing y modo laboratorio"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShellNavHost.kt",
@@ -2394,12 +2446,35 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/i18n/AppTranslations.kt",
       "id": "core.i18n.translations",
       "kind": "util",
-      "limit": 185,
+      "limit": 260,
       "contract": "translations: es, pt, en, zh, forLanguage(lang)",
       "desc": "Diccionario centralizado de textos por página en Español, Portugués, Inglés y Chino Simplificado",
       "relates": [
         "core.i18n.language",
         "core.i18n.strings"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/scanner/util/OpticalCodeDecoder.kt",
+      "id": "feature.scanner.optical.decoder",
+      "kind": "util",
+      "limit": 70,
+      "contract": "util: OpticalCodeDecoder.decodeBitmap(bitmap)",
+      "desc": "Decodificador optico nativo ZXing offline para codigos QR y barras EAN-13 desde fotogramas de camara",
+      "relates": [
+        "feature.scanner.model"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/components/NotificationsBottomSheet.kt",
+      "id": "feature.shell.notifications.bottomsheet",
+      "kind": "component",
+      "limit": 195,
+      "contract": "composable: NotificationsBottomSheet(onDismiss, onNavigateToOrders, onNavigateToCatalog, modifier)",
+      "desc": "Hoja inferior ModalBottomSheet con el centro de notificaciones recibidas, estado de pedidos y avisos patrimoniales",
+      "relates": [
+        "core.ui.icons",
+        "core.theme"
       ]
     },
     {
@@ -2410,6 +2485,18 @@
       "contract": "helpers: a11yHeader, a11yLiveAnnouncement, a11yMergedCard, formatSpokenClp, formatSpokenWeight",
       "desc": "Utilidades semánticas de accesibilidad para lectores de pantalla TalkBack orientadas a personas ciegas o con baja visión",
       "relates": []
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/core/ui/components/LottieOrderSuccessAnimation.kt",
+      "id": "core.ui.lottie.success",
+      "kind": "component",
+      "limit": 60,
+      "contract": "composable: LottieOrderSuccessAnimation(modifier)",
+      "desc": "Animacion vectorial Lottie offline de confirmacion de orden y exito en tono NewCork",
+      "relates": [
+        "core.ui.icons",
+        "core.theme"
+      ]
     }
   ],
   "options": {

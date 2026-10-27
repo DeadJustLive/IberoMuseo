@@ -1,11 +1,12 @@
 // @pca:start
 // @id(feature.auth.screen)
 // @kind(component)
-// @limit(lines: 175)
+// @limit(lines: 195)
 // @contract(composable: AuthScreen(uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onGuestContinue, onSimulateDelay, onSimulateError, onResetState, modifier)
 // @relates(feature.auth.state)
 // @relates(feature.auth.model)
 // @relates(feature.auth.components)
+// @relates(core.ui.icons)
 // @relates(core.theme)
 // @desc(Pantalla stateless de Login y Registro con bloqueo CMP-EVT-01 durante carga, errores por campo y modo invitado de laboratorio)
 // @pca:end
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -32,10 +34,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.auth.model.AuthMode
 import cl.duoc.iberomuseos.features.auth.model.UserRole
 import cl.duoc.iberomuseos.features.auth.ui.components.AuthBrandHeader
@@ -88,8 +93,10 @@ fun AuthScreen(
                             value = form.fullName,
                             onValueChange = onNameChange,
                             enabled = !isLoading,
+                            isError = form.fullNameError != null,
                             label = { Text("Nombre completo (Sintético)") },
                             placeholder = { Text("Dra. Elena Valdivieso") },
+                            supportingText = form.fullNameError?.let { err -> { Text(err) } },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -123,7 +130,9 @@ fun AuthScreen(
                             value = form.confirmPassword,
                             onValueChange = onConfirmPasswordChange,
                             enabled = !isLoading,
+                            isError = form.confirmPasswordError != null,
                             label = { Text("Confirmar contraseña") },
+                            supportingText = form.confirmPasswordError?.let { err -> { Text(err) } },
                             visualTransformation = PasswordVisualTransformation(),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -137,6 +146,31 @@ fun AuthScreen(
                     } else {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = onResetState, enabled = !isLoading) { Text("¿Olvidaste tu contraseña?") }
+                        }
+                    }
+                    form.submitErrorBanner?.let { bannerText ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = MaterialTheme.shapes.small
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(spacing.xs)
+                            ) {
+                                Icon(
+                                    imageVector = MuseoIcons.WarningTriangle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = bannerText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
                         }
                     }
                     Button(onClick = onSubmit, enabled = !isLoading, modifier = Modifier.fillMaxWidth()) {

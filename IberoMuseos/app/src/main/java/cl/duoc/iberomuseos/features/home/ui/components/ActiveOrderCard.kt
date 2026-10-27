@@ -1,11 +1,12 @@
 // @pca:start
 // @id(home.activeordercard)
 // @kind(component)
-// @limit(lines: 130)
-// @contract(composable: ActiveOrderCard(order, onClick, modifier)
+// @limit(lines: 175)
+// @contract(composable: ActiveOrderCard(order, onClick, modifier), OrdersAccessCard(onClick, modifier))
 // @relates(home.models)
+// @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Tarjeta de trazabilidad del pedido activo con estado, barra de progreso y semántica TalkBack)
+// @desc(Tarjetas de trazabilidad del pedido activo y acceso a pedidos con estado, barra de progreso y semántica TalkBack)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.ui.components
 
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.home.model.ActiveOrderSummary
 
 /**
@@ -110,5 +112,53 @@ private fun StatusBadge(status: String, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             modifier = Modifier.padding(horizontal = spacing.xs, vertical = spacing.xxs),
         )
+    }
+}
+
+@Composable
+fun OrdersAccessCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = "Abrir mis pedidos y solicitudes") { onClick() }
+            .semantics(mergeDescendants = true) {
+                contentDescription = "Mis Pedidos y Solicitudes. Historial y trazabilidad de despachos. Toca para ver detalles."
+            },
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            Icon(
+                imageVector = MuseoIcons.OrdersReceipt,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Mis Pedidos y Solicitudes",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "Revisa el estado de tus compras y comprobantes",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }

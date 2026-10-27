@@ -64,7 +64,14 @@ fun IberoMuseosApp() {
             )
         }
         composable(ROUTE_SHELL) {
-            MuseoShell()
+            MuseoShell(
+                onLogout = {
+                    navController.navigate(ROUTE_AUTH) {
+                        popUpTo(ROUTE_SHELL) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
         }
     }
 }

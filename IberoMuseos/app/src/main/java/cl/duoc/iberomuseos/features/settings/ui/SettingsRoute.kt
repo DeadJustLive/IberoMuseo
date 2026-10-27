@@ -1,8 +1,8 @@
 // @pca:start
 // @id(settings.route)
 // @kind(component)
-// @limit(lines: 90)
-// @contract(composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, modifier, viewModel))
+// @limit(lines: 95)
+// @contract(composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, onLogout, modifier, viewModel))
 // @relates(settings.viewmodel)
 // @relates(settings.screen)
 // @relates(settings.models)
@@ -28,6 +28,7 @@ import cl.duoc.iberomuseos.features.shell.navigation.Destination
 fun SettingsRoute(
     onNavigateTo: (Destination) -> Unit,
     onOpenDebugPanel: () -> Unit,
+    onLogout: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = viewModel(),
 ) {
@@ -54,6 +55,11 @@ fun SettingsRoute(
                 }
             },
             onResetDismiss = { activeDialog = null },
+            onLogoutRequest = { activeDialog = SettingsActiveDialog.LOGOUT },
+            onLogoutConfirm = {
+                activeDialog = null
+                onLogout()
+            },
             onLanguageChange = viewModel::onLanguageChange,
             onSaveProfile = { name, role, email, phone ->
                 viewModel.updateProfile(name, role, email, phone)

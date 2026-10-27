@@ -25,8 +25,12 @@
 - [T14-01](T14-01.md) — Carrito: Room (Entity/DAO/DB/Repo) + unicidad compuesta
 - [T15-01](T15-01.md) — Carrito UI: Screen+estado + acciones + aviso Capa 8
 
-## Sprint 4 (Solicitudes + integración futura)
+## Sprint 4 (Solicitudes + integración futura + Fortalecimiento UI/UX)
 - [T17-01](T17-01.md) — Mis Solicitudes UI + trazabilidad
+- [T-AUTH-02](T-AUTH-02.md) — Validaciones defensivas con feedback en rojo en Login y Registro
+- [T-SETTINGS-03](T-SETTINGS-03.md) — Acción y diálogo de cierre de sesión en Ajustes
+- [T-SCANNER-02](T-SCANNER-02.md) — Escáner híbrido: pestaña QR patrimonial (JSON) y EAN-13
+- [T-MAP-03](T-MAP-03.md) — Modal BottomSheet de lista de museos en el mapa
 
 ## Reglas de ejecución
 - Un ticket a la vez. Seguir orden sugerido (UI pura con mocks primero).

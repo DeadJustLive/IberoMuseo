@@ -2,7 +2,7 @@
 // @id(core.ui.domainicons)
 // @kind(component)
 // @limit(lines: 180)
-// @contract(icons: OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes)
+// @contract(icons: OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes, Logout)
 // @relates(core.ui.icons)
 // @desc(Iconos vectoriales SVG de dominio para Pedidos, Logística, Seguridad, Cartografía y QA)
 // @pca:end
@@ -128,6 +128,14 @@ object MuseoDomainIcons {
             moveTo(16f, 16.5f); lineTo(19f, 16.5f); lineTo(19f, 19.5f); lineTo(16f, 19.5f); close()
             moveTo(8f, 11.2f); lineTo(16f, 6.8f)
             moveTo(8f, 12.8f); lineTo(16f, 17.2f)
+        }
+    }
+
+    val Logout: ImageVector by lazy {
+        buildIcon("Logout") {
+            moveTo(9f, 21f); lineTo(5f, 21f); lineTo(5f, 3f); lineTo(9f, 3f)
+            moveTo(16f, 17f); lineTo(21f, 12f); lineTo(16f, 7f)
+            moveTo(21f, 12f); lineTo(9f, 12f)
         }
     }
 }

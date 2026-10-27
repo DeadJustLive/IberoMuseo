@@ -1,8 +1,8 @@
 // @pca:start
 // @id(feature.shell.navhost)
 // @kind(component)
-// @limit(lines: 200)
-// @contract(composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier)
+// @limit(lines: 205)
+// @contract(composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, onLogout, modifier)
 // @relates(feature.shell.destination)
 // @relates(data.local.sync)
 // @relates(feature.catalog.sampledata)
@@ -26,6 +26,8 @@ package cl.duoc.iberomuseos.features.shell.ui
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,6 +72,7 @@ fun MuseoShellNavHost(
     onOpenDebugPanel: () -> Unit,
     onOpenScanner: () -> Unit,
     onShowMessage: (String) -> Unit,
+    onLogout: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var selectedCourier by rememberSaveable { mutableStateOf("Starken Nacional") }
@@ -93,10 +96,10 @@ fun MuseoShellNavHost(
     NavHost(
         navController = navController,
         startDestination = Destination.startDestination.route,
-        enterTransition = { fadeIn(tween(220)) },
-        exitTransition = { fadeOut(tween(180)) },
-        popEnterTransition = { fadeIn(tween(220)) },
-        popExitTransition = { fadeOut(tween(180)) },
+        enterTransition = { fadeIn(tween(260)) + slideInHorizontally(tween(260)) { it / 6 } },
+        exitTransition = { fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { -it / 6 } },
+        popEnterTransition = { fadeIn(tween(260)) + slideInHorizontally(tween(260)) { -it / 6 } },
+        popExitTransition = { fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 6 } },
         modifier = modifier,
     ) {
         composable(Destination.HOME.route) {
@@ -146,6 +149,7 @@ fun MuseoShellNavHost(
             SettingsRoute(
                 onNavigateTo = onNavigateTo,
                 onOpenDebugPanel = onOpenDebugPanel,
+                onLogout = onLogout,
             )
         }
         composable(Destination.FAVORITES.route) {

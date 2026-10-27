@@ -8,7 +8,7 @@
 
 > **Instrucción para la IA:** Lee este archivo al iniciar **cada** sesión, antes de proponer cualquier cambio. Al cerrar la sesión, actualízalo. Este documento es la memoria del proyecto: si no está actualizado, el alumno pierde el contexto y aparece la **amnesia de contexto**.
 
-**Última actualización:** 18 de octubre de 2026
+**Última actualización:** 27 de octubre de 2026
 
 ---
 
@@ -16,9 +16,9 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| **Fase actual** | F3 — Ejecución por tickets |
-| **Siguiente fase** | F4 — Validación / Testing |
-| **Estado** | En curso (Sprint 1 cerrado; Sprint 2 en curso: `T06-01` y `T09-01`…`T09-04` completados y compilando) |
+| **Fase actual** | F3 — Ejecución por tickets / F4 — Validación |
+| **Siguiente fase** | F5 — Cierre / Extracción |
+| **Estado** | Sprints 1 a 4 completados; arquitectura de escáner óptico real ZXing, botón central elevado en barra de navegación, panel de solicitudes en Home y centro de notificaciones validados y compilando al 100% |
 
 > Fases: F0 Setup → F1 Levantamiento → F2 Sprints → F3 Ejecución → F4 Validación → F5 Cierre. Ver `AGENTS.md`.
 
@@ -111,6 +111,10 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T-TOOL-01 | Resiliencia de la Herramienta de Anotaciones (`selftest`, deriva y `check` automático) | Ambos | Sprint 4 | Hecho | `CONV-TIP-03`, `CONV-TIP-04`, `CONV-DOC-05` |
 | T-ARCH-01 | Diccionario Canónico de Variables, Funciones y Blueprint de Portabilidad TS (React Native/Angular para iOS) | Ambos | Sprint 4 | Hecho | `CONV-DOC-01`, `CONV-DOC-05`, `CONV-TIP-03` |
 | T-ARCH-02 | Inventario Detallado de Tecnologías, Frameworks y Bibliotecas por Archivo (Room, Compose, M3, Scanner, osmdroid, Coil) | Ambos | Sprint 4 | Hecho | `CONV-DOC-01`, `CONV-DOC-05`, `CONV-TIP-03` |
+| T-AUTH-02 | Validaciones Defensivas con Feedback en Rojo en Login y Registro | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CONV-UI-02`, `CONV-ERR-01` |
+| T-SETTINGS-03 | Acción y Diálogo de Cierre de Sesión en Ajustes con Redirección a Auth | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CONV-UI-02`, `CMP-MOD-01` |
+| T-SCANNER-02 | Escáner Híbrido: Pestaña QR Patrimonial (JSON) y Coexistencia EAN-13 | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CONV-TIP-01`, `CMP-MOD-01` |
+| T-MAP-03 | Modal BottomSheet de Lista de Museos en el Mapa con Filtros y Navegación | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CMP-MOD-01`, `CMP-ACC-01` |
 
 Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
@@ -118,13 +122,27 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
 ## 6. Próximo paso
 
-**Fase F4/F5 alcanzada.** Las 8 micro-tareas offline están 100% implementadas, blindadas y verificadas:
-- Lote 1 completado (`T16-FIX-01`, `T14-02`, `T10-02`): Room SSOT en carrito, favoritos y checkout corregido.
-- Lote 2 completado (`T16-02`, `T06-02`, `T20-01`): Persistencia de pedidos, notificaciones push locales, osmdroid offline y escáner EAN-13.
-- Lote 3 completado (`T12-01`, `T21-01`): Suite JUnit `ShippingCalculatorTest` (EC-SHIP-01 a 07) con 100% aprobados en JVM y artefacto `app-debug.apk` ensamblado de forma exitosa.
+**Fase F3/F4 — Lote de Refinamiento Arquitectónico y Escáner Óptico COMPLETADO:**
+- ✅ `T-SETTINGS-03`: Botón y diálogo defensivo `LogoutConfirmDialog` en Ajustes, con retorno a pantalla de Login/Registro vaciando el backstack.
+- ✅ `T-AUTH-02`: Validaciones granulares defensivas (`isError = true`), mensajes de ayuda bajo cada campo en rojo, y banner preventivo en los botones principales.
+- ✅ `T-MAP-03`: Componente `MuseumListBottomSheet` (ModalBottomSheet de M3) con lista filtrada según país/búsqueda, botón de ubicación en mapa y navegación a ficha de detalle. Separación vertical en mapa para evitar solapamiento entre controles flotantes y tarjeta del museo.
+- ✅ `T-SCANNER-02 & OPTICAL-DECODE`: Escáner híbrido con soporte para lectura óptica real vía cámara (ZXing 3.5.3 offline en `OpticalCodeDecoder.kt`) y selección de laboratorio para EAN-13 y QR Patrimoniales con esquema JSON (`HeritageQrPayload`, `HeritageQrResultDialog`).
+- ✅ `T-SHELL-NAV-REFINEMENT`:
+  - Eliminación de botón redundante de escáner en la barra de búsqueda del catálogo (`CatalogScreen.kt`).
+  - Barra de navegación inferior reorganizada con 4 pestañas (`Inicio`, `Catálogo`, `Mapa`, `Carrito`) + botón central `NavigationBarItem` con ícono circular dorado destacado (`Surface` 44dp con elevación) dedicado al Escáner universal (solucionando el bug visual de estiramiento y centrado indebido en pantalla).
+  - Reubicación de pedidos hacia el Dashboard de Inicio como panel accesible persistente (`OrdersAccessCard` y `ActiveOrderCard`).
+  - Centro de Notificaciones en la barra superior con campana, insignia de no leídos y hoja modal (`NotificationsBottomSheet`).
+- ✅ `T-ANIMATIONS-01`:
+  - `androidx.compose.animation`: Láser óptico animado continuo (`rememberInfiniteTransition`, `animateFloat`, `infiniteRepeatable`) en el visor del escáner (`BarcodeScannerDialog.kt`) y transiciones compartidas de pantalla en el enrutador (`MuseoShellNavHost.kt` con `slideInHorizontally` + `fadeIn`).
+  - `com.airbnb.android:lottie-compose`: Animación vectorial JSON offline (`order_success.json` en paleta NewCork) en confirmación de orden (`CheckoutConfirmedView`).
 
-Siguiente paso:
-Instalar `app-debug.apk` en dispositivo físico, activar Modo Avión y ejecutar la lista de chequeo de 10 puntos de aceptación funcional.
+**Verificación de calidad:**
+- `pca_annotator check --strict`: 196 nodos, 613 relaciones, 0 FK huérfanas, 0 duplicados, 0 archivos fuera de límite.
+- Suite JUnit (50 tests unitarios): 100% aprobadas.
+- Artefacto `app-debug.apk`: Ensamblado exitosamente vía Gradle `assembleDebug`.
+
+Siguiente paso inmediato:
+Aprobación del alumno para consolidar el commit propuesto y cierre de sesión.
 
 **Actualización (26-10-2026):**
 - **Inventario Tecnológico y Blueprint de Migración:** Se formalizaron [`docs/inventario_tecnologias_y_librerias.md`](docs/inventario_tecnologias_y_librerias.md) (inventario exhaustivo por archivo de Room, Escáner de Cámara, Jetpack Compose, Material Design 3, osmdroid, Coil y NotificationManager) y [`docs/diccionario_arquitectura_y_portabilidad_crossplatform_ts.md`](docs/diccionario_arquitectura_y_portabilidad_crossplatform_ts.md) (diccionario canónico de variables, funciones y blueprint TypeScript para portabilidad a React Native y Angular en iOS).

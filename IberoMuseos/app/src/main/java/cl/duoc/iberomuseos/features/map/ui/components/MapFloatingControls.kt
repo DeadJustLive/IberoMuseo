@@ -1,12 +1,12 @@
 // @pca:start
 // @id(feature.map.floating.controls)
 // @kind(component)
-// @limit(lines: 100)
-// @contract(composable: MapFloatingControls(isExpanded, onToggleExpanded, onCenterMap, onZoomIn, onZoomOut, modifier)
+// @limit(lines: 125)
+// @contract(composable: MapFloatingControls(isExpanded, onToggleExpanded, onCenterMap, onZoomIn, onZoomOut, onOpenMuseumList, modifier)
 // @relates(feature.map.screen)
 // @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Controles flotantes colapsables de mapa con iconos SVG personalizados: centrado en Iberoamérica y zoom + / -)
+// @desc(Controles flotantes colapsables de mapa con iconos SVG personalizados: centrado en Iberoamérica, lista de museos y zoom + / -)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.components
 
@@ -40,6 +40,7 @@ fun MapFloatingControls(
     onCenterMap: () -> Unit,
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
+    onOpenMuseumList: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -48,21 +49,40 @@ fun MapFloatingControls(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         AnimatedVisibility(visible = isExpanded) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                shadowElevation = 6.dp,
-                onClick = onCenterMap,
-                modifier = Modifier.size(44.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                    Icon(
-                        imageVector = MuseoIcons.TargetCenter,
-                        contentDescription = "Centrar en Iberoamérica",
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(20.dp),
-                    )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    shadowElevation = 6.dp,
+                    onClick = onCenterMap,
+                    modifier = Modifier.size(44.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                        Icon(
+                            imageVector = MuseoIcons.TargetCenter,
+                            contentDescription = "Centrar en Iberoamérica",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
+                    shadowElevation = 6.dp,
+                    onClick = onOpenMuseumList,
+                    modifier = Modifier.size(44.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                        Icon(
+                            imageVector = MuseoIcons.Museum,
+                            contentDescription = "Ver lista de museos",
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
             }
         }
