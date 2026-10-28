@@ -1,290 +1,151 @@
-# IberoMuseos — Museo de los Museos
+# IberoMuseos — Museo de los Museos (`DSY1105`)
 
-> Aplicación móvil oficial de la organización **Museo de los Museos**. Centraliza en una sola plataforma la oferta académica y comercial, el mapa de museos virtuales de Iberoamérica y el cotizador algorítmico de envíos, resolviendo la fragmentación operativa de la institución.
+> Aplicación móvil nativa Android de la organización **Museo de los Museos**. Centraliza en una sola plataforma la oferta académica y comercial, el mapa interactivo de museos virtuales de Iberoamérica, el escáner óptico híbrido (EAN-13 / QR Patrimonial) y el cotizador algorítmico de envíos, resolviendo la fragmentación operativa de la institución.
 
-![Kotlin](https://img.shields.io/badge/Kotlin-Android-7F52FF?logo=kotlin&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
-![Room](https://img.shields.io/badge/Room-SQLite-003B57?logo=sqlite&logoColor=white)
-![Retrofit](https://img.shields.io/badge/Retrofit-REST-009688)
-![osmdroid](https://img.shields.io/badge/osmdroid-OpenStreetMap-7EBC6F?logo=openstreetmap&logoColor=white)
-![Estado](https://img.shields.io/badge/Fase-F2%20Plan%20de%20Sprints-orange)
+![Room](https://img.shields.io/badge/Room-SQLite%202.8.3-003B57?logo=sqlite&logoColor=white)
+![Retrofit](https://img.shields.io/badge/Retrofit-REST%202.11.0-009688)
+![osmdroid](https://img.shields.io/badge/osmdroid-OpenStreetMap%206.1.20-7EBC6F?logo=openstreetmap&logoColor=white)
+![Estado](https://img.shields.io/badge/Fase-F4%20Validaci%C3%B3n%20100%25-brightgreen)
 
 ---
 
 ## Índice
 
-- [Descripción](#descripción)
-- [Estado del proyecto](#estado-del-proyecto)
-- [Stack tecnológico](#stack-tecnológico)
-- [Arquitectura](#arquitectura)
-- [Estructura del repositorio](#estructura-del-repositorio)
-- [Flujo de trabajo PCA](#flujo-de-trabajo-pca)
-- [Documentación](#documentación)
-- [Mockups de UI](#mockups-de-ui)
-- [Herramientas](#herramientas)
-- [Cómo empezar](#cómo-empezar)
-- [Equipo](#equipo)
-- [Cumplimiento normativo](#cumplimiento-normativo)
-- [Convenciones de Git](#convenciones-de-git)
+1. [Integrantes del Equipo](#1-integrantes-del-equipo)
+2. [Descripción del Proyecto](#2-descripción-del-proyecto)
+3. [Funcionalidades Implementadas](#3-funcionalidades-implementadas)
+4. [Cumplimiento de Indicadores (Evaluación Parcial 2)](#4-cumplimiento-de-indicadores-evaluación-parcial-2)
+5. [Recursos Nativos Integrados](#5-recursos-nativos-integrados)
+6. [Arquitectura y Persistencia Local](#6-arquitectura-y-persistencia-local)
+7. [Pasos para Ejecutar el Proyecto](#7-pasos-para-ejecutar-el-proyecto)
+8. [Estructura del Repositorio](#8-estructura-del-repositorio)
+9. [Cumplimiento Normativo](#9-cumplimiento-normativo)
 
 ---
 
-## Descripción
+## 1. Integrantes del Equipo
 
-**IberoMuseos** (paquete canónico `cl.duoc.iberomuseos`) es una solución integral diseñada para profesionales del sector cultural, estudiantes e instituciones museales. Su objetivo es resolver la **dispersión de servicios** —cursos en la web, merchandising en canales aislados, cartografía de investigación oculta y cotizaciones manuales— reuniendo todo en una única aplicación móvil.
+- **Asignatura:** `DSY1105` — Desarrollo de Aplicaciones Móviles (Duoc UC)
+- **Contexto / Aplicación:** **IberoMuseos — Museo de los Museos** (`cl.duoc.iberomuseos`)
 
-Módulos principales:
-
-| Módulo | Función |
-| :--- | :--- |
-| **Catálogo unificado** | Cursos, publicaciones, merchandising y materiales de conservación con búsqueda, filtros y favoritos. |
-| **Mapa de Museos Virtuales** | Visualización georreferenciada de iniciativas museográficas de Iberoamérica (osmdroid). |
-| **Cotizador de envíos** | Motor algorítmico puro (`ShippingCalculator`) con comparación de couriers y edge cases cubiertos por JUnit. |
-| **Carrito mixto** | Ítems físicos y digitales persistidos en Room con deduplicación atómica. |
-| **Solicitudes** | Trazabilidad de estados (`Pendiente` / `En proceso` / `Completada`) y notificaciones locales. |
-| **Resiliencia** | Manejo global de errores (anti-crash), modo offline y panel de depuración para demostraciones. |
-
----
-
-## Estado del proyecto
-
-| Campo | Valor |
-| :--- | :--- |
-| **Fase actual** | F2 — Plan de Sprints |
-| **Siguiente fase** | F3 — Ejecución por tickets |
-| **Próximo hito** | Aprobar el plan de sprints e iniciar el ticket `T01` (configuración base del proyecto) |
-| **Código Android** | `IberoMuseos/` — por inicializar en F3 |
-| **Diseño (mockups)** | Disponible y navegable (ver [Mockups de UI](#mockups-de-ui)) |
-
-### Plan de sprints
-
-| Sprint | Objetivo | Estado |
+| Integrante | Correo Institucional / Git | Rol y Módulos Desarrollados |
 | :--- | :--- | :--- |
-| **Sprint 1** | Base, Shell Transversal (5 pestañas), Home Hub, Errores y Datos Sintéticos | Pendiente |
-| **Sprint 2** | Mapa osmdroid y Catálogo con búsqueda, filtros y favoritos | Pendiente |
-| **Sprint 3** | `ShippingCalculator` + JUnit y Carrito Room | Pendiente |
-| **Sprint 4** | Integración Carrito–Courier, Solicitudes, Notificaciones, Debug y Cierre | Pendiente |
-
-> El tablero de tickets completo vive en [`docs/plan_sprints.md`](docs/plan_sprints.md) y [`docs/estado_proyecto.md`](docs/estado_proyecto.md).
+| **Anaís Jorquera** | `anai.jorquera@duocuc.cl` | Catálogo con búsqueda/filtros, Detalle de ítem y Favoritos (`FavoriteLocalDao`), Carrito Mixto en Room (`CartLocalDao`), Pasarela de Checkout, Mis Solicitudes (`OrderLocalDao`), Notificaciones Locales y Ajustes/Perfil. |
+| **Matías Retamal Barrera** | `ma.retamalb@duocuc.cl` | Hub Visual de Inicio y Podcast Patrimonial, Mapa Interactivo (`osmdroid` + BottomSheet), Motor Algorítmico `ShippingCalculator` y Suite JUnit, Pantalla Cotizador, Escáner Óptico Híbrido (Cámara + Auto-detección EAN-13/QR) y Monitor de Red. |
+| **Trabajo Compartido** | Ambos integrantes | Shell de Navegación (BottomBar 5 destinos), Tema Material 3 Dark-Only (`New Cork` / `Nightwalker`), Autenticación con Roles y Descuentos Dinámicos, Integración Carrito ↔ Cotizador, QA y Documentación PCA. |
 
 ---
 
-## Stack tecnológico
+## 2. Descripción del Proyecto
 
-| Capa | Tecnología |
+**IberoMuseos** es una aplicación móvil desarrollada en **Android Studio con Kotlin y Jetpack Compose** diseñada para profesionales del sector cultural, estudiantes, investigadores e instituciones museales. Su propósito es eliminar la dispersión de servicios (cursos en portales aislados, tienda física desarticulada, cartografía oculta y cotizaciones manuales) integrando todo el ecosistema en una experiencia unificada **Offline-First**.
+
+---
+
+## 3. Funcionalidades Implementadas
+
+| Módulo | Funcionalidades Completadas |
 | :--- | :--- |
-| Plataforma / Lenguaje | Android nativo (**Kotlin**) |
-| Frontend / UI | **Jetpack Compose** (Material Design 3) |
-| Arquitectura | **MVVM** (Model-View-ViewModel) por Features / Clean Architecture |
-| Persistencia local | **Room** (SQLite) |
-| Red / API | **Retrofit** + Gson/Moshi (API REST / JSON sintético) |
-| Mapas y georreferenciación | **osmdroid** (OpenStreetMap) |
-| Notificaciones | **NotificationManager** (locales/simuladas) |
-| Testing unitario | **JUnit** (lógica de negocio pura, sin dependencias de Android) |
-| Herramientas de repo | **Python 3.9+** (anotador PCA, solo biblioteca estándar) |
+| **1. Autenticación y Roles Institucionales (`features/auth/`)** | Inicio de sesión y registro con validaciones reactivas por campo, mensajes de error en rojo e íconos de estado. Soporta 4 perfiles con beneficios automáticos: **Estudiante (-20%)**, **Investigador/Conservador (-15%)**, **Institución Museal (-25%)** y **Público General**, incluyendo modal de bienvenida con desglose de beneficios. |
+| **2. Hub de Inicio y Podcast (`features/home/`, `features/podcast/`)** | Portal visual con paneles de acceso directo al catálogo filtrado, tarjeta de trazabilidad de solicitud activa, curso destacado y reproductor de episodios del Podcast Patrimonial. |
+| **3. Catálogo Unificado y Favoritos (`features/catalog/`)** | Exploración de cursos, publicaciones, merchandising y materiales de conservación con búsqueda en tiempo real, pestañas por categoría, modal de filtros *full-screen*, vista de detalle y lista de deseos persistida en **Room SQLite**. |
+| **4. Mapa de Museos Virtuales (`features/map/`)** | Cartografía interactiva con **osmdroid** (OpenStreetMap), marcadores personalizados georreferenciados en Iberoamérica, filtro por país, `ModalBottomSheet` con directorio de museos, ficha de detalle y acción nativa de compartir. |
+| **5. Cotizador Algorítmico de Envíos (`features/shipping/`)** | Motor puro en Kotlin (`ShippingCalculator`) que calcula costos y plazos entre **Starken**, **Chilexpress** y **DHL** según peso (kg) y destino nacional/internacional, omitiendo cobro de flete en carritos 100% digitales. Cubierto con **52 pruebas unitarias JUnit**. |
+| **6. Carrito Mixto y Checkout (`features/cart/`)** | Carrito persistente en **Room SQLite** que combina cursos (límite 1) y productos físicos (límite 20), calcula peso físico total, aplica descuentos automáticos según el rol activo y valida el formulario de despacho y pago en el Checkout. |
+| **7. Mis Solicitudes y Trazabilidad (`features/orders/`)** | Historial de pedidos reales generados tras el pago y solicitudes de laboratorio con trazabilidad de estados (`Pendiente`, `En proceso`, `Completada`), modal de detalle financiero y disparo de notificaciones push locales. |
+| **8. Escáner Óptico Híbrido estilo Google Lens (`features/scanner/`)** | Visor de cámara ampliado (`Camera2` + ZXing) con **auto-detección continua de fotogramas cada 350 ms** (sin necesidad de presionar botones), retroalimentación háptica y decodificación dual de **códigos EAN-13** (abre ficha de catálogo) y **QR Patrimoniales JSON** (abre ficha técnica de conservación). Incluye modo de laboratorio para emuladores sin cámara. |
+| **9. Ajustes, Resiliencia Offline y Debug (`features/settings/`)** | Sincronización de perfil en vivo, modales de dirección de despacho, preferencias de medidas, monitor automático de caída/reconexión de red (`ConnectivityManager` con banner offline), panel flotante de simulaciones (`DEBUG`) y cierre de sesión seguro. |
 
 ---
 
-## Arquitectura
+## 4. Cumplimiento de Indicadores (Evaluación Parcial 2)
 
-- **MVVM + Package-by-Feature:** cada dominio vive aislado para permitir trabajo en paralelo sin conflictos (features `catalog`, `cart`, `orders`, `map`, `shipping`, `scanner`, `home`, y `core` transversal).
-- **Flujo Unidireccional de Datos (UDF):** el `ViewModel` expone un `StateFlow<UiState>` inmutable; la UI solo emite eventos. Ver [`docs/reglas_ui.md`](docs/reglas_ui.md).
-- **Dominio puro y testeable:** `ShippingCalculator` no depende del SDK de Android, lo que habilita pruebas JUnit veloces y deterministas.
-- **Offline-first:** Room actúa como fuente de verdad con sincronización inteligente y degradación elegante. Ver [`docs/reglas_backend.md`](docs/reglas_backend.md).
-- **Manejo de errores anti-crash:** jerarquía sellada de errores de red e internos, `safeApiCall` y `CoroutineExceptionHandler`.
-
----
-
-## Estructura del repositorio
-
-```text
-MuseoDeLosMuseos/
-├── AGENTS.md                 # Enrutador de contexto y flujo de fases (lo lee la IA)
-├── README.md                 # Este archivo
-├── IberoMuseos/              # Código fuente Android (se inicializa en F3)
-├── docs/                     # Documentación y memoria del proyecto
-│   ├── estado_proyecto.md    # Tablero anti-amnesia (fase, sprints, tickets)
-│   ├── backlog_requisitos.md # Historias de usuario y RNF
-│   ├── plan_sprints.md       # Plan maestro de sprints y tickets atómicos
-│   ├── convenciones.md       # Nomenclatura, estilo y buenas prácticas
-│   ├── reglas_ui.md          # Reglas de Jetpack Compose y Material 3
-│   ├── reglas_backend.md     # Dominio puro, Room, Result pattern
-│   ├── git.md                # Estrategia de ramas, commits y versionado
-│   ├── sistema_anotaciones.md# Diccionario de anotaciones PCA
-│   ├── plantilla_ticket.md   # Plantilla estándar de ticket
-│   ├── plantilla_ticket_ui.md# Plantilla de ticket UI (mockup -> Compose)
-│   └── cicatrices_guerra.md  # Registro de errores y soluciones (Learning Loop)
-├── mockups/                  # Prototipos HTML navegables del diseño
-│   ├── _base.html            # Plantilla base de pantallas
-│   ├── _tokens.css           # Tokens de diseño (mapeo directo a Material 3)
-│   ├── splash/               # Carga / bienvenida
-│   ├── home/                 # Inicio (Hub Visual de Paneles)
-│   ├── catalog/              # Catálogo: home, grilla, detalle y filtros
-│   ├── map/                  # Mapa de museos virtuales
-│   └── settings/             # Configuración y perfil
-├── prompts/                  # Prompts de arranque por fase para la IA
-│   ├── workflow_01_levantamiento_ia.md
-│   ├── workflow_02_extraccion_componentes.md
-│   └── workflow_03_mockup_to_compose.md
-├── tools/                    # Herramientas de repo
-│   ├── pca_annotator.py      # Inyecta anotaciones y genera el grafo de impacto
-│   ├── pca.config.json       # Manifiesto de archivos y lenguajes
-│   └── README.md             # Guía del anotador
-├── grafo.json                # Grafo de impacto (generado)
-└── grafo.mmd                 # Grafo de impacto en Mermaid (generado)
-```
+- **Interfaz visual organizada y navegación clara (`IE 2.1.1`):** Sistema de diseño Material 3 Dark-Only (`Color.kt`, `Type.kt`, `Spacing.kt`) con barra de navegación inferior de 5 destinos (`MuseoShell.kt`) y rutas secundarias coherentes.
+- **Formularios validados con íconos y mensajes visuales (`IE 2.1.2`):** Disponibles en Autenticación/Registro por Rol (`AuthScreen.kt`), Checkout de Despacho (`CheckoutScreen.kt`), Cotizador de Envíos (`ShippingQuoteScreen.kt`) y Ajustes de Perfil/Dirección (`SettingsModals.kt`), mostrando bordes de error, íconos de advertencia y textos de ayuda por campo.
+- **Validaciones manejadas desde la lógica (`IE 2.2.1`):** Desacoplamiento estricto mediante **MVVM + UDF**. Toda la validación de campos, reglas de negocio y cálculo de tarifas reside en los `ViewModel` y clases de dominio (`AuthViewModel`, `CheckoutViewModel`, `ShippingCalculator`), exponiendo estados inmutables `StateFlow<UiState>` hacia Composables *stateless*.
+- **Animaciones funcionales (`IE 2.2.2`):** Transiciones de navegación combinadas (`fadeIn`, `fadeOut`, `slideInHorizontally` en `MuseoShellNavHost.kt` e `IberoMuseosApp.kt`), despliegue animado de formularios dinámicos por rol y controles de mapa (`AnimatedVisibility`, `slideInVertically`), y animación láser continua (`infiniteRepeatable` + `tween`) en el escáner óptico.
 
 ---
 
-## Flujo de trabajo PCA
+## 5. Recursos Nativos Integrados
 
-El proyecto usa la metodología **PCA (Por qué, Cómo, A qué)** con fases secuenciales. **Regla de oro:** la IA declara siempre su fase y **no avanza a la siguiente sin aprobación explícita**.
+El proyecto integra de forma segura y funcional **5 recursos nativos del dispositivo** (superando el mínimo de 2 exigido):
 
-```mermaid
-flowchart LR
-    F0[F0 · Setup] --> F1[F1 · Levantamiento]
-    F1 --> F2[F2 · Plan de Sprints]
-    F2 --> F3[F3 · Ejecución por tickets]
-    F3 --> F4[F4 · Validación / Testing]
-    F4 --> F5[F5 · Cierre / Extracción]
-```
-
-| Fase | Objetivo | Entregable |
-| :--- | :--- | :--- |
-| **F0** | Definir stack y configuración base | Stack confirmado |
-| **F1** | Aterrizar la idea y edge cases | Backlog de requisitos |
-| **F2** | Dividir el backlog en sprints | Plan de sprints |
-| **F3** | Programar con micro-tareas controladas | Tickets + código |
-| **F4** | Verificar calidad y casos límite | Tests y evidencia |
-| **F5** | Extraer componentes y registrar aprendizajes | Biblioteca + cicatrices |
+1. **Cámara del Dispositivo (`Camera2 API` + `Manifest.permission.CAMERA`):** Previsualización en tiempo real sobre `TextureView` en Compose (`CameraPreview.kt`) y análisis continuo de imagen para detección de códigos EAN-13 y QR (`BarcodeScannerDialog.kt`), con solicitud de permisos en tiempo de ejecución y degradación elegante a modo laboratorio.
+2. **Notificaciones Locales del Sistema (`NotificationManager` + `POST_NOTIFICATIONS`):** Canal nativo de notificaciones en `LocalNotificationService.kt` que alerta al usuario al confirmar una compra o al avanzar el estado de una solicitud.
+3. **Monitor de Conectividad y Red (`ConnectivityManager` + `NetworkCapabilities`):** Detección activa de caída y recuperación de conexión en `NetworkMonitor.kt`, activando el banner de **Modo Offline** y la reconexión automática.
+4. **Motor Háptico / Vibración (`LocalHapticFeedback`):** Retroalimentación táctil (`HapticFeedbackType.LongPress`) al detectar exitosamente un código de barras o QR patrimonial en el visor óptico.
+5. **Intents Nativos de Compartir y Portapapeles (`Intent.ACTION_SEND` / `ClipboardManager`):** Uso del *Share Sheet* nativo de Android para compartir fichas de museos virtuales y cotizaciones de courier, más copiado directo de datos de transferencia en Checkout.
 
 ---
 
-## Documentación
+## 6. Arquitectura y Persistencia Local
 
-| Archivo | Para qué sirve |
-| :--- | :--- |
-| [`AGENTS.md`](AGENTS.md) | Enrutador de contexto y flujo de fases (lo lee la IA cada sesión). |
-| [`docs/estado_proyecto.md`](docs/estado_proyecto.md) | Tablero de control: fase, sprints y tickets. Motor anti-amnesia. |
-| [`docs/backlog_requisitos.md`](docs/backlog_requisitos.md) | Historias de usuario (US) y requisitos no funcionales (RNF). |
-| [`docs/plan_sprints.md`](docs/plan_sprints.md) | Plan maestro de sprints y tickets atómicos. |
-| [`docs/convenciones.md`](docs/convenciones.md) | Reglas de nomenclatura, estilo y buenas prácticas. |
-| [`docs/reglas_ui.md`](docs/reglas_ui.md) | Reglas de UI con Jetpack Compose y Material 3. |
-| [`docs/reglas_backend.md`](docs/reglas_backend.md) | Reglas de dominio, persistencia y red. |
-| [`docs/git.md`](docs/git.md) | Estrategia de ramas, commits y versionado. |
-| [`docs/sistema_anotaciones.md`](docs/sistema_anotaciones.md) | Diccionario de anotaciones PCA y cómo usarlas. |
-| [`docs/cicatrices_guerra.md`](docs/cicatrices_guerra.md) | Registro de errores y soluciones (Learning Loop). |
+- **Patrón Arquitectónico:** **MVVM (Model-View-ViewModel)** organizado por módulos funcionales (*Package-by-Feature*: `auth`, `catalog`, `cart`, `orders`, `map`, `shipping`, `scanner`, `podcast`, `settings`, `shell` y `core`).
+- **Persistencia Local (`Room SQLite` + `UserSessionStore`):** Base de datos canónica `MuseoDatabase` (`core/database/MuseoDatabase.kt`) que actúa como *Single Source of Truth (SSOT)* para operación 100% en **Modo Avión**:
+  - `CatalogLocalDao`: Caché local de cursos y productos museológicos.
+  - `CartLocalDao`: Persistencia de carrito mixto con incremento atómico y control de stock/límites.
+  - `OrderLocalDao`: Persistencia transaccional de solicitudes y compras confirmadas.
+  - `FavoriteLocalDao`: Persistencia de ítems favoritos (*Wishlist*).
+  - `UserSessionStore`: Almacenamiento local reactivo de sesión, rol activo y preferencias de usuario.
 
 ---
 
-## Mockups de UI
+## 7. Pasos para Ejecutar el Proyecto
 
-Los mockups son archivos **HTML estáticos y navegables** (sin build ni dependencias) que validan la estructura visual antes de escribir código Compose.
+### Requisitos Previos
+- **Android Studio** Ladybug / Meerkat o superior.
+- **JDK 17** o superior (configurado en *Settings → Build, Execution, Deployment → Build Tools → Gradle*).
+- Dispositivo físico o emulador Android con **API 26 (Android 8.0)** o superior (target SDK 35).
 
-- Se abren directamente en cualquier navegador (doble clic sobre el `.html`).
-- Todos heredan de [`mockups/_tokens.css`](mockups/_tokens.css), que mapea **1 a 1** cada variable CSS a un token de Material 3 (`--md-primary` -> `MaterialTheme.colorScheme.primary`).
-- La plantilla [`mockups/_base.html`](mockups/_base.html) sirve de punto de partida para nuevas pantallas y muestra los 4 estados de UI (Loading / Success / Empty / Error).
-- Cada bloque lleva un comentario `<!-- Compose: ... -->` con su equivalente exacto en Jetpack Compose, para traducir sin ambigüedad.
-- El logotipo institucional se define una sola vez en `_tokens.css` (`.brand-logo`) y se reutiliza en la cabecera de todas las vistas.
-
-| Feature | Mockups |
-| :--- | :--- |
-| Splash | `splash/splash_screen.html` |
-| Inicio | `home/home_screen.html` |
-| Catálogo | `catalog/catalog_home.html`, `catalog_products_grid.html`, `catalog_product_detail.html`, `catalog_filter_modal.html` |
-| Mapa | `map/map_screen.html` |
-| Configuración | `settings/settings_screen.html` |
-
-> Flujo oficial de diseño y traducción: [`prompts/workflow_03_mockup_to_compose.md`](prompts/workflow_03_mockup_to_compose.md).
-
----
-
-## Herramientas
-
-El anotador **`pca_annotator`** construye un **grafo de impacto** para saber qué depende de cada archivo antes de modificarlo. Requiere solo Python 3.9+ (biblioteca estándar).
-
-```bash
-python tools/pca_annotator.py annotate --dry-run   # previsualiza los cambios
-python tools/pca_annotator.py annotate --backup    # inyecta/actualiza anotaciones
-python tools/pca_annotator.py graph                # genera grafo.json + grafo.mmd
-python tools/pca_annotator.py check                # valida límites y relaciones
-python tools/pca_annotator.py impact auth.login --transitive   # ¿qué depende de este archivo?
-```
-
-- Diccionario de etiquetas: [`docs/sistema_anotaciones.md`](docs/sistema_anotaciones.md).
-- Guía completa y cómo soportar más lenguajes: [`tools/README.md`](tools/README.md).
-
----
-
-## Cómo empezar
-
-**Requisitos**
-
-- Android Studio (versión reciente, con soporte para Compose).
-- JDK 17+.
-- Python 3.9+ (solo para las herramientas de `tools/`).
-- Un navegador moderno (para revisar los mockups).
-
-**Pasos**
-
-1. Clona el repositorio.
+### Ejecución desde Android Studio
+1. Clonar el repositorio:
    ```bash
    git clone <url-del-repositorio>
    cd MuseoDeLosMuseos
    ```
-2. Revisa el diseño navegable abriendo los archivos de `mockups/` en el navegador.
-3. Lee [`AGENTS.md`](AGENTS.md) y [`docs/estado_proyecto.md`](docs/estado_proyecto.md) para conocer la fase y el próximo paso.
-4. A partir de F3, abre el proyecto `IberoMuseos/` en Android Studio y compila.
+2. Abrir **Android Studio** → seleccionar **Open** y elegir la carpeta **`IberoMuseos/`** (donde se encuentra `settings.gradle.kts`).
+3. Esperar a que finalice la sincronización de Gradle (*Gradle Sync*).
+4. Seleccionar un emulador o dispositivo físico conectado por USB y presionar **Run `'app'`** (`Shift + F10`).
 
-> Si trabajas con una IA, pégale este mensaje de arranque:
->
-> "Lee el archivo `AGENTS.md` completo y el estado actual en `docs/estado_proyecto.md`. Dime en qué fase estamos y cuál es el siguiente paso."
+### Ejecución por Línea de Comandos (Compilación y Tests JUnit)
+```bash
+cd IberoMuseos
 
----
+# Ejecutar la suite completa de pruebas unitarias (52 tests de ShippingCalculator)
+./gradlew testDebugUnitTest
 
-## Equipo
-
-| Integrante | Rol / Módulos principales |
-| :--- | :--- |
-| **Anais** | Catálogo, Carrito (Room), Solicitudes y Notificaciones |
-| **Matías** | Mapa (osmdroid), Cotizador (`ShippingCalculator`) y Home |
-| **Compartido** | Shell de navegación, errores transversales, integración y release |
-
----
-
-## Cumplimiento normativo
-
-El proyecto opera en un **entorno de laboratorio con datos estrictamente sintéticos**. No se solicitan ni persisten datos personales reales, en cumplimiento de:
-
-- **Ley N.º 21.719** — Protección de datos personales (Chile).
-- **Ley N.º 19.628** — Vida privada y protección de datos personales (Chile).
-
----
-
-## Convenciones de Git
-
-**Ramas**
-
-| Rama | Propósito |
-| :--- | :--- |
-| `main` | Código estable (**protegida**). |
-| `develop` | Integración del trabajo en curso. |
-| `feature/<ID>-<descripcion>` | Nueva funcionalidad (ej. `feature/T05-home-hub`). |
-| `fix/<ID>-<descripcion>` | Corrección de un bug. |
-| `chore/<descripcion>` | Mantenimiento, dependencias y docs. |
-
-**Commits** (Conventional Commits): `<tipo>(<alcance>): <descripción>` + `Refs: #<ID-ticket>`.
-
+# Compilar y generar el APK de depuración
+./gradlew assembleDebug
 ```
-feat(home): agregar hub visual de paneles
-docs(readme): documentar estructura del repositorio
-Refs: #T-UI-01
+> El archivo instalable también se encuentra precompilado en la raíz como `app-debug.apk`.
+
+---
+
+## 8. Estructura del Repositorio
+
+```text
+MuseoDeLosMuseos/
+├── AGENTS.md                 # Enrutador de contexto y reglas arquitectónicas PCA
+├── README.md                 # Documentación principal del proyecto
+├── app-debug.apk             # APK compilado listo para instalar y probar en dispositivo real
+├── IberoMuseos/              # Proyecto Android Studio (código fuente Kotlin + Compose)
+│   ├── app/src/main/java/cl/duoc/iberomuseos/
+│   │   ├── app/              # Punto de entrada (MuseoApp, MainActivity, IberoMuseosApp)
+│   │   ├── core/             # Base de datos Room, Red, Monitor Offline, Notificaciones y Tema M3
+│   │   └── features/         # Módulos MVVM (auth, catalog, cart, home, map, orders, podcast, scanner, settings, shell, shipping, splash)
+│   └── app/src/test/         # Pruebas unitarias JUnit 4/5 (ShippingCalculatorTest)
+├── docs/                     # Documentación de arquitectura, backlog, sprints y convenciones
+├── mockups/                  # Prototipos HTML/CSS interactivos y SPA de referencia visual
+└── tools/                    # Herramienta CLI de análisis de impacto y grafo PCA (pca_annotator.py)
 ```
 
-> La IA **propone** la rama y el mensaje; el equipo ejecuta. Detalle en [`docs/git.md`](docs/git.md).
-
 ---
 
-<p align="center">
-  <sub>Proyecto académico — Museo de los Museos · Construido con metodología PCA.</sub>
-</p>
+## 9. Cumplimiento Normativo
+
+El proyecto opera en un **entorno de laboratorio con datos estrictamente sintéticos** provistos en activos JSON locales (`assets/data/`). No se capturan, procesan ni transmiten datos personales o bancarios reales, en cumplimiento de:
+- **Ley N.º 21.719** — Protección y tratamiento de datos personales (Chile).
+- **Ley N.º 19.628** — Sobre protección de la vida privada (Chile).

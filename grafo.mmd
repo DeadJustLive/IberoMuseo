@@ -206,10 +206,13 @@ graph LR
     app_entry --> core_network_connectivity
     app_entry --> core_notification_helper
     app_entry --> data_local_sync
+    app_entry --> data_local_session
+    app_entry --> core_i18n_language
     app_root --> app_main
     app_root --> feature_shell
     app_root --> splash_route
     app_root --> feature_auth_route
+    app_root --> data_local_session
     app_root --> core_theme
     core_error_mapper --> core_error
     core_error_mapper --> core_network_error

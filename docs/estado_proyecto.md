@@ -8,7 +8,7 @@
 
 > **Instrucción para la IA:** Lee este archivo al iniciar **cada** sesión, antes de proponer cualquier cambio. Al cerrar la sesión, actualízalo. Este documento es la memoria del proyecto: si no está actualizado, el alumno pierde el contexto y aparece la **amnesia de contexto**.
 
-**Última actualización:** 27 de octubre de 2026
+**Última actualización:** 28 de octubre de 2026
 
 ---
 
@@ -51,10 +51,10 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 
 | Sprint | Objetivo | Estado |
 | :--- | :--- | :--- |
-| Sprint 1 | Base, Shell Transversal, Errores y Datos Sintéticos | En curso |
-| Sprint 2 | Exploración Cartográfica (osmdroid) y Catálogo con Filtros y Favoritos | En curso |
-| Sprint 3 | Motor Algorítmico Courier (ShippingCalculator + JUnit) y Carrito Room | Pendiente |
-| Sprint 4 | Integración Carrito-Courier, Solicitudes, Notificaciones, Debug y Cierre | Pendiente |
+| Sprint 1 | Base, Shell Transversal, Errores y Datos Sintéticos | Hecho |
+| Sprint 2 | Exploración Cartográfica (osmdroid) y Catálogo con Filtros y Favoritos | Hecho |
+| Sprint 3 | Motor Algorítmico Courier (ShippingCalculator + JUnit) y Carrito Room | Hecho |
+| Sprint 4 | Integración Carrito-Courier, Solicitudes, Notificaciones, Debug y Cierre | Hecho |
 
 ---
 
@@ -70,20 +70,20 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T-SETTINGS-01 | Pantalla de Configuración y Perfil (`US-17`) | Anais | Sprint 1 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
 | T-SETTINGS-02 | Suite de Modales Funcionales en Ajustes: Perfil, Despacho, Sincronización Room, Medidas, Privacidad y Acerca de | Anais | Sprint 4 | Hecho | `CMP-MOD-01`, `CONV-UI-01`, `CONV-UI-02` |
 | T-UI-01 | Pantalla de Inicio (Hub Visual de Paneles) (`US-18`) | Matías | Sprint 1 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
-| T04 | Módulo de Resiliencia, Errores Globales y de Red (`KOT-ERR-02`) | Ambos | Sprint 1 | Pendiente | `CONV-ERR-01`, `KOT-ERR-01` |
-| T05 | Archivos de Datos Sintéticos JSON (Catálogo, Museos, Couriers) | Ambos | Sprint 1 | Pendiente | `CONV-SEG-01`, `RNF-03` |
-| T06 | Mapa de Museos Virtuales con osmdroid (`US-09`) | Matías | Sprint 2 | Pendiente | `CONV-EST-01`, `CONV-ERR-02` |
+| T04 | Módulo de Resiliencia, Errores Globales y de Red (`KOT-ERR-02`) | Ambos | Sprint 1 | Hecho | `CONV-ERR-01`, `KOT-ERR-01` |
+| T05 | Archivos de Datos Sintéticos JSON (Catálogo, Museos, Couriers) | Ambos | Sprint 1 | Hecho | `CONV-SEG-01`, `RNF-03` |
+| T06 | Mapa de Museos Virtuales con osmdroid (`US-09`) | Matías | Sprint 2 | Hecho | `CONV-EST-01`, `CONV-ERR-02` |
 | T06-01 | Mapa: Base de feature osmdroid (Route, UiState, ViewModel + SampleData) | Matías | Sprint 2 | Hecho | `CONV-UI-01/02/04`, `CONV-EST-01/02`, `CONV-TIP-01/03/04`, `KOT-MOD-01`, `KOT-DOM-01`, `CONV-DOC-01` |
 | T06-02 | Mapa: Inicialización segura de osmdroid y marcadores offline en Modo Avión | Matías | Sprint 2 | Hecho | `CONV-ERR-02`, `CMP-MOD-01`, `CONV-EST-01` |
-| T07 | Ficha de Detalle de Museo y Acción Compartir (`US-10`) | Matías | Sprint 2 | Pendiente | `CONV-UI-01`, `CMP-NAM-02` |
-| T08 | Catálogo: Repositorio, Retrofit y Persistencia Room (`US-01`) | Anais | Sprint 2 | Pendiente | `KOT-DAT-01`, `CONV-ERR-01` |
+| T07 | Ficha de Detalle de Museo y Acción Compartir (`US-10`) | Matías | Sprint 2 | Hecho | `CONV-UI-01`, `CMP-NAM-02` |
+| T08 | Catálogo: Repositorio, Retrofit y Persistencia Room (`US-01`) | Anais | Sprint 2 | Hecho | `KOT-DAT-01`, `CONV-ERR-01` |
 | T09-01 | Catálogo: Base de feature (Route, UiState, ViewModel + SampleData) | Anais | Sprint 2 | Hecho | `CONV-GEN-01/03/04`, `CONV-NAM-01/02/06`, `CONV-EST-01/02`, `CONV-TIP-01/03/04`, `CONV-UI-01/02/04`, `CONV-DOC-01/05`, `KOT-MOD-01` |
 | T09-02 | Catálogo UI: Búsqueda, Pestañas y Modal Filtro (`US-01`, `US-02`) | Anais | Sprint 2 | Hecho | `CMP-PAT-01`, `CONV-UI-02` |
 | T09-03 | Catálogo: Cards + LazyColumn (`CatalogItemCard`) | Anais | Sprint 2 | Hecho | `CMP-MOD-01`, `CONV-UI-04`, `CONV-TIP-04` |
 | T09-04 | Catálogo: Modal de Filtro Full-Screen (`CMP-PAT-01`) | Anais | Sprint 2 | Hecho | `CMP-PAT-01`, `CONV-UI-04` |
 | T09-05 | Catálogo: Integración de `CatalogRoute` en el Shell | Anais | Sprint 2 | Hecho | `CONV-EST-02`, `CONV-UI-01` |
 | T09-04 | Catálogo: Modal de Filtro Full-Screen con Footer Fijo (`FilterFullScreenDialog`) | Anais | Sprint 2 | Hecho | `CMP-PAT-01`, `CMP-MOD-01`, `CMP-NAM-02`, `CMP-ACC-01`, `CONV-UI-01`, `CONV-UI-04`, `CONV-TIP-04`, `CONV-DOC-01` |
-| T10 | Detalle de Ítem y Gestión de Favoritos / Wishlist (`US-03`, `US-04`) | Anais | Sprint 2 | Pendiente | `KOT-MOD-01`, `CONV-UI-02` |
+| T10 | Detalle de Ítem y Gestión de Favoritos / Wishlist (`US-03`, `US-04`) | Anais | Sprint 2 | Hecho | `KOT-MOD-01`, `CONV-UI-02` |
 | T10-01 | Catálogo: Detalle de Ítem (`UiState`, `ViewModel`, `Route`, `Screen` + Previews) | Anais | Sprint 2 | Hecho | `CONV-UI-01/02/04`, `CONV-EST-01/02`, `CONV-TIP-04`, `CMP-MOD-01`, `CMP-NAM-02`, `CMP-ACC-01`, `CMP-EVT-01`, `KOT-MOD-01`, `CONV-DOC-01` |
 | T10-02 | Catálogo: Favoritos / Wishlist con Room SQLite persistente (`FavoriteLocalDao`) | Anais | Sprint 2 | Hecho | `KOT-DAT-01`, `KOT-SEC-03`, `CONV-UI-02` |
 | T11 | ShippingCalculator: Motor Algorítmico Puro en Kotlin (`US-11`, `US-12`) | Matías | Sprint 3 | Hecho | `KOT-DOM-01`, `CONV-TIP-03` |
@@ -101,9 +101,9 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T17-02 | Pedidos Reales tras Pago: Mapeo de ítems del carrito, persistencia Room SQLite y badge TU COMPRA | Ambos | Sprint 4 | Hecho | `KOT-DAT-01`, `CMP-MOD-01`, `CONV-UI-02` |
 | T04-02 | Reconexión Automática: Detección activa de caída de red, bucle de sondeo cada 4s y feedback | Ambos | Sprint 4 | Hecho | `CONV-ERR-01`, `KOT-ERR-02`, `CMP-MOD-01` |
 | T-HOME-02 | Paneles de Inicio con Filtro Automático en Catálogo y Módulo de Podcast Patrimonial | Ambos | Sprint 4 | Hecho | `CMP-MOD-01`, `CONV-UI-01`, `CONV-UI-02` |
-| T18 | Servicio de Notificaciones Locales NotificationManager (`US-08`) | Anais | Sprint 4 | Pendiente | `CONV-ERR-01`, `KOT-ERR-02` |
-| T19 | Panel Flotante de Depuración / Simulaciones DEBUG (`US-17`) | Matías | Sprint 4 | Pendiente | `CONV-UI-01`, `CONV-GEN-02` |
-| T20 | Escáner Simulado (`US-14`) y Banner de Modo Offline (`US-15`) | Matías | Sprint 4 | Pendiente | `CONV-UI-02`, `KOT-ERR-02` |
+| T18 | Servicio de Notificaciones Locales NotificationManager (`US-08`) | Anais | Sprint 4 | Hecho | `CONV-ERR-01`, `KOT-ERR-02` |
+| T19 | Panel Flotante de Depuración / Simulaciones DEBUG (`US-17`) | Matías | Sprint 4 | Hecho | `CONV-UI-01`, `CONV-GEN-02` |
+| T20 | Escáner Simulado (`US-14`) y Banner de Modo Offline (`US-15`) | Matías | Sprint 4 | Hecho | `CONV-UI-02`, `KOT-ERR-02` |
 | T20-01 | Escáner EAN-13: Selección de códigos de laboratorio, validación y navegación a ficha | Matías | Sprint 4 | Hecho | `CONV-UI-02`, `KOT-ERR-02`, `CMP-MOD-01` |
 | T20-02 | Escáner con Cámara Real: Camera2 TextureView en Compose, permisos en runtime y retícula óptica | Matías | Sprint 4 | Hecho | `CONV-UI-01`, `CMP-MOD-01`, `KOT-ERR-02` |
 | T21 | Auditoría de Calidad, Generación de APK y Cierre de Entrega | Ambos | Sprint 4 | Hecho | `CONV-GEN-01`, `RNF-03` |

@@ -7,6 +7,7 @@
 // @relates(feature.shell)
 // @relates(splash.route)
 // @relates(feature.auth.route)
+// @relates(data.local.session)
 // @relates(core.theme)
 // @desc(Composable raíz de la aplicación: NavHost con las rutas splash, auth y shell y transición de fundido)
 // @pca:end
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import cl.duoc.iberomuseos.data.local.UserSessionStore
 import cl.duoc.iberomuseos.features.auth.ui.AuthRoute
 import cl.duoc.iberomuseos.features.shell.ui.MuseoShell
 import cl.duoc.iberomuseos.features.splash.ui.SplashRoute
@@ -46,7 +48,8 @@ fun IberoMuseosApp() {
         composable(ROUTE_SPLASH) {
             SplashRoute(
                 onEnterApp = {
-                    navController.navigate(ROUTE_AUTH) {
+                    val nextRoute = if (UserSessionStore.isAuthenticated()) ROUTE_SHELL else ROUTE_AUTH
+                    navController.navigate(nextRoute) {
                         popUpTo(ROUTE_SPLASH) { inclusive = true }
                         launchSingleTop = true
                     }

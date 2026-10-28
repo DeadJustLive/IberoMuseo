@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-27T22:58:16",
+  "generated_at": "2026-10-28T00:36:29",
   "nodes": [
     {
       "id": "app.build.gradle",
@@ -20,16 +20,18 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MuseoApp.kt",
       "kind": "component",
       "limit": 60,
-      "lines": 35,
-      "total_lines": 45,
+      "lines": 41,
+      "total_lines": 53,
       "over_limit": false,
       "contract": null,
-      "desc": "Clase Application de IberoMuseos: inicializa CrashHandler, ConnectivityObserver, canales de notificacion y Room OfflineFirstSyncManager",
+      "desc": "Clase Application de IberoMuseos: inicializa CrashHandler, ConnectivityObserver, canales de notificacion, sesion persistente y Room OfflineFirstSyncManager",
       "relations": [
         "core.error.crashhandler",
         "core.network.connectivity",
         "core.notification.helper",
-        "data.local.sync"
+        "data.local.sync",
+        "data.local.session",
+        "core.i18n.language"
       ]
     },
     {
@@ -53,8 +55,8 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/app/IberoMuseosApp.kt",
       "kind": "component",
       "limit": 75,
-      "lines": 65,
-      "total_lines": 77,
+      "lines": 67,
+      "total_lines": 80,
       "over_limit": false,
       "contract": "composable: IberoMuseosApp(",
       "desc": "Composable raíz de la aplicación: NavHost con las rutas splash, auth y shell y transición de fundido",
@@ -63,6 +65,7 @@
         "feature.shell",
         "splash.route",
         "feature.auth.route",
+        "data.local.session",
         "core.theme"
       ]
     },
@@ -441,12 +444,12 @@
       "id": "data.local.session",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/local/UserSessionStore.kt",
       "kind": "util",
-      "limit": 90,
-      "lines": 53,
-      "total_lines": 61,
+      "limit": 160,
+      "lines": 152,
+      "total_lines": 160,
       "over_limit": false,
-      "contract": "store: UserSessionStore, UserSessionData",
-      "desc": "Almacen reactivo de sesion institucional y beneficios activos por rol con StateFlow y Room-ready",
+      "contract": "store: UserSessionStore, UserSessionData, UserPreferencesData",
+      "desc": "Almacen reactivo y persistente en SharedPreferences de sesion institucional, rol y preferencias de usuario",
       "relations": [
         "feature.auth.model"
       ]
@@ -2902,9 +2905,9 @@
       "id": "settings.viewmodel",
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/viewmodel/SettingsViewModel.kt",
       "kind": "component",
-      "limit": 145,
-      "lines": 129,
-      "total_lines": 142,
+      "limit": 165,
+      "lines": 159,
+      "total_lines": 172,
       "over_limit": false,
       "contract": "state: StateFlow<SettingsUiState>",
       "desc": "ViewModel de Configuración: expone estado, notificaciones, perfil, despacho, unidades y reseteo reactivo",
@@ -3201,6 +3204,16 @@
       "type": "relates"
     },
     {
+      "from": "app.entry",
+      "to": "data.local.session",
+      "type": "relates"
+    },
+    {
+      "from": "app.entry",
+      "to": "core.i18n.language",
+      "type": "relates"
+    },
+    {
       "from": "app.root",
       "to": "app.main",
       "type": "relates"
@@ -3218,6 +3231,11 @@
     {
       "from": "app.root",
       "to": "feature.auth.route",
+      "type": "relates"
+    },
+    {
+      "from": "app.root",
+      "to": "data.local.session",
       "type": "relates"
     },
     {

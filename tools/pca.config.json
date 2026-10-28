@@ -268,9 +268,11 @@
         "core.error.crashhandler",
         "core.network.connectivity",
         "core.notification.helper",
-        "data.local.sync"
+        "data.local.sync",
+        "data.local.session",
+        "core.i18n.language"
       ],
-      "desc": "Clase Application de IberoMuseos: inicializa CrashHandler, ConnectivityObserver, canales de notificacion y Room OfflineFirstSyncManager"
+      "desc": "Clase Application de IberoMuseos: inicializa CrashHandler, ConnectivityObserver, canales de notificacion, sesion persistente y Room OfflineFirstSyncManager"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/MainActivity.kt",
@@ -296,6 +298,7 @@
         "feature.shell",
         "splash.route",
         "feature.auth.route",
+        "data.local.session",
         "core.theme"
       ],
       "desc": "Composable raíz de la aplicación: NavHost con las rutas splash, auth y shell y transición de fundido"
@@ -994,7 +997,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/viewmodel/SettingsViewModel.kt",
       "id": "settings.viewmodel",
       "kind": "component",
-      "limit": 145,
+      "limit": 165,
       "contract": "state: StateFlow<SettingsUiState>",
       "relates": [
         "settings.uistate",
@@ -2521,9 +2524,9 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/local/UserSessionStore.kt",
       "id": "data.local.session",
       "kind": "util",
-      "limit": 90,
-      "contract": "store: UserSessionStore, UserSessionData",
-      "desc": "Almacen reactivo de sesion institucional y beneficios activos por rol con StateFlow y Room-ready",
+      "limit": 160,
+      "contract": "store: UserSessionStore, UserSessionData, UserPreferencesData",
+      "desc": "Almacen reactivo y persistente en SharedPreferences de sesion institucional, rol y preferencias de usuario",
       "relates": [
         "feature.auth.model"
       ]

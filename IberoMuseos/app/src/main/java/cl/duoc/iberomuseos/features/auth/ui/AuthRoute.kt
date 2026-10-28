@@ -56,7 +56,7 @@ fun AuthRoute(
         onSwitchMode = viewModel::onSwitchMode,
         onSubmit = viewModel::onSubmit,
         onGuestContinue = {
-            UserSessionStore.clearSession()
+            UserSessionStore.clearSession(asGuest = true)
             onAuthSuccess()
         },
         onSimulateDelay = viewModel::onSimulatedDelay,

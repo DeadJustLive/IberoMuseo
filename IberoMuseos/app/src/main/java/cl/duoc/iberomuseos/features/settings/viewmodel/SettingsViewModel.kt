@@ -1,7 +1,7 @@
 // @pca:start
 // @id(settings.viewmodel)
 // @kind(component)
-// @limit(lines: 145)
+// @limit(lines: 165)
 // @contract(state: StateFlow<SettingsUiState>)
 // @relates(settings.uistate)
 // @relates(settings.sampledata)
@@ -40,17 +40,32 @@ import kotlinx.coroutines.withContext
 
 class SettingsViewModel : ViewModel() {
 
+    private val initialPrefs = UserSessionStore.preferencesFlow.value
+    private val initialSession = UserSessionStore.sessionFlow.value
+
     private val _uiState = MutableStateFlow(
         SettingsUiState(
-            profile = SettingsSampleData.profile,
-            shippingData = SettingsSampleData.shippingData,
-            unitSystem = SettingsSampleData.defaultUnitSystem,
-            notificationsEnabled = SettingsSampleData.NOTIFICATIONS_ENABLED_DEFAULT,
+            profile = SettingsSampleData.profile.copy(
+                name = initialSession.userName,
+                email = initialSession.userEmail,
+                phone = initialSession.phone,
+                initials = calculateInitials(initialSession.userName),
+            ),
+            shippingData = PersonalShippingData(
+                street = initialPrefs.shippingStreet,
+                number = initialPrefs.shippingNumber,
+                city = initialPrefs.shippingCity,
+                region = initialPrefs.shippingRegion,
+                phone = initialPrefs.shippingPhone,
+            ),
+            unitSystem = UnitSystem.entries.firstOrNull { it.name == initialPrefs.unitSystemName }
+                ?: SettingsSampleData.defaultUnitSystem,
+            notificationsEnabled = initialPrefs.notificationsEnabled,
             isDebugBuild = BuildConfig.DEBUG,
             appVersion = BuildConfig.VERSION_NAME,
             buildLabel = SettingsSampleData.BUILD_LABEL,
             selectedLanguage = SettingsLanguageOption.entries.firstOrNull {
-                it.code == LanguageManager.current.code
+                it.code == initialPrefs.languageCode
             } ?: SettingsLanguageOption.ES,
         ),
     )
@@ -62,6 +77,7 @@ class SettingsViewModel : ViewModel() {
                 profile = current.profile.copy(
                     name = session.userName,
                     email = session.userEmail,
+                    phone = session.phone,
                     role = if (session.institutionOrUniversity.isNotBlank()) {
                         "${session.role.label} · ${session.institutionOrUniversity}"
                     } else {
@@ -75,12 +91,14 @@ class SettingsViewModel : ViewModel() {
 
     fun onNotificationsChange(enabled: Boolean) {
         _uiState.update { it.copy(notificationsEnabled = enabled) }
+        UserSessionStore.updatePreferences { copy(notificationsEnabled = enabled) }
     }
 
     fun onLanguageChange(language: SettingsLanguageOption) {
         _uiState.update { it.copy(selectedLanguage = language) }
         val target = AppLanguage.entries.firstOrNull { it.code == language.code } ?: AppLanguage.ES
         LanguageManager.setLanguage(target)
+        UserSessionStore.updatePreferences { copy(languageCode = language.code) }
     }
 
     fun updateProfile(name: String, role: String, email: String, phone: String) {
@@ -96,6 +114,7 @@ class SettingsViewModel : ViewModel() {
                 ),
             )
         }
+        UserSessionStore.updateProfileDetails(name = name, email = email, phone = phone)
     }
 
     fun updateShippingData(street: String, number: String, city: String, region: String, phone: String) {
@@ -110,16 +129,27 @@ class SettingsViewModel : ViewModel() {
                 ),
             )
         }
+        UserSessionStore.updatePreferences {
+            copy(
+                shippingStreet = street,
+                shippingNumber = number,
+                shippingCity = city,
+                shippingRegion = region,
+                shippingPhone = phone,
+            )
+        }
     }
 
     fun updateUnitSystem(unit: UnitSystem) {
         _uiState.update { it.copy(unitSystem = unit) }
+        UserSessionStore.updatePreferences { copy(unitSystemName = unit.name) }
     }
 
     fun resetData(context: Context, onResetDone: () -> Unit = {}) {
         viewModelScope.launch {
             CartSessionStore.clear()
-            UserSessionStore.clearSession()
+            UserSessionStore.resetAllToDefaults()
+            LanguageManager.setLanguage(AppLanguage.ES)
             _uiState.update {
                 it.copy(
                     profile = SettingsSampleData.profile,
