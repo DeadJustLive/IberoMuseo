@@ -9,6 +9,7 @@
     <string name="nav_cart">Carrinho</string>
     <string name="nav_favorites">Meus Favoritos</string>
     <string name="nav_checkout">Pagamento</string>
+    <string name="destination_podcast">Podcast Patrimonial</string>
     <string name="home_brand_name">Museu dos Museus</string>
     <string name="home_logo_content_description">Logotipo do Museu dos Museus</string>
     <string name="home_cart_content_description">Carrinho de compras</string>

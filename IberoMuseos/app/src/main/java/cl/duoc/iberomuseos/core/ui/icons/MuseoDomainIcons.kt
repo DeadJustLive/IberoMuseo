@@ -130,4 +130,12 @@ object MuseoDomainIcons {
             moveTo(8f, 12.8f); lineTo(16f, 17.2f)
         }
     }
+
+    val Logout: ImageVector by lazy {
+        buildIcon("Logout") {
+            moveTo(9f, 21f); lineTo(5f, 21f); lineTo(5f, 3f); lineTo(9f, 3f)
+            moveTo(16f, 17f); lineTo(21f, 12f); lineTo(16f, 7f)
+            moveTo(21f, 12f); lineTo(9f, 12f)
+        }
+    }
 }

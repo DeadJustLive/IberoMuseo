@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockup Accesible: Carrito con Envío Integrado · IberoMuseos</title>
+  <link rel="stylesheet" href="../_tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0F0E13;
+      color: #E6E1E5;
+      font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
+      padding: 32px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+    .header-info {
+      text-align: center;
+      max-width: 720px;
+      background: #1C1B1F;
+      padding: 20px 24px;
+      border-radius: 20px;
+      border: 1px solid #332D41;
+    }
+    .header-info h1 {
+      color: #D0BCFF;
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .header-info p {
+      color: #CAC4D0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .a11y-legend {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .legend-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .legend-physical {
+      background: #33254B;
+      border: 1.5px solid #D0BCFF;
+      color: #EADDFF;
+    }
+    .legend-virtual {
+      background: #14352B;
+      border: 1.5px solid #68D391;
+      color: #9AE6B4;
+    }
+
+    .mockup-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 36px;
+      justify-content: center;
+    }
+    .phone {
+      width: 390px;
+      background: #141318;
+      border: 3px solid #49454F;
+      border-radius: 44px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      height: 840px;
+      position: relative;
+    }
+    .status-bar {
+      height: 38px;
+      background: #1C1B1F;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #CAC4D0;
+      border-bottom: 1px solid #2B2930;
+    }
+    .top-bar {
+      background: #1C1B1F;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #332D41;
+    }
+    .top-bar-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .scroll-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ── Tarjetas con Feedback de Alto Contraste y Franjas Visuales ── */
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #938F99;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    /* Tarjeta Física: Franja Lila Gruesa + Fondo Especial */
+    .item-card-physical {
+      background: #231E2E;
+      border: 1px solid #4F378B;
+      border-left: 6px solid #D0BCFF; /* Franja visual conectora */
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    /* Tarjeta Virtual: Franja Verde Menta */
+    .item-card-virtual {
+      background: #172420;
+      border: 1px solid #234E40;
+      border-left: 6px solid #68D391; /* Franja visual conectora */
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      width: fit-content;
+      letter-spacing: 0.3px;
+    }
+    .pill-physical {
+      background: #4F378B;
+      color: #FFFFFF;
+      border: 1px solid #D0BCFF;
+    }
+    .pill-virtual {
+      background: #1C4D3B;
+      color: #FFFFFF;
+      border: 1px solid #68D391;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1C1B1F;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid #49454F;
+    }
+    .stepper-btn {
+      background: transparent;
+      border: none;
+      color: #D0BCFF;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Bloque Despacho Integrado (Mismo Borde Lila Conector) ── */
+    .shipping-section {
+      background: #201A29;
+      border: 2px solid #D0BCFF; /* Hace match directo con la franja de los ítems físicos */
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(79, 55, 139, 0.25);
+    }
+    .shipping-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .shipping-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #EADDFF;
+    }
+    .shipping-included-box {
+      background: #2D233E;
+      border: 1px dashed #D0BCFF;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .shipping-included-title {
+      font-weight: 700;
+      color: #D0BCFF;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .courier-option {
+      background: #141318;
+      border: 1.5px solid #49454F;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .courier-option:hover {
+      border-color: #D0BCFF;
+    }
+    .courier-option.selected {
+      border: 2px solid #D0BCFF;
+      background: #32254C;
+    }
+    .courier-radio {
+      font-size: 16px;
+      margin-right: 8px;
+      color: #D0BCFF;
+    }
+    .courier-name { font-size: 14px; font-weight: 700; color: #FFFFFF; }
+    .courier-eta { font-size: 12px; color: #CAC4D0; margin-top: 1px; }
+    .courier-price { font-size: 15px; font-weight: 800; color: #D0BCFF; }
+
+    /* Resumen de totales */
+    .summary-card {
+      background: #1C1B1F;
+      border: 1px solid #49454F;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #CAC4D0;
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 800;
+      color: #FFFFFF;
+      border-top: 1px solid #49454F;
+      padding-top: 12px;
+      margin-top: 4px;
+    }
+    .summary-total .total-amount {
+      color: #D0BCFF;
+    }
+    .btn-checkout {
+      background: #D0BCFF;
+      color: #21005D;
+      border: none;
+      border-radius: 28px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 4px 14px rgba(208, 188, 255, 0.3);
+      margin-top: 6px;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      height: 66px;
+      background: #1C1B1F;
+      border-top: 1px solid #332D41;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 8px;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #CAC4D0;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-item.active {
+      color: #D0BCFF;
+      font-weight: 800;
+    }
+    .nav-icon {
+      font-size: 20px;
+      position: relative;
+    }
+    .nav-badge {
+      position: absolute;
+      top: -4px;
+      right: -12px;
+      background: #E23636;
+      color: white;
+      border-radius: 10px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-info">
+    <h1>♿ Feedback Visual Accesible: Despacho Integrado en Carrito</h1>
+    <p>
+      Para garantizar que cualquier persona con baja visión o daltonismo identifique sin dudar qué ítems generan flete físico, implementamos <strong>doble codificación (ícono + texto explícito)</strong>, una <strong>franja lateral lila conectora</strong> que une visualmente los ítems físicos con la tarjeta de despacho, y un <strong>cuadro de desglose de encomienda</strong>.
+    </p>
+    <div class="a11y-legend">
+      <div class="legend-tag legend-physical">
+        <span>▌</span> 📦 Franja Lila: Genera Flete Físico
+      </div>
+      <div class="legend-tag legend-virtual">
+        <span>▌</span> 💻 Franja Verde: 100% Digital / Sin Flete
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup-container">
+
+    <!-- TELÉFONO 1: CARRITO MIXTO -->
+    <div>
+      <div style="text-align:center; margin-bottom:10px; font-size:14px; font-weight:700; color:#D0BCFF;">
+        VISTA A: Carrito Mixto (Cursos + Encomienda Física)
+      </div>
+      <div class="phone">
+        <div class="status-bar">
+          <span>20:45</span>
+          <span>✈ Modo Avión</span>
+          <span>100% 🔋</span>
+        </div>
+        <div class="top-bar">
+          <span class="top-bar-title">Mi Carrito</span>
+          <span style="font-size:13px; font-weight:600; color:#D0BCFF; cursor:pointer;">Vaciar</span>
+        </div>
+
+        <div class="scroll-content">
+          
+          <!-- SECCIÓN 1: ÍTEMS VIRTUALES -->
+          <div class="section-label">🌐 Cursos y Formación Virtual</div>
+          
+          <div class="item-card-virtual">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <span class="pill-badge pill-virtual">💻 FORMACIÓN DIGITAL · 0 KG FLETE</span>
+                <div style="font-weight:700; font-size:15px; margin-top:6px;">Curso: Museografía Contemporánea</div>
+                <div style="font-size:12px; color:#A0AEC0; margin-top:2px;">Aula Virtual · Acceso Inmediato</div>
+              </div>
+              <button class="delete-btn" onclick="alert('Ítem eliminado del carrito')" title="Eliminar ítem" style="background:transparent; border:none; color:#F2B8B5; cursor:pointer; font-size:18px; padding:2px 6px; border-radius:6px;">🗑️</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+              <div style="font-size:11px; color:#68D391; font-weight:600;">✓ Este ítem no requiere despacho físico ($0)</div>
+              <div style="font-weight:800; font-size:16px; color:#FFFFFF;">$45.000</div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 2: ÍTEMS FÍSICOS -->
+          <div class="section-label">📦 Productos con Despacho a Domicilio</div>
+
+          <div class="item-card-physical">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <span class="pill-badge pill-physical">📦 REQUIERE ENVÍO FÍSICO · 1.20 KG C/U</span>
+                <div style="font-weight:700; font-size:15px; margin-top:6px;">Papel Japón Libre de Ácido</div>
+                <div style="font-size:12px; color:#C4B5FD; margin-top:2px;">100 pliegos · Fibra Kozo pH neutro</div>
+              </div>
+              <button class="delete-btn" onclick="alert('Ítem eliminado del carrito')" title="Eliminar ítem" style="background:transparent; border:none; color:#F2B8B5; cursor:pointer; font-size:18px; padding:2px 6px; border-radius:6px;">🗑️</button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+              <div class="stepper">
+                <button class="stepper-btn" onclick="updateQty(-1)">−</button>
+                <span id="qty-label" style="font-weight:700; font-size:14px; min-width:20px; text-align:center;">2</span>
+                <button class="stepper-btn" onclick="updateQty(1)">+</button>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:800; font-size:16px; color:#FFFFFF;">$56.000</div>
+                <div style="font-size:11px; font-weight:700; color:#EADDFF;">
+                  Subtotal peso: <span id="weight-subtotal" style="color:#D0BCFF;">2.40 kg</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 3: DESPACHO CONECTADO VISUALMENTE -->
+          <div class="shipping-section" id="shipping-card">
+            <div class="shipping-header">
+              <div class="shipping-title">
+                <span style="font-size:20px;">🚚</span>
+                <span>Despacho y Couriers</span>
+              </div>
+              <span class="pill-badge pill-physical" id="badge-total-weight">2.40 KG FÍSICO</span>
+            </div>
+
+            <!-- CUADRO EXPLICATIVO DE QUÉ SE ESTÁ ENVIANDO -->
+            <div class="shipping-included-box">
+              <div class="shipping-included-title">
+                <span>📦</span> Paquete a despachar a <strong style="color:#FFF;">Chile (Nacional)</strong>:
+              </div>
+              <div style="color:#CAC4D0; margin-left:18px;">
+                • <strong>2×</strong> Papel Japón Libre de Ácido (<span id="box-weight">2.40 kg</span>)
+              </div>
+            </div>
+
+            <!-- COURIER 1 -->
+            <div class="courier-option selected" id="c-starken" onclick="selectCourier('starken', 3980, 'Starken Nacional')">
+              <div style="display:flex; align-items:center;">
+                <span class="courier-radio" id="rad-starken">●</span>
+                <div>
+                  <div class="courier-name">Starken Nacional</div>
+                  <div class="courier-eta">Entrega en 3 a 5 días hábiles</div>
+                </div>
+              </div>
+              <div class="courier-price" id="price-starken">$3.980</div>
+            </div>
+
+            <!-- COURIER 2 -->
+            <div class="courier-option" id="c-chilexpress" onclick="selectCourier('chilexpress', 5040, 'Chilexpress')">
+              <div style="display:flex; align-items:center;">
+                <span class="courier-radio" id="rad-chilexpress">○</span>
+                <div>
+                  <div class="courier-name">Chilexpress Express</div>
+                  <div class="courier-eta">Entrega prioritaria en 1 a 2 días</div>
+                </div>
+              </div>
+              <div class="courier-price" id="price-chilexpress">$5.040</div>
+            </div>
+
+            <!-- COURIER 3 -->
+            <div class="courier-option" id="c-dhl" onclick="selectCourier('dhl', 13920, 'DHL Express')">
+              <div style="display:flex; align-items:center;">
+                <span class="courier-radio" id="rad-dhl">○</span>
+                <div>
+                  <div class="courier-name">DHL Express Iberoamérica</div>
+                  <div class="courier-eta">Internacional en 2 a 4 días</div>
+                </div>
+              </div>
+              <div class="courier-price" id="price-dhl">$13.920</div>
+            </div>
+          </div>
+
+          <!-- RESUMEN FINAL -->
+          <div class="summary-card">
+            <div class="summary-row">
+              <span>Subtotal Cursos y Productos:</span>
+              <span id="sum-subtotal" style="font-weight:600; color:#FFF;">$101.000 CLP</span>
+            </div>
+            <div class="summary-row">
+              <span id="sum-courier-label">Flete Físico (Starken):</span>
+              <span id="sum-shipping-cost" style="font-weight:700; color:#D0BCFF;">+$3.980 CLP</span>
+            </div>
+            <div class="summary-total">
+              <span>Total Final a Pagar:</span>
+              <span class="total-amount" id="sum-total">$104.980 CLP</span>
+            </div>
+            <button class="btn-checkout">Continuar al Pago Seguro</button>
+          </div>
+
+        </div>
+
+        <!-- BARRA INFERIOR DE 5 PESTAÑAS -->
+        <div class="bottom-nav">
+          <div class="nav-item">
+            <div class="nav-icon">🏛️</div>
+            <span>Inicio</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📖</div>
+            <span>Catálogo</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">🧭</div>
+            <span>Mapa</span>
+          </div>
+          <div class="nav-item active">
+            <div class="nav-icon">🛒<span class="nav-badge" id="cart-badge">2</span></div>
+            <span>Carrito</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📄</div>
+            <span>Pedidos</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TELÉFONO 2: SOLO CURSOS DIGITALES -->
+    <div>
+      <div style="text-align:center; margin-bottom:10px; font-size:14px; font-weight:700; color:#68D391;">
+        VISTA B: Carrito Solo Digital (Sin Flete Físico)
+      </div>
+      <div class="phone">
+        <div class="status-bar">
+          <span>20:45</span>
+          <span>✈ Modo Avión</span>
+          <span>100% 🔋</span>
+        </div>
+        <div class="top-bar">
+          <span class="top-bar-title">Mi Carrito</span>
+          <span style="font-size:13px; font-weight:600; color:#D0BCFF;">Vaciar</span>
+        </div>
+
+        <div class="scroll-content">
+          <div class="section-label">🌐 Cursos y Formación Virtual</div>
+
+          <div class="item-card-virtual">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <span class="pill-badge pill-virtual">💻 FORMACIÓN DIGITAL · 0 KG FLETE</span>
+                <div style="font-weight:700; font-size:15px; margin-top:6px;">Diplomado: Documentación Patrimonial</div>
+                <div style="font-size:12px; color:#A0AEC0; margin-top:2px;">60 horas cronológicas · Aula Virtual</div>
+              </div>
+              <div style="font-weight:800; font-size:16px; color:#FFFFFF;">$65.000</div>
+            </div>
+            <div style="font-size:11px; color:#68D391; font-weight:600;">✓ Matrícula digital directa · Sin envío</div>
+          </div>
+
+          <!-- BLOQUE VERDE DE EXENCIÓN -->
+          <div style="background:#132D24; border:2px solid #68D391; border-radius:18px; padding:18px; display:flex; gap:14px; align-items:center;">
+            <div style="font-size:30px; background:#1C4D3B; width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#68D391;">
+              ✓
+            </div>
+            <div>
+              <div style="font-weight:800; color:#9AE6B4; font-size:15px;">Modalidad Digital Exenta de Envío</div>
+              <div style="font-size:12px; color:#CBD5E0; margin-top:3px; line-height:1.4;">
+                Tu compra contiene exclusivamente cursos en línea. Se habilitarán de inmediato en tu cuenta sin ningún costo de despacho.
+              </div>
+            </div>
+          </div>
+
+          <!-- RESUMEN FINAL -->
+          <div class="summary-card">
+            <div class="summary-row">
+              <span>Subtotal Cursos:</span>
+              <span style="font-weight:600; color:#FFF;">$65.000 CLP</span>
+            </div>
+            <div class="summary-row">
+              <span>Costo de Despacho:</span>
+              <span style="font-weight:700; color:#68D391;">$0 CLP (Exento)</span>
+            </div>
+            <div class="summary-total">
+              <span>Total Final a Pagar:</span>
+              <span class="total-amount" style="color:#68D391;">$65.000 CLP</span>
+            </div>
+            <button class="btn-checkout" style="background:#68D391; color:#0F291E;">Continuar al Pago Seguro</button>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item">
+            <div class="nav-icon">🏛️</div>
+            <span>Inicio</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📖</div>
+            <span>Catálogo</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">🧭</div>
+            <span>Mapa</span>
+          </div>
+          <div class="nav-item active">
+            <div class="nav-icon">🛒<span class="nav-badge">1</span></div>
+            <span>Carrito</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📄</div>
+            <span>Pedidos</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let physicalQty = 2;
+    const unitPrice = 28000;
+    const coursePrice = 45000;
+    const unitWeight = 1.20;
+    let selectedCourier = 'starken';
+    let courierShippingCost = 3980;
+    let courierName = 'Starken Nacional';
+
+    function updateQty(delta) {
+      physicalQty = Math.max(1, Math.min(20, physicalQty + delta));
+      document.getElementById('qty-label').innerText = physicalQty;
+      
+      const totalPhysicalPrice = physicalQty * unitPrice;
+      const totalWeight = (physicalQty * unitWeight).toFixed(2);
+      
+      document.getElementById('weight-subtotal').innerText = totalWeight + ' kg';
+      document.getElementById('badge-total-weight').innerText = totalWeight + ' KG FÍSICO';
+      document.getElementById('box-weight').innerText = totalWeight + ' kg';
+
+      // Calcular cotizaciones según reglas oficiales
+      const w = parseFloat(totalWeight);
+      const starkenCost = Math.round(3500 + (w * 200));
+      const chilexpressCost = Math.round(4200 + (w * 350));
+      const dhlCost = Math.round(12000 + (w * 800));
+
+      document.getElementById('price-starken').innerText = '$' + starkenCost.toLocaleString('es-CL');
+      document.getElementById('price-chilexpress').innerText = '$' + chilexpressCost.toLocaleString('es-CL');
+      document.getElementById('price-dhl').innerText = '$' + dhlCost.toLocaleString('es-CL');
+
+      if (selectedCourier === 'starken') courierShippingCost = starkenCost;
+      else if (selectedCourier === 'chilexpress') courierShippingCost = chilexpressCost;
+      else if (selectedCourier === 'dhl') courierShippingCost = dhlCost;
+
+      const subtotalTotal = coursePrice + totalPhysicalPrice;
+      document.getElementById('sum-subtotal').innerText = '$' + subtotalTotal.toLocaleString('es-CL') + ' CLP';
+      document.getElementById('sum-shipping-cost').innerText = '+$' + courierShippingCost.toLocaleString('es-CL') + ' CLP';
+      document.getElementById('sum-total').innerText = '$' + (subtotalTotal + courierShippingCost).toLocaleString('es-CL') + ' CLP';
+      document.getElementById('cart-badge').innerText = (physicalQty + 1).toString();
+    }
+
+    function selectCourier(id, cost, name) {
+      selectedCourier = id;
+      courierName = name;
+      
+      ['starken', 'chilexpress', 'dhl'].forEach(c => {
+        document.getElementById('c-' + c).classList.remove('selected');
+        document.getElementById('rad-' + c).innerText = '○';
+      });
+
+      document.getElementById('c-' + id).classList.add('selected');
+      document.getElementById('rad-' + id).innerText = '●';
+      
+      // Tomar el costo actual calculado
+      const totalWeight = parseFloat((physicalQty * unitWeight).toFixed(2));
+      let currentCost = 0;
+      if (id === 'starken') currentCost = Math.round(3500 + (totalWeight * 200));
+      else if (id === 'chilexpress') currentCost = Math.round(4200 + (totalWeight * 350));
+      else if (id === 'dhl') currentCost = Math.round(12000 + (totalWeight * 800));
+      courierShippingCost = currentCost;
+
+      document.getElementById('sum-courier-label').innerText = 'Flete Físico (' + name.split(' ')[0] + '):';
+      document.getElementById('sum-shipping-cost').innerText = '+$' + courierShippingCost.toLocaleString('es-CL') + ' CLP';
+
+      const totalPhysicalPrice = physicalQty * unitPrice;
+      const subtotalTotal = coursePrice + totalPhysicalPrice;
+      document.getElementById('sum-total').innerText = '$' + (subtotalTotal + courierShippingCost).toLocaleString('es-CL') + ' CLP';
+    }
+  </script>
+
+</body>
+</html>

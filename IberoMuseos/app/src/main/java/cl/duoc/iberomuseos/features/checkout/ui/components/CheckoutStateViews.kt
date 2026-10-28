@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.core.ui.components.LottieOrderSuccessAnimation
 import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.checkout.ui.CheckoutUiState
 
@@ -75,7 +76,7 @@ fun CheckoutConfirmedView(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
-            Icon(imageVector = MuseoIcons.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(48.dp))
+            LottieOrderSuccessAnimation(modifier = Modifier.size(64.dp))
             Text(text = "¡Pedido Confirmado!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Text(text = "Código de pedido ${state.orderCode} registrado exitosamente.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Text(text = "${formatCheckoutClp(state.totalClp)} · ${state.courierName}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)

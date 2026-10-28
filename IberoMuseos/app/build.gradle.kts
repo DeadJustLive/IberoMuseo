@@ -23,7 +23,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -108,6 +108,12 @@ dependencies {
 
     // Corrutinas
     implementation(libs.kotlinx.coroutines.android)
+
+    // Decodificador óptico de códigos QR y de barras 100% offline
+    implementation("com.google.zxing:core:3.5.3")
+
+    // Animaciones vectoriales Lottie
+    implementation("com.airbnb.android:lottie-compose:6.6.0")
 
     // Pruebas unitarias en JVM
     testImplementation(libs.junit)

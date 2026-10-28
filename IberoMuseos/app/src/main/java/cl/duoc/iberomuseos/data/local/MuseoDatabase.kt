@@ -22,7 +22,7 @@ import androidx.room.RoomDatabase
         CartItemEntity::class,
         OrderEntity::class,
     ],
-    version = 1,
+    version = 3,
     exportSchema = false,
 )
 abstract class MuseoDatabase : RoomDatabase() {

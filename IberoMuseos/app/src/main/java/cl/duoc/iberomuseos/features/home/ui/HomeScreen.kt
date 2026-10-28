@@ -1,8 +1,8 @@
 // @pca:start
 // @id(home.screen)
 // @kind(component)
-// @limit(lines: 190)
-// @contract(composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier)
+// @limit(lines: 240)
+// @contract(composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier, recentlyViewed, onOpenItemDetail, onNavigateToCategory))
 // @relates(home.uistate)
 // @relates(home.models)
 // @relates(home.sampledata)
@@ -10,9 +10,12 @@
 // @relates(home.activeordercard)
 // @relates(home.featuredcoursecard)
 // @relates(home.recentlyviewed)
+// @relates(feature.catalog.model)
 // @relates(feature.shell.destination)
+// @relates(data.local.session)
+// @relates(feature.auth.benefits.dialog)
 // @relates(core.theme)
-// @desc(Pantalla de inicio stateless: cuatro paneles de acceso, slot de pedido o destacado, vistos recientemente y estados Loading/Empty/Error)
+// @desc(Pantalla de inicio stateless: paneles de acceso, slot de pedido o destacado, modal de beneficios por rol y vistos recientemente)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.ui
 
@@ -29,6 +32,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -36,14 +43,20 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.data.local.UserSessionStore
+import cl.duoc.iberomuseos.features.auth.ui.components.RoleBenefitsWelcomeDialog
+import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.home.data.HomeSampleData
+import cl.duoc.iberomuseos.features.home.model.HomePanel
 import cl.duoc.iberomuseos.features.home.model.RecentItemKind
 import cl.duoc.iberomuseos.features.home.model.RecentlyViewedItem
 import cl.duoc.iberomuseos.features.home.ui.components.ActiveOrderCard
 import cl.duoc.iberomuseos.features.home.ui.components.ArtPanel
 import cl.duoc.iberomuseos.features.home.ui.components.FeaturedCourseCard
+import cl.duoc.iberomuseos.features.home.ui.components.OrdersAccessCard
 import cl.duoc.iberomuseos.features.home.ui.components.RecentlyViewedSection
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
@@ -59,7 +72,18 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     recentlyViewed: List<RecentlyViewedItem> = HomeSampleData.recentlyViewedFlow.value,
     onOpenItemDetail: (String) -> Unit = { onNavigateTo(Destination.CATALOG) },
+    onNavigateToCategory: (CatalogCategory) -> Unit = {},
 ) {
+    val session by UserSessionStore.sessionFlow.collectAsStateWithLifecycle()
+    var showBenefitsDialog by rememberSaveable { mutableStateOf(session.hasDiscount) }
+
+    if (showBenefitsDialog && session.hasDiscount) {
+        RoleBenefitsWelcomeDialog(
+            session = session,
+            onDismiss = { showBenefitsDialog = false },
+        )
+    }
+
     when (uiState) {
         HomeUiState.Loading -> Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
@@ -78,6 +102,7 @@ fun HomeScreen(
             recentlyViewed = recentlyViewed,
             onNavigateTo = onNavigateTo,
             onOpenItemDetail = onOpenItemDetail,
+            onNavigateToCategory = onNavigateToCategory,
             modifier = modifier,
         )
     }
@@ -89,9 +114,19 @@ private fun HomeContent(
     recentlyViewed: List<RecentlyViewedItem>,
     onNavigateTo: (Destination) -> Unit,
     onOpenItemDetail: (String) -> Unit,
+    onNavigateToCategory: (CatalogCategory) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val panels = state.panels
+    val onPanelClick: (HomePanel) -> Unit = { panel ->
+        val target = panel.targetCategory
+        if (target != null) {
+            onNavigateToCategory(target)
+        } else {
+            onNavigateTo(panel.destination)
+        }
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(spacing.md),
@@ -99,12 +134,12 @@ private fun HomeContent(
     ) {
         panels.getOrNull(0)?.let { hero ->
             item(key = "hero") {
-                ArtPanel(panel = hero, onClick = { onNavigateTo(hero.destination) }, panelHeight = HERO_PANEL_HEIGHT)
+                ArtPanel(panel = hero, onClick = { onPanelClick(hero) }, panelHeight = HERO_PANEL_HEIGHT)
             }
         }
         panels.getOrNull(1)?.let { wide ->
             item(key = "wide") {
-                ArtPanel(panel = wide, onClick = { onNavigateTo(wide.destination) }, panelHeight = WIDE_PANEL_HEIGHT)
+                ArtPanel(panel = wide, onClick = { onPanelClick(wide) }, panelHeight = WIDE_PANEL_HEIGHT)
             }
         }
         val dualPanels = panels.drop(2).take(2)
@@ -114,7 +149,7 @@ private fun HomeContent(
                     dualPanels.forEach { panel ->
                         ArtPanel(
                             panel = panel,
-                            onClick = { onNavigateTo(panel.destination) },
+                            onClick = { onPanelClick(panel) },
                             panelHeight = COMPACT_PANEL_HEIGHT,
                             compact = true,
                             modifier = Modifier.weight(1f),
@@ -123,14 +158,27 @@ private fun HomeContent(
                 }
             }
         }
+        val extraPanels = panels.drop(4)
+        extraPanels.forEachIndexed { index, extraPanel ->
+            item(key = "extra_panel_${extraPanel.destination.route}_$index") {
+                ArtPanel(
+                    panel = extraPanel,
+                    onClick = { onPanelClick(extraPanel) },
+                    panelHeight = WIDE_PANEL_HEIGHT,
+                )
+            }
+        }
         item(key = "highlight") {
             val order = state.activeOrder
             if (order != null) {
                 ActiveOrderCard(order = order, onClick = { onNavigateTo(Destination.ORDERS) })
             } else {
-                state.featuredCourse?.let { course ->
-                    FeaturedCourseCard(course = course, onClick = { onNavigateTo(Destination.CATALOG) })
-                }
+                OrdersAccessCard(onClick = { onNavigateTo(Destination.ORDERS) })
+            }
+        }
+        state.featuredCourse?.let { course ->
+            item(key = "featured_course") {
+                FeaturedCourseCard(course = course, onClick = { onNavigateTo(Destination.CATALOG) })
             }
         }
         if (recentlyViewed.isNotEmpty()) {

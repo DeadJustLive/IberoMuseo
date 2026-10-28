@@ -33,7 +33,9 @@ sealed interface AuthUiState {
     data class Authenticated(
         val userName: String,
         val userEmail: String,
-        val role: UserRole
+        val role: UserRole,
+        val institutionOrUniversity: String = "",
+        val careerOrId: String = "",
     ) : AuthUiState
 }
 
@@ -42,5 +44,11 @@ fun AuthUiState.currentForm(): AuthFormState = when (this) {
     is AuthUiState.Idle -> form
     is AuthUiState.Loading -> form
     is AuthUiState.Error -> form
-    is AuthUiState.Authenticated -> AuthFormState(fullName = userName, email = userEmail, selectedRole = role)
+    is AuthUiState.Authenticated -> AuthFormState(
+        fullName = userName,
+        email = userEmail,
+        selectedRole = role,
+        institutionOrUniversity = institutionOrUniversity,
+        careerOrId = careerOrId,
+    )
 }

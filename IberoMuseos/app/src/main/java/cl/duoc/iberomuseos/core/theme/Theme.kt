@@ -7,10 +7,7 @@
 // @relates(core.theme.type)
 // @relates(core.theme.shape)
 // @relates(core.theme.spacing)
-// @relates(core.i18n.language)
-// @relates(core.i18n.strings)
-// @relates(core.i18n.translations)
-// @desc(Tema dark-only global que provee colores, formas, espaciado, diccionario multi-idioma LocalAppStrings y tipografía adaptativa por idioma)
+// @desc(Tema dark-only global que orquesta color, tipografía, formas y espaciado de la marca)
 // @pca:end
 package cl.duoc.iberomuseos.core.theme
 

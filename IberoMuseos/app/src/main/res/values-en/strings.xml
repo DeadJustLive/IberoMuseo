@@ -9,6 +9,7 @@
     <string name="nav_cart">Cart</string>
     <string name="nav_favorites">My Favorites</string>
     <string name="nav_checkout">Checkout</string>
+    <string name="destination_podcast">Heritage Podcast</string>
     <string name="home_brand_name">Museum of Museums</string>
     <string name="home_logo_content_description">Museum of Museums Logo</string>
     <string name="home_cart_content_description">Shopping cart</string>

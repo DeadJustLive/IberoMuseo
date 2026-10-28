@@ -1,22 +1,25 @@
 // @pca:start
 // @id(feature.auth.screen)
 // @kind(component)
-// @limit(lines: 175)
+// @limit(lines: 260)
 // @contract(composable: AuthScreen(uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onGuestContinue, onSimulateDelay, onSimulateError, onResetState, modifier)
 // @relates(feature.auth.state)
 // @relates(feature.auth.model)
 // @relates(feature.auth.components)
+// @relates(core.ui.icons)
 // @relates(core.theme)
 // @desc(Pantalla stateless de Login y Registro con bloqueo CMP-EVT-01 durante carga, errores por campo y modo invitado de laboratorio)
 // @pca:end
 package cl.duoc.iberomuseos.features.auth.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -32,10 +35,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.auth.model.AuthMode
 import cl.duoc.iberomuseos.features.auth.model.UserRole
 import cl.duoc.iberomuseos.features.auth.ui.components.AuthBrandHeader
@@ -60,7 +66,9 @@ fun AuthScreen(
     onSimulateDelay: () -> Unit,
     onSimulateError: () -> Unit,
     onResetState: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onInstitutionOrUniversityChange: (String) -> Unit = {},
+    onCareerOrIdChange: (String) -> Unit = {},
 ) {
     val form = uiState.currentForm()
     val isLoading = uiState is AuthUiState.Loading
@@ -88,8 +96,10 @@ fun AuthScreen(
                             value = form.fullName,
                             onValueChange = onNameChange,
                             enabled = !isLoading,
+                            isError = form.fullNameError != null,
                             label = { Text("Nombre completo (Sintético)") },
                             placeholder = { Text("Dra. Elena Valdivieso") },
+                            supportingText = form.fullNameError?.let { err -> { Text(err) } },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -106,6 +116,45 @@ fun AuthScreen(
                     )
                     if (form.mode == AuthMode.REGISTER) {
                         AuthRoleSelector(selectedRole = form.selectedRole, enabled = !isLoading, onRoleSelect = onRoleSelect)
+
+                        AnimatedVisibility(visible = form.selectedRole != UserRole.GENERAL) {
+                            Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                                val (label1, placeholder1) = when (form.selectedRole) {
+                                    UserRole.STUDENT -> "Universidad / Instituto" to "ej. Duoc UC"
+                                    UserRole.RESEARCHER -> "Centro o Museo de Afiliación" to "ej. CNCR / MNBA"
+                                    UserRole.INSTITUTION -> "Nombre Oficial de la Institución" to "ej. Museo Histórico Nacional"
+                                    UserRole.GENERAL -> "" to ""
+                                }
+                                val (label2, placeholder2) = when (form.selectedRole) {
+                                    UserRole.STUDENT -> "Carrera o N° Matrícula" to "ej. Licenciatura en Arte / 202611"
+                                    UserRole.RESEARCHER -> "Código ORCID o Registro ICOM" to "ej. 0000-0002-1825-0097"
+                                    UserRole.INSTITUTION -> "RUT o Identificador Institucional" to "ej. 65.123.456-7"
+                                    UserRole.GENERAL -> "" to ""
+                                }
+                                OutlinedTextField(
+                                    value = form.institutionOrUniversity,
+                                    onValueChange = onInstitutionOrUniversityChange,
+                                    enabled = !isLoading,
+                                    isError = form.institutionOrUniversityError != null,
+                                    label = { Text(label1) },
+                                    placeholder = { Text(placeholder1) },
+                                    supportingText = form.institutionOrUniversityError?.let { err -> { Text(err) } },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                OutlinedTextField(
+                                    value = form.careerOrId,
+                                    onValueChange = onCareerOrIdChange,
+                                    enabled = !isLoading,
+                                    isError = form.careerOrIdError != null,
+                                    label = { Text(label2) },
+                                    placeholder = { Text(placeholder2) },
+                                    supportingText = form.careerOrIdError?.let { err -> { Text(err) } },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
                     }
                     OutlinedTextField(
                         value = form.password,
@@ -123,7 +172,9 @@ fun AuthScreen(
                             value = form.confirmPassword,
                             onValueChange = onConfirmPasswordChange,
                             enabled = !isLoading,
+                            isError = form.confirmPasswordError != null,
                             label = { Text("Confirmar contraseña") },
+                            supportingText = form.confirmPasswordError?.let { err -> { Text(err) } },
                             visualTransformation = PasswordVisualTransformation(),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -137,6 +188,31 @@ fun AuthScreen(
                     } else {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = onResetState, enabled = !isLoading) { Text("¿Olvidaste tu contraseña?") }
+                        }
+                    }
+                    form.submitErrorBanner?.let { bannerText ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = MaterialTheme.shapes.small
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(spacing.xs)
+                            ) {
+                                Icon(
+                                    imageVector = MuseoIcons.WarningTriangle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = bannerText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
                         }
                     }
                     Button(onClick = onSubmit, enabled = !isLoading, modifier = Modifier.fillMaxWidth()) {

@@ -6,7 +6,7 @@
 // @relates(feature.catalog.detail.body)
 // @relates(feature.catalog.model)
 // @relates(core.theme)
-// @desc(Sub-componentes del Detalle con soporte TalkBack: Banner Capa 8 con liveRegion, selector de cantidad con stateDescription y Ficha Técnica)
+// @desc(Sub-componentes del Detalle: Banner informativo Capa 8, selector de cantidad física y grilla 2x2 de Ficha Técnica)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.detail.components
 

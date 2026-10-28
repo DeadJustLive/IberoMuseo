@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.shell)
 // @kind(component)
-// @limit(lines: 190)
+// @limit(lines: 200)
 // @contract(composable: MuseoShell(modifier)
 // @relates(feature.shell.destination)
 // @relates(feature.shell.brandbar)
@@ -10,16 +10,17 @@
 // @relates(core.notification.helper)
 // @relates(data.local.sync)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(feature.debug.dialog)
 // @relates(feature.scanner.dialog)
+// @relates(feature.shell.offline.dialog)
 // @relates(core.theme)
-// @desc(Shell central con barra inferior River Styx / New Cork, textos multi-idioma, anuncios TalkBack, FAB centrado en Catálogo y modales QA)
+// @desc(Shell central con reinicio directo de pestañas, icono Offline junto al carrito, notificacion Offline, FAB exclusivo en Catalogo y modales QA)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -48,11 +49,15 @@ import cl.duoc.iberomuseos.data.local.OfflineFirstSyncManager
 import cl.duoc.iberomuseos.features.debug.ui.DebugSimulationDialog
 import cl.duoc.iberomuseos.features.scanner.ui.BarcodeScannerDialog
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
+import cl.duoc.iberomuseos.features.shell.ui.components.NotificationsBottomSheet
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MuseoShell(modifier: Modifier = Modifier) {
+fun MuseoShell(
+    modifier: Modifier = Modifier,
+    onLogout: () -> Unit = {},
+) {
     val context = LocalContext.current
     val shellStr = appStrings.shell
     val navController = rememberNavController()
@@ -68,74 +73,75 @@ fun MuseoShell(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     var showDebugDialog by rememberSaveable { mutableStateOf(false) }
     var showScannerDialog by rememberSaveable { mutableStateOf(false) }
+    var showOfflineDialog by rememberSaveable { mutableStateOf(false) }
+    var showNotificationsSheet by rememberSaveable { mutableStateOf(false) }
+    var hasShownOfflineAlert by rememberSaveable { mutableStateOf(false) }
     var catalogResetTrigger by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(isOffline) {
-        if (isOffline) MuseoNotificationHelper.notifyOfflineMode(context) else MuseoNotificationHelper.cancelOfflineNotification(context)
+        if (isOffline) {
+            MuseoNotificationHelper.notifyOfflineMode(context)
+            if (!hasShownOfflineAlert) {
+                showOfflineDialog = true
+                hasShownOfflineAlert = true
+            }
+        } else {
+            MuseoNotificationHelper.cancelOfflineNotification(context)
+            hasShownOfflineAlert = false
+            showOfflineDialog = false
+        }
         OfflineFirstSyncManager.syncCatalogIfNeeded(MuseoDatabase.getInstance(context).catalogDao(), isOffline = isOffline)
     }
 
+    LaunchedEffect(Unit) {
+        ConnectivityObserver.connectionRestoredFlow.collect {
+            snackbarHostState.showSnackbar("✓ Conexión a Internet reestablecida. Catálogo sincronizado.")
+        }
+    }
+
     val navigateToDestination: (Destination) -> Unit = { destination ->
-        if (destination == Destination.CATALOG) catalogResetTrigger++
+        if (destination == Destination.CATALOG && currentDestination == Destination.CATALOG && currentRoute == Destination.CATALOG.route) {
+            catalogResetTrigger++
+        }
         navController.navigateToRootOrSecondary(destination)
     }
 
-    Scaffold(
-        modifier = modifier,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        floatingActionButtonPosition = FabPosition.Center,
-        floatingActionButton = {
-            if (currentRoute == Destination.CATALOG.route && cartCount > 0) {
-                ExtendedFloatingActionButton(
-                    onClick = { navigateToDestination(Destination.CART) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    icon = { Icon(imageVector = MuseoIcons.Cart, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    text = { Text(text = shellStr.viewCartFab(cartCount)) },
+    Box(modifier = modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+            when {
+                isCustomTopBarRoute -> Unit
+                currentDestination == Destination.HOME -> BrandTopBar(
+                    cartCount = cartCount,
+                    isOffline = isOffline,
+                    onCartClick = { navigateToDestination(Destination.CART) },
+                    onOfflineClick = { showOfflineDialog = true },
+                    onSettingsClick = { navigateToDestination(Destination.SETTINGS) },
+                    onNotificationsClick = { showNotificationsSheet = true },
                 )
-            }
-        },
-        topBar = {
-            Column {
-                if (isOffline) {
-                    Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth().a11yLiveAnnouncement(assertive = true)) {
-                        Row(modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                            Icon(imageVector = MuseoIcons.CloudOffline, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(16.dp))
-                            Text(text = shellStr.offlineBanner, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+                !currentDestination.isTopLevel -> TopAppBar(
+                    title = { Text(text = currentDestination.localizedLabel(shellStr), modifier = Modifier.a11yHeader()) },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = shellStr.navBack)
                         }
-                    }
-                }
-                when {
-                    isCustomTopBarRoute -> Unit
-                    currentDestination == Destination.HOME -> BrandTopBar(
-                        cartCount = cartCount,
-                        isOffline = isOffline,
-                        onCartClick = { navigateToDestination(Destination.CART) },
-                        onOfflineClick = { scope.launch { snackbarHostState.showSnackbar(shellStr.offlineSnackbar) } },
-                        onSettingsClick = { navigateToDestination(Destination.SETTINGS) },
-                    )
-                    !currentDestination.isTopLevel -> TopAppBar(
-                        title = { Text(text = currentDestination.localizedLabel(shellStr), modifier = Modifier.a11yHeader()) },
-                        navigationIcon = {
-                            IconButton(onClick = { navController.navigateUp() }) {
-                                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = shellStr.navBack)
-                            }
-                        },
-                    )
-                    else -> TopAppBar(
-                        title = { Text(text = currentDestination.localizedLabel(shellStr), modifier = Modifier.a11yHeader()) },
-                        actions = {
-                            ShellTopBarActions(
-                                cartCount = cartCount,
-                                isOffline = isOffline,
-                                showCartIcon = currentDestination == Destination.CATALOG,
-                                onCartClick = { navigateToDestination(Destination.CART) },
-                                onOfflineClick = { scope.launch { snackbarHostState.showSnackbar(shellStr.offlineSnackbar) } },
-                                onSettingsClick = { navigateToDestination(Destination.SETTINGS) },
-                            )
-                        },
-                    )
-                }
+                    },
+                )
+                else -> TopAppBar(
+                    title = { Text(text = currentDestination.localizedLabel(shellStr), modifier = Modifier.a11yHeader()) },
+                    actions = {
+                        ShellTopBarActions(
+                            cartCount = cartCount,
+                            isOffline = isOffline,
+                            showCartIcon = currentDestination == Destination.CATALOG,
+                            onCartClick = { navigateToDestination(Destination.CART) },
+                            onOfflineClick = { showOfflineDialog = true },
+                            onSettingsClick = { navigateToDestination(Destination.SETTINGS) },
+                            onNotificationsClick = { showNotificationsSheet = true },
+                        )
+                    },
+                )
             }
         },
         bottomBar = {
@@ -147,15 +153,75 @@ fun MuseoShell(modifier: Modifier = Modifier) {
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Destination.topLevelDestinations.forEach { destination ->
-                    NavigationBarItem(
-                        selected = destination == currentDestination && currentRoute == destination.route,
-                        onClick = { navigateToDestination(destination) },
-                        icon = { Icon(imageVector = destination.icon, contentDescription = null) },
-                        label = { Text(text = destination.localizedLabel(shellStr)) },
-                        colors = navColors,
-                    )
-                }
+
+                // 1. HOME
+                NavigationBarItem(
+                    selected = currentDestination == Destination.HOME && currentRoute == Destination.HOME.route,
+                    onClick = { navigateToDestination(Destination.HOME) },
+                    icon = { Icon(imageVector = Destination.HOME.icon, contentDescription = null) },
+                    label = { Text(text = Destination.HOME.localizedLabel(shellStr)) },
+                    colors = navColors,
+                )
+
+                // 2. CATALOG
+                NavigationBarItem(
+                    selected = currentDestination == Destination.CATALOG && currentRoute == Destination.CATALOG.route,
+                    onClick = { navigateToDestination(Destination.CATALOG) },
+                    icon = { Icon(imageVector = Destination.CATALOG.icon, contentDescription = null) },
+                    label = { Text(text = Destination.CATALOG.localizedLabel(shellStr)) },
+                    colors = navColors,
+                )
+
+                // 3. ELEVATED CENTER SCANNER (QR & BARCODE)
+                NavigationBarItem(
+                    selected = showScannerDialog,
+                    onClick = { showScannerDialog = true },
+                    icon = {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary,
+                            shadowElevation = 4.dp,
+                            modifier = Modifier.size(44.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = MuseoIcons.BarcodeScanner,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+                        }
+                    },
+                    label = { Text(text = "Escanear") },
+                    colors = navColors,
+                )
+
+                // 4. MAP
+                NavigationBarItem(
+                    selected = currentDestination == Destination.MAP && currentRoute == Destination.MAP.route,
+                    onClick = { navigateToDestination(Destination.MAP) },
+                    icon = { Icon(imageVector = Destination.MAP.icon, contentDescription = null) },
+                    label = { Text(text = Destination.MAP.localizedLabel(shellStr)) },
+                    colors = navColors,
+                )
+
+                // 5. CART
+                NavigationBarItem(
+                    selected = currentDestination == Destination.CART && currentRoute == Destination.CART.route,
+                    onClick = { navigateToDestination(Destination.CART) },
+                    icon = {
+                        if (cartCount > 0) {
+                            BadgedBox(badge = { Badge { Text(text = cartCount.toString()) } }) {
+                                Icon(imageVector = Destination.CART.icon, contentDescription = null)
+                            }
+                        } else {
+                            Icon(imageVector = Destination.CART.icon, contentDescription = null)
+                        }
+                    },
+                    label = { Text(text = Destination.CART.localizedLabel(shellStr)) },
+                    colors = navColors,
+                )
             }
         },
     ) { innerPadding ->
@@ -166,9 +232,26 @@ fun MuseoShell(modifier: Modifier = Modifier) {
             onOpenDebugPanel = { showDebugDialog = true },
             onOpenScanner = { showScannerDialog = true },
             onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+            onLogout = onLogout,
             modifier = Modifier.fillMaxSize().padding(innerPadding),
         )
     }
+
+    SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .statusBarsPadding()
+            .padding(top = 70.dp, start = spacing.md, end = spacing.md),
+    ) { snackbarData ->
+        Snackbar(
+            snackbarData = snackbarData,
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            shape = MaterialTheme.shapes.medium,
+        )
+    }
+}
 
     if (showDebugDialog) {
         DebugSimulationDialog(
@@ -187,26 +270,30 @@ fun MuseoShell(modifier: Modifier = Modifier) {
             onDismiss = { showScannerDialog = false },
         )
     }
+    if (showOfflineDialog) {
+        OfflineAlertDialog(onDismiss = { showOfflineDialog = false })
+    }
+    if (showNotificationsSheet) {
+        NotificationsBottomSheet(
+            onDismiss = { showNotificationsSheet = false },
+            onNavigateToOrders = { navigateToDestination(Destination.ORDERS) },
+            onNavigateToCatalog = { navigateToDestination(Destination.CATALOG) },
+        )
+    }
 }
 
 private fun Destination.localizedLabel(s: ShellStrings): String = when (this) {
-    Destination.HOME -> s.navHome
-    Destination.CATALOG -> s.navCatalog
-    Destination.MAP -> s.navMap
-    Destination.SHIPPING -> s.navShipping
-    Destination.ORDERS -> s.navOrders
-    Destination.CART -> s.titleCart
-    Destination.FAVORITES -> s.titleFavorites
-    Destination.CHECKOUT -> s.titleCheckout
-    Destination.SETTINGS -> s.titleSettings
+    Destination.HOME -> s.navHome; Destination.CATALOG -> s.navCatalog; Destination.MAP -> s.navMap
+    Destination.SHIPPING -> s.navShipping; Destination.ORDERS -> s.navOrders; Destination.CART -> s.titleCart
+    Destination.FAVORITES -> s.titleFavorites; Destination.CHECKOUT -> s.titleCheckout; Destination.SETTINGS -> s.titleSettings
+    Destination.PODCAST -> "Podcast Patrimonial"
 }
 
 private fun NavHostController.navigateToRootOrSecondary(destination: Destination) {
     if (destination.isTopLevel) {
         navigate(destination.route) {
             popUpTo(graph.findStartDestination().id) { saveState = false; inclusive = false }
-            launchSingleTop = true
-            restoreState = false
+            launchSingleTop = true; restoreState = false
         }
     } else {
         navigate(destination.route) { launchSingleTop = true }

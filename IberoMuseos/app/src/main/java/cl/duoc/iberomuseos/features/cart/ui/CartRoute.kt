@@ -25,16 +25,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.iberomuseos.R
+import cl.duoc.iberomuseos.features.cart.model.toTotals
 import cl.duoc.iberomuseos.features.cart.viewmodel.CartViewModel
+import cl.duoc.iberomuseos.features.shipping.data.ShippingCalculatorService
+import cl.duoc.iberomuseos.features.shipping.model.CourierQuoteStatus
+import cl.duoc.iberomuseos.features.shipping.model.ShippingDestination
 
-/**
- * Route stateful del Carrito (T15-01): observa [CartViewModel.uiState], escucha los eventos
- * [CartEvent.ItemRemoved] para desplegar el snackbar con opción "Deshacer", gobierna el estado
- * efímero del diálogo de vaciado y delega el render en [CartScreen].
- */
 @Composable
 fun CartRoute(
-    onContinueToShipping: () -> Unit = {},
+    onContinueToShipping: (courierName: String, shippingCost: Int) -> Unit = { _, _ -> },
     onExploreCatalog: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: CartViewModel = viewModel(factory = CartViewModel.factory()),
@@ -42,43 +41,51 @@ fun CartRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showClearDialog by rememberSaveable { mutableStateOf(false) }
+    var selectedCourierId by rememberSaveable { mutableStateOf("starken") }
     val context = LocalContext.current
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
-            when (event) {
-                is CartEvent.ItemRemoved -> {
-                    val result = snackbarHostState.showSnackbar(
-                        message = context.getString(R.string.cart_snackbar_removed, event.title),
-                        actionLabel = context.getString(R.string.cart_snackbar_undo),
-                        duration = SnackbarDuration.Short,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        viewModel.onUndoRemove()
-                    }
-                }
+            if (event is CartEvent.ItemRemoved) {
+                val res = snackbarHostState.showSnackbar(context.getString(R.string.cart_snackbar_removed, event.title), context.getString(R.string.cart_snackbar_undo), duration = SnackbarDuration.Short)
+                if (res == SnackbarResult.ActionPerformed) viewModel.onUndoRemove()
             }
         }
     }
 
+    val quotes = remember(uiState) {
+        val weight = (uiState as? CartUiState.Success)?.totals?.physicalWeightKg ?: 0.0
+        if (weight > 0.0) ShippingCalculatorService.calculateQuotes(ShippingDestination.CHILE, weight) else emptyList()
+    }
+    val selectedQuote = quotes.firstOrNull { it.id == selectedCourierId } ?: quotes.firstOrNull()
+    val courierName = selectedQuote?.name ?: "Starken Nacional"
+    val shippingCost = (selectedQuote?.status as? CourierQuoteStatus.Available)?.totalClp ?: 0
+
+    val effectiveUiState = remember(uiState, shippingCost, courierName) {
+        val success = uiState as? CartUiState.Success
+        if (success != null) {
+            val isPhys = success.totals.physicalWeightKg > 0.0
+            val updated = success.items.toTotals(if (isPhys) shippingCost else 0, if (isPhys) courierName else "")
+            success.copy(totals = updated)
+        } else uiState
+    }
+
     CartScreen(
-        uiState = uiState,
+        uiState = effectiveUiState,
         actions = CartActions(
-            onIncrement = viewModel::onIncrement,
-            onDecrement = viewModel::onDecrement,
-            onRemove = viewModel::onRemove,
-            onClearRequest = { showClearDialog = true },
-            onClearConfirm = {
-                showClearDialog = false
-                viewModel.onClear()
-            },
+            onIncrement = viewModel::onIncrement, onDecrement = viewModel::onDecrement, onRemove = viewModel::onRemove,
+            onClearRequest = { showClearDialog = true }, onClearConfirm = { showClearDialog = false; viewModel.onClear() },
             onClearDismiss = { showClearDialog = false },
-            onContinue = { viewModel.onContinue(onConfirmed = onContinueToShipping) },
-            onExploreCatalog = onExploreCatalog,
-            onRetry = viewModel::onRetry,
+            onContinue = {
+                viewModel.onContinue {
+                    val isPhys = (effectiveUiState as? CartUiState.Success)?.totals?.let { it.physicalWeightKg > 0.0 } ?: false
+                    onContinueToShipping(if (isPhys) courierName else "Digital", if (isPhys) shippingCost else 0)
+                }
+            },
+            onExploreCatalog = onExploreCatalog, onRetry = viewModel::onRetry,
         ),
-        snackbarHostState = snackbarHostState,
-        showClearDialog = showClearDialog,
-        modifier = modifier,
+        snackbarHostState = snackbarHostState, showClearDialog = showClearDialog,
+        modifier = modifier, courierQuotes = quotes, selectedCourierId = selectedCourierId,
+        onSelectCourier = { selectedCourierId = it },
     )
 }

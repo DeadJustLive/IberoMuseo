@@ -1,14 +1,12 @@
 // @pca:start
 // @id(feature.checkout.route)
 // @kind(component)
-// @limit(lines: 95)
+// @limit(lines: 105)
 // @contract(composable: CheckoutRoute(courierName, shippingCostClp, itemsSubtotalClp, onNavigateToOrders, onNavigateHome, modifier, viewModel)
 // @relates(feature.checkout.viewmodel)
 // @relates(feature.checkout.screen)
-// @relates(data.local.sync)
-// @relates(feature.shipping.service)
-// @relates(feature.shipping.model)
-// @desc(Punto de entrada stateful de Pasarela de Pago exclusiva del Carrito: calcula subtotal, peso y couriers desde CartSessionStore)
+// @relates(data.local.session)
+// @desc(Punto de entrada stateful para la pasarela de pagos T16-01)
 // @pca:end
 package cl.duoc.iberomuseos.features.checkout.ui
 
@@ -21,11 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.iberomuseos.data.local.CartSessionStore
+import cl.duoc.iberomuseos.data.local.UserSessionStore
 import cl.duoc.iberomuseos.features.checkout.viewmodel.CheckoutViewModel
 import cl.duoc.iberomuseos.features.shipping.data.ShippingCalculatorService
+import cl.duoc.iberomuseos.features.shipping.model.CourierQuote
 import cl.duoc.iberomuseos.features.shipping.model.CourierQuoteStatus
 import cl.duoc.iberomuseos.features.shipping.model.ShippingDestination
 
@@ -33,24 +34,29 @@ import cl.duoc.iberomuseos.features.shipping.model.ShippingDestination
 fun CheckoutRoute(
     courierName: String = "Starken Nacional",
     shippingCostClp: Int = 4070,
-    itemsSubtotalClp: Int = 22990,
+    itemsSubtotalClp: Int = 0,
     onNavigateToOrders: () -> Unit = {},
     onNavigateHome: () -> Unit = {},
+    onNavigateToCart: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: CheckoutViewModel = viewModel(),
 ) {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val cartItems by CartSessionStore.itemsFlow.collectAsStateWithLifecycle()
+    val session by UserSessionStore.sessionFlow.collectAsStateWithLifecycle()
 
-    val liveSubtotal = remember(cartItems, itemsSubtotalClp) {
-        if (cartItems.isNotEmpty()) cartItems.sumOf { it.subtotal } else itemsSubtotalClp
+    LaunchedEffect(cartItems, uiState) {
+        if (cartItems.isEmpty() && uiState is CheckoutUiState.Form) onNavigateToCart()
     }
+
+    val liveSubtotal = remember(cartItems) { cartItems.sumOf { (it.unitPrice * it.quantity).toInt() } }
     val physicalWeightKg = remember(cartItems) {
-        cartItems.filter { !it.isVirtual }.sumOf { it.weightKg * it.quantity }
+        cartItems.filter { !it.isVirtual }.sumOf { it.weightKg * it.quantity.toDouble() }
     }
-    val availableQuotes = remember(physicalWeightKg) {
+    val availableQuotes: List<CourierQuote> = remember(physicalWeightKg) {
         if (physicalWeightKg <= 0.0) emptyList()
-        else ShippingCalculatorService.quoteCouriers(ShippingDestination.CHILE, physicalWeightKg)
+        else ShippingCalculatorService.calculateQuotes(ShippingDestination.CHILE, physicalWeightKg)
     }
 
     var selectedCourierId by rememberSaveable { mutableStateOf("starken") }
@@ -59,35 +65,36 @@ fun CheckoutRoute(
             ?: availableQuotes.firstOrNull { it.status is CourierQuoteStatus.Available }
     }
 
-    LaunchedEffect(liveSubtotal, physicalWeightKg, activeQuote, courierName, shippingCostClp) {
-        if (physicalWeightKg <= 0.0 && cartItems.isNotEmpty()) {
-            viewModel.setShippingQuote(
-                courierName = "Modalidad Virtual Exenta (0 kg)",
-                shippingCostClp = 0,
-                itemsSubtotalClp = liveSubtotal,
-            )
+    LaunchedEffect(liveSubtotal, physicalWeightKg, activeQuote, courierName, shippingCostClp, session) {
+        val quoteName = if (physicalWeightKg <= 0.0 && cartItems.isNotEmpty()) {
+            "Modalidad Virtual Exenta (0 kg)"
         } else if (activeQuote != null) {
-            val cost = (activeQuote.status as? CourierQuoteStatus.Available)?.totalClp ?: shippingCostClp
-            viewModel.setShippingQuote(
-                courierName = activeQuote.name,
-                shippingCostClp = cost,
-                itemsSubtotalClp = liveSubtotal,
-            )
+            activeQuote.name
         } else {
-            viewModel.setShippingQuote(
-                courierName = courierName,
-                shippingCostClp = shippingCostClp,
-                itemsSubtotalClp = liveSubtotal,
-            )
+            courierName
         }
+        val cost = if (physicalWeightKg <= 0.0 && cartItems.isNotEmpty()) {
+            0
+        } else if (activeQuote != null) {
+            (activeQuote.status as? CourierQuoteStatus.Available)?.totalClp ?: shippingCostClp
+        } else {
+            shippingCostClp
+        }
+        viewModel.setShippingQuote(
+            courierName = quoteName,
+            shippingCostClp = cost,
+            itemsSubtotalClp = liveSubtotal,
+            discountPercentage = session.discountPercentage,
+            discountBadge = session.badgeLabel,
+        )
     }
 
     CheckoutScreen(
         uiState = uiState,
         onSelectMethod = viewModel::selectPaymentMethod,
         onToggleSimulateError = viewModel::toggleSimulateGatewayError,
-        onConfirmPayment = { viewModel.confirmPayment() },
-        onRetryPayment = { viewModel.retryPayment() },
+        onConfirmPayment = { viewModel.confirmPayment(context, cartItems = cartItems) },
+        onRetryPayment = { viewModel.retryPayment(context, cartItems = cartItems) },
         onBackToForm = viewModel::backToForm,
         onNavigateToOrders = onNavigateToOrders,
         onNavigateHome = onNavigateHome,

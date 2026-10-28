@@ -2,11 +2,11 @@
 // @id(settings.accountgroup)
 // @kind(component)
 // @limit(lines: 115)
-// @contract(composable: SettingsAccountGroup(onNavigateTo, modifier)
+// @contract(composable: SettingsAccountGroup(onNavigateTo, onPersonalDataClick, modifier)
 // @relates(settings.group)
 // @relates(settings.row)
 // @relates(feature.shell.destination)
-// @desc(Grupo Gestión de Cuenta: datos personales informativos, mis pedidos y favoritos con navegación)
+// @desc(Grupo Gestión de Cuenta: datos personales con modal, mis pedidos y favoritos con navegación)
 // @pca:end
 package cl.duoc.iberomuseos.features.settings.ui.components
 
@@ -22,11 +22,11 @@ import cl.duoc.iberomuseos.features.shell.navigation.Destination
 
 /**
  * Grupo "Gestión de Cuenta": datos personales, historial de pedidos y favoritos.
- * Las dos últimas filas navegan a [Destination.ORDERS] y [Destination.FAVORITES] por [onNavigateTo].
  */
 @Composable
 fun SettingsAccountGroup(
     onNavigateTo: (Destination) -> Unit,
+    onPersonalDataClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     SettingsGroup(
@@ -37,6 +37,7 @@ fun SettingsAccountGroup(
             icon = Icons.Filled.Person,
             title = stringResource(R.string.settings_personal_data),
             description = stringResource(R.string.settings_personal_data_desc),
+            onClick = onPersonalDataClick,
         )
         SettingsDivider()
         SettingsRow(

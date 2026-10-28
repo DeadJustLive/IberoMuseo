@@ -1,16 +1,14 @@
 // @pca:start
 // @id(feature.shipping.screen)
 // @kind(component)
-// @limit(lines: 200)
+// @limit(lines: 185)
 // @contract(composable: ShippingScreen(uiState, onDestinationChange, onWeightInputChange, onSelectCourier, onScenarioSelected, onShareQuote, onProceedToCheckout, onRetry, onUseCachedRates, modifier)
 // @relates(feature.shipping.state)
 // @relates(feature.shipping.model)
 // @relates(feature.shipping.card)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Simulador Abierto y Guía Logística Iberoamericana en la pestaña Envíos, independiente de la Pasarela de Pago del Carrito)
+// @desc(Pantalla stateless del Cotizador de Envíos con iconos vectoriales SVG: destino, peso, regla Capa 8, couriers y paso al pago)
 // @pca:end
 package cl.duoc.iberomuseos.features.shipping.ui
 

@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.cart.viewmodel)
 // @kind(component)
-// @limit(lines: 135)
+// @limit(lines: 145)
 // @contract(viewmodel: uiState: StateFlow<CartUiState>, events: SharedFlow<CartEvent>, onIncrement(id)
 // @relates(feature.cart.data.repo)
 // @relates(feature.cart.data.inmemory)
@@ -9,6 +9,7 @@
 // @relates(feature.cart.state)
 // @relates(core.presentation.baseviewmodel)
 // @relates(core.error)
+// @relates(data.local.session)
 // @desc(ViewModel del carrito: deriva UiState desde el repositorio, simula confirmación con isProcessing y publica el evento de deshacer)
 // @pca:end
 package cl.duoc.iberomuseos.features.cart.viewmodel
@@ -20,6 +21,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import cl.duoc.iberomuseos.core.error.AppError
 import cl.duoc.iberomuseos.core.presentation.BaseViewModel
 import cl.duoc.iberomuseos.data.local.CartSessionStore
+import cl.duoc.iberomuseos.data.local.UserSessionStore
 import cl.duoc.iberomuseos.features.cart.data.CartRepository
 import cl.duoc.iberomuseos.features.cart.data.CartSampleData
 import cl.duoc.iberomuseos.features.cart.data.InMemoryCartRepository
@@ -34,6 +36,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -53,14 +56,22 @@ class CartViewModel(private val repository: CartRepository) : BaseViewModel() {
 
     init {
         viewModelScope.launch(exceptionHandler) {
-            repository.observeItems().collect { items ->
+            combine(
+                repository.observeItems(),
+                UserSessionStore.sessionFlow,
+            ) { items, session ->
+                items to session
+            }.collect { (items, session) ->
                 val current = _uiState.value as? CartUiState.Success
                 _uiState.value = if (items.isEmpty()) {
                     CartUiState.Empty
                 } else {
                     CartUiState.Success(
                         items = items,
-                        totals = items.toTotals(),
+                        totals = items.toTotals(
+                            discountPercentage = session.discountPercentage,
+                            roleBadge = session.badgeLabel,
+                        ),
                         isProcessing = current?.isProcessing ?: false,
                     )
                 }

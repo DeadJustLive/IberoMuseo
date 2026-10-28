@@ -4,10 +4,8 @@
 // @limit(lines: 120)
 // @contract(composable: BrandTopBar(cartCount, isOffline, onCartClick, onOfflineClick, onSettingsClick, modifier)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Encabezado de marca del Inicio y acciones de barra superior con soporte TalkBack, textos centralizados e icono Offline reactivo)
+// @desc(Encabezado de marca del Inicio y acciones de barra superior con icono SVG de carrito con badge e icono Offline reactivo)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
@@ -16,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -45,6 +44,7 @@ fun BrandTopBar(
     cartCount: Int,
     onCartClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onNotificationsClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     isOffline: Boolean = false,
     onOfflineClick: () -> Unit = {},
@@ -71,10 +71,11 @@ fun BrandTopBar(
             ShellTopBarActions(
                 cartCount = cartCount,
                 isOffline = isOffline,
-                showCartIcon = true,
+                showCartIcon = false,
                 onCartClick = onCartClick,
                 onOfflineClick = onOfflineClick,
                 onSettingsClick = onSettingsClick,
+                onNotificationsClick = onNotificationsClick,
             )
         },
     )
@@ -84,10 +85,12 @@ fun BrandTopBar(
 fun ShellTopBarActions(
     cartCount: Int,
     isOffline: Boolean,
-    showCartIcon: Boolean,
-    onCartClick: () -> Unit,
-    onOfflineClick: () -> Unit,
-    onSettingsClick: () -> Unit,
+    showCartIcon: Boolean = false,
+    onCartClick: () -> Unit = {},
+    onOfflineClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
+    unreadNotificationsCount: Int = 1,
 ) {
     val s = appStrings
     if (isOffline) {
@@ -99,14 +102,13 @@ fun ShellTopBarActions(
             )
         }
     }
-    if (showCartIcon) {
-        IconButton(onClick = onCartClick) {
-            BadgedBox(badge = { if (cartCount > 0) Badge { Text(text = cartCount.toString()) } }) {
-                Icon(
-                    imageVector = MuseoIcons.Cart,
-                    contentDescription = s.a11y.cartButtonSpoken(cartCount),
-                )
-            }
+    IconButton(onClick = onNotificationsClick) {
+        BadgedBox(badge = { if (unreadNotificationsCount > 0) Badge { Text(text = unreadNotificationsCount.toString()) } }) {
+            Icon(
+                imageVector = Icons.Default.Notifications,
+                contentDescription = "Ver centro de notificaciones",
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
     IconButton(onClick = onSettingsClick) {

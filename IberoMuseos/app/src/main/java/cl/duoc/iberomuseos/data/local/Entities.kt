@@ -7,6 +7,7 @@
 // @pca:end
 package cl.duoc.iberomuseos.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -66,6 +67,8 @@ data class CartItemEntity(
     val quantity: Int,
     val weightKg: Double,
     val isVirtual: Boolean,
+    /** Momento de alta de la línea: fija un orden estable del carrito entre reinicios (migración 1→2). */
+    @ColumnInfo(name = "added_at_epoch_ms", defaultValue = "0") val addedAtEpochMs: Long = 0L,
 )
 
 /**
@@ -81,4 +84,5 @@ data class OrderEntity(
     val subtotalClp: Int,
     val shippingClp: Int,
     val totalClp: Int,
+    val itemsSummary: String = "",
 )

@@ -1,14 +1,16 @@
 // @pca:start
 // @id(home.sampledata)
 // @kind(util)
-// @limit(lines: 110)
+// @limit(lines: lines: 130)
 // @contract(data: panels, activeOrder, recentlyViewedFlow, recordViewed(item))
 // @relates(home.models)
 // @relates(feature.shell.destination)
+// @relates(feature.catalog.model)
 // @desc(Datos sintéticos locales del Home (paneles con fotografías de museo y arte, y pedido activo)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.data
 
+import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.home.model.ActiveOrderSummary
 import cl.duoc.iberomuseos.features.home.model.HomePanel
 import cl.duoc.iberomuseos.features.home.model.RecentItemKind
@@ -30,6 +32,7 @@ object HomeSampleData {
             cta = "Abrir Mapa Interactivo",
             imageUrl = "https://images.unsplash.com/photo-1554907984-15263bfd63bd?auto=format&fit=crop&w=900&q=80",
             onClickLabel = "Abrir el Mapa de Museos Virtuales de Iberoamérica",
+            targetCategory = null,
         ),
         HomePanel(
             destination = Destination.CATALOG,
@@ -39,6 +42,7 @@ object HomeSampleData {
             cta = "Ver Cursos Disponibles",
             imageUrl = "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=80",
             onClickLabel = "Ver los cursos y programas de formación",
+            targetCategory = CatalogCategory.COURSES,
         ),
         HomePanel(
             destination = Destination.CATALOG,
@@ -48,6 +52,7 @@ object HomeSampleData {
             cta = "Catálogo",
             imageUrl = "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=900&q=80",
             onClickLabel = "Ver el catálogo de materiales de conservación",
+            targetCategory = CatalogCategory.MATERIALS,
         ),
         HomePanel(
             destination = Destination.CATALOG,
@@ -57,6 +62,17 @@ object HomeSampleData {
             cta = "Explorar",
             imageUrl = "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=900&q=80",
             onClickLabel = "Explorar publicaciones y merchandising",
+            targetCategory = CatalogCategory.PUBLICATIONS,
+        ),
+        HomePanel(
+            destination = Destination.PODCAST,
+            kicker = "Difusión y Voces",
+            title = "Podcast Patrimonial",
+            subtitle = "Conversaciones y entrevistas con curadores, restauradores y directores de museos iberoamericanos.",
+            cta = "Escuchar Episodios",
+            imageUrl = "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=900&q=80",
+            onClickLabel = "Escuchar episodios del podcast patrimonial",
+            targetCategory = null,
         ),
     )
 

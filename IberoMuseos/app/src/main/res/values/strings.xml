@@ -13,6 +13,7 @@
     <string name="nav_cart">Carrito</string>
     <string name="nav_favorites">Mis Favoritos</string>
     <string name="nav_checkout">Pasarela de Pago</string>
+    <string name="destination_podcast">Podcast Patrimonial</string>
 
     <!-- Encabezado de marca del Inicio (BrandTopBar) -->
     <string name="home_brand_name">Museo de los Museos</string>
@@ -93,7 +94,33 @@
     <string name="settings_reset_dialog_text">Se borrarán los datos sintéticos de prueba (carrito, favoritos y solicitudes) guardados en el dispositivo. Esta acción no se puede deshacer.</string>
     <string name="settings_reset_dialog_confirm">Restablecer</string>
     <string name="settings_reset_dialog_cancel">Cancelar</string>
+    <string name="settings_logout">Cerrar Sesión</string>
+    <string name="settings_logout_dialog_title">¿Cerrar sesión?</string>
+    <string name="settings_logout_dialog_text">Saldrás de tu cuenta actual y volverás a la pantalla de inicio de sesión. Tus datos y solicitudes guardadas en el dispositivo se conservarán.</string>
+    <string name="settings_logout_dialog_confirm">Cerrar sesión</string>
+    <string name="settings_logout_dialog_cancel">Cancelar</string>
     <string name="settings_profile_edit">Editar datos del perfil</string>
+    <string name="settings_edit_profile_title">Editar Perfil</string>
+    <string name="settings_edit_profile_name">Nombre Completo</string>
+    <string name="settings_edit_profile_role">Rol Académico / Institucional</string>
+    <string name="settings_edit_profile_email">Correo Electrónico</string>
+    <string name="settings_edit_profile_phone">Teléfono de Contacto</string>
+    <string name="settings_personal_data_title">Datos Personales y Despacho</string>
+    <string name="settings_personal_data_street">Calle y Dirección</string>
+    <string name="settings_personal_data_number">Número / Dpto</string>
+    <string name="settings_personal_data_city">Comuna / Ciudad</string>
+    <string name="settings_personal_data_region">Región</string>
+    <string name="settings_personal_data_phone">Teléfono de Entrega</string>
+    <string name="settings_sync_title">Almacenamiento Local (Room SQLite)</string>
+    <string name="settings_sync_btn">Forzar Sincronización</string>
+    <string name="settings_sync_success">Catálogo sincronizado en Room SQLite</string>
+    <string name="settings_units_title">Sistema de Medidas</string>
+    <string name="settings_privacy_title">Privacidad y Protección de Datos</string>
+    <string name="settings_about_title">Acerca de IberoMuseos</string>
+    <string name="settings_btn_save">Guardar</string>
+    <string name="settings_btn_close">Cerrar</string>
+    <string name="settings_btn_cancel">Cancelar</string>
+    <string name="settings_reset_toast_success">Datos de prueba restablecidos a valores de fábrica</string>
     <string name="settings_footer_org">Desarrollado para Museo de los Museos · Duoc UC</string>
     <string name="settings_footer_legal">Proyecto DSY1105 · Todos los derechos reservados</string>
 

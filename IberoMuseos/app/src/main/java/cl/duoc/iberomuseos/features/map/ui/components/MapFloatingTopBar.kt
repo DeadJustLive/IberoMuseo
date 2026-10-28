@@ -1,16 +1,13 @@
 // @pca:start
 // @id(feature.map.floating.topbar)
 // @kind(component)
-// @limit(lines: 185)
-// @contract(composable: MapFloatingTopBar(searchQuery, onSearchQueryChange, activeCount, allMuseums, selectedCountry, onCountrySelected, modifier)
+// @limit(lines: 205)
+// @contract(composable: MapFloatingTopBar(searchQuery, onSearchQueryChange, activeCount, allMuseums, selectedCountry, onCountrySelected, onOpenMuseumList, modifier)
 // @relates(feature.map.screen)
 // @relates(feature.map.model)
-// @relates(feature.map.peek.card)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Barra superior flotante de mapa con emblema SVG, buscador centralizado, chips de países con banderas y etiquetas semánticas TalkBack)
+// @desc(Barra superior flotante de mapa con emblema SVG, buscador y carrusel de chips por país)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.components
 
@@ -59,6 +56,7 @@ fun MapFloatingTopBar(
     allMuseums: List<VirtualMuseum>,
     selectedCountry: String?,
     onCountrySelected: (String?) -> Unit,
+    onOpenMuseumList: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val s = appStrings.map
@@ -74,12 +72,13 @@ fun MapFloatingTopBar(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface),
+                    .background(MaterialTheme.colorScheme.surface)
+                    .clickable(onClick = onOpenMuseumList),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = MuseoIcons.Museum,
-                    contentDescription = appStrings.home.brandName,
+                    contentDescription = "Ver lista de museos virtuales",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp),
                 )

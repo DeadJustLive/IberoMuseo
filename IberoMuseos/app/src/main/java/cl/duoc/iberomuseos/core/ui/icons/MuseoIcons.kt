@@ -2,7 +2,7 @@
 // @id(core.ui.icons)
 // @kind(component)
 // @limit(lines: 180)
-// @contract(icons: Cart, CloudOffline, Museum, VirtualCourse, PhysicalPackage, BookPublication, ConservationBrush, BarcodeScanner, FilterSliders, OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes)
+// @contract(icons: Cart, CloudOffline, Museum, VirtualCourse, PhysicalPackage, BookPublication, ConservationBrush, BarcodeScanner, FilterSliders, OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes, Play, Pause, Podcast)
 // @relates(core.ui.domainicons)
 // @desc(Biblioteca central de iconos vectoriales SVG de diseño geométrico IberoMuseos sin emojis)
 // @pca:end
@@ -137,4 +137,28 @@ object MuseoIcons {
     val ZoomOut: ImageVector get() = MuseoDomainIcons.ZoomOut
     val Globe: ImageVector get() = MuseoDomainIcons.Globe
     val ShareNodes: ImageVector get() = MuseoDomainIcons.ShareNodes
+    val Logout: ImageVector get() = MuseoDomainIcons.Logout
+
+    val Play: ImageVector by lazy {
+        buildIcon("Play") {
+            moveTo(8f, 5f); lineTo(19f, 12f); lineTo(8f, 19f); close()
+        }
+    }
+
+    val Pause: ImageVector by lazy {
+        buildIcon("Pause") {
+            moveTo(7f, 5f); lineTo(10f, 5f); lineTo(10f, 19f); lineTo(7f, 19f); close()
+            moveTo(14f, 5f); lineTo(17f, 5f); lineTo(17f, 19f); lineTo(14f, 19f); close()
+        }
+    }
+
+    val Podcast: ImageVector by lazy {
+        buildIcon("Podcast") {
+            moveTo(12f, 14f); lineTo(12f, 21f)
+            moveTo(8f, 21f); lineTo(16f, 21f)
+            moveTo(8f, 9f); lineTo(8f, 13f); lineTo(10f, 13f); lineTo(10f, 9f); close()
+            moveTo(14f, 9f); lineTo(14f, 13f); lineTo(16f, 13f); lineTo(16f, 9f); close()
+            moveTo(8f, 9f); lineTo(8f, 6f); lineTo(16f, 6f); lineTo(16f, 9f)
+        }
+    }
 }

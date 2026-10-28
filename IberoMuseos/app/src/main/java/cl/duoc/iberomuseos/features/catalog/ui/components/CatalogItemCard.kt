@@ -5,7 +5,7 @@
 // @contract(composable: CatalogItemCard(id, type, title, imageUrl, metadata, priceLabel, modalityBadge, isFavorite, onItemClick, onToggleFavorite, onAddToCart, modifier)
 // @relates(feature.catalog.screen)
 // @relates(core.theme)
-// @desc(Tarjeta de ítem para la grilla de 2 columnas con fotografía real por URL, badge vectorial y semántica TalkBack)
+// @desc(Tarjeta de ítem para la grilla de 2 columnas con fotografía real por URL, badge vectorial de modalidad/peso, favoritos, precio y botón +)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.components
 

@@ -58,6 +58,33 @@
 // @learn-error id='KB-006'
 // input='Importar Dialog y DialogProperties desde androidx.compose.material3 en FilterFullScreenDialog'
 // expected='Compilar: Dialog y DialogProperties se importan de androidx.compose.ui.window (material3 solo ofrece AlertDialog)'
+// actual='Error de compilación: unresolved reference Dialog / DialogProperties'
+// fix='Importar Dialog y DialogProperties desde androidx.compose.ui.window.'
+```
+
+```markdown
+// @learn-error id='KB-007'
+// input='Verificar dao.count() == 0 en attachDao() para sembrar datos de muestra en Carrito y Favoritos'
+// expected='Al vaciar el carrito o desmarcar todos los favoritos, deben mantenerse vacíos permanentemente entre reinicios'
+// actual='Al vaciar la tabla Room y reiniciar la app, dao.count() volvía a ser 0 y re-sembraba automáticamente los productos de ejemplo, impidiendo dejar el carrito o favoritos en 0'
+// fix='Adoptar Room como única fuente de verdad (SSOT): no resembrar artificialmente al vaciar, arrancar con listas limpias reales, usar ORDER BY explícito para evitar desorden de filas y limitar cantidades según el tipo (Cursos: máx 1, Físicos: máx 20).'
+```
 // actual='Unresolved reference Dialog / DialogProperties y cascada de "@Composable invocations can only happen from the context of a @Composable function"'
 // fix='Usar import androidx.compose.ui.window.Dialog y import androidx.compose.ui.window.DialogProperties. El patrón CMP-PAT-01 de docs/reglas_ui.md omite los imports: verificarlos contra el material3 real del proyecto (1.4.0) antes de copiar el snippet.'
+```
+
+```markdown
+// @learn-error id='KB-008'
+// input='Usar org.json.JSONObject en modelos o parsers de dominio que se ejecutan en testDebugUnitTest (JVM local)'
+// expected='JSONObject parsea el texto JSON y extrae campos normalmente en pruebas unitarias'
+// actual='Runtime stub de android.jar en la JVM: JSONObject retorna stubs vacíos o falla silenciosamente en tests locales sin emulador'
+// fix='Utilizar com.google.gson.JsonParser para parsing de JSON en capas de utilidades/dominio compartidas con tests unitarios JUnit puros.'
+```
+
+```markdown
+// @learn-error id='KB-009'
+// input='Usar Box(Modifier.weight(1f).fillMaxHeight()) dentro de NavigationBar en el slot bottomBar de Scaffold'
+// expected='El botón central ocupa el alto estándar de 80dp de la barra'
+// actual='Scaffold mide bottomBar con constraints de altura no acotada (0..screenHeight); fillMaxHeight() expande la NavigationBar a pantalla completa, bloqueando la vista y dejándola centrada'
+// fix='Usar NavigationBarItem estándar para el botón central (con Surface circular en el slot icon) o fijar altura finita sin fillMaxHeight().'
 ```

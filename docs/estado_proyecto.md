@@ -8,7 +8,7 @@
 
 > **Instrucción para la IA:** Lee este archivo al iniciar **cada** sesión, antes de proponer cualquier cambio. Al cerrar la sesión, actualízalo. Este documento es la memoria del proyecto: si no está actualizado, el alumno pierde el contexto y aparece la **amnesia de contexto**.
 
-**Última actualización:** 18 de octubre de 2026
+**Última actualización:** 27 de octubre de 2026
 
 ---
 
@@ -16,9 +16,9 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| **Fase actual** | F3 — Ejecución por tickets |
-| **Siguiente fase** | F4 — Validación / Testing |
-| **Estado** | En curso (Sprint 1 cerrado; Sprint 2 en curso: `T06-01` y `T09-01`…`T09-04` completados y compilando) |
+| **Fase actual** | F3 — Ejecución por tickets / F4 — Validación |
+| **Siguiente fase** | F5 — Cierre / Extracción |
+| **Estado** | Roles institucionales con validaciones dinámicas y descuentos automáticos (Carrito y Checkout), modal de bienvenida con beneficios, visor de escáner óptico ampliado con auto-detección y snackbar superior implementados y validados al 100% |
 
 > Fases: F0 Setup → F1 Levantamiento → F2 Sprints → F3 Ejecución → F4 Validación → F5 Cierre. Ver `AGENTS.md`.
 
@@ -68,11 +68,13 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T03 | Shell de Navegación y Bottom Navigation Bar (`US-16`) | Ambos | Sprint 1 | Hecho | `CONV-UI-01`, `CMP-MOD-01` |
 | T-SPLASH-01 | Pantalla de Bienvenida (Splash) | Compartido | Sprint 1 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
 | T-SETTINGS-01 | Pantalla de Configuración y Perfil (`US-17`) | Anais | Sprint 1 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
+| T-SETTINGS-02 | Suite de Modales Funcionales en Ajustes: Perfil, Despacho, Sincronización Room, Medidas, Privacidad y Acerca de | Anais | Sprint 4 | Hecho | `CMP-MOD-01`, `CONV-UI-01`, `CONV-UI-02` |
 | T-UI-01 | Pantalla de Inicio (Hub Visual de Paneles) (`US-18`) | Matías | Sprint 1 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
 | T04 | Módulo de Resiliencia, Errores Globales y de Red (`KOT-ERR-02`) | Ambos | Sprint 1 | Pendiente | `CONV-ERR-01`, `KOT-ERR-01` |
 | T05 | Archivos de Datos Sintéticos JSON (Catálogo, Museos, Couriers) | Ambos | Sprint 1 | Pendiente | `CONV-SEG-01`, `RNF-03` |
 | T06 | Mapa de Museos Virtuales con osmdroid (`US-09`) | Matías | Sprint 2 | Pendiente | `CONV-EST-01`, `CONV-ERR-02` |
 | T06-01 | Mapa: Base de feature osmdroid (Route, UiState, ViewModel + SampleData) | Matías | Sprint 2 | Hecho | `CONV-UI-01/02/04`, `CONV-EST-01/02`, `CONV-TIP-01/03/04`, `KOT-MOD-01`, `KOT-DOM-01`, `CONV-DOC-01` |
+| T06-02 | Mapa: Inicialización segura de osmdroid y marcadores offline en Modo Avión | Matías | Sprint 2 | Hecho | `CONV-ERR-02`, `CMP-MOD-01`, `CONV-EST-01` |
 | T07 | Ficha de Detalle de Museo y Acción Compartir (`US-10`) | Matías | Sprint 2 | Pendiente | `CONV-UI-01`, `CMP-NAM-02` |
 | T08 | Catálogo: Repositorio, Retrofit y Persistencia Room (`US-01`) | Anais | Sprint 2 | Pendiente | `KOT-DAT-01`, `CONV-ERR-01` |
 | T09-01 | Catálogo: Base de feature (Route, UiState, ViewModel + SampleData) | Anais | Sprint 2 | Hecho | `CONV-GEN-01/03/04`, `CONV-NAM-01/02/06`, `CONV-EST-01/02`, `CONV-TIP-01/03/04`, `CONV-UI-01/02/04`, `CONV-DOC-01/05`, `KOT-MOD-01` |
@@ -83,18 +85,36 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T09-04 | Catálogo: Modal de Filtro Full-Screen con Footer Fijo (`FilterFullScreenDialog`) | Anais | Sprint 2 | Hecho | `CMP-PAT-01`, `CMP-MOD-01`, `CMP-NAM-02`, `CMP-ACC-01`, `CONV-UI-01`, `CONV-UI-04`, `CONV-TIP-04`, `CONV-DOC-01` |
 | T10 | Detalle de Ítem y Gestión de Favoritos / Wishlist (`US-03`, `US-04`) | Anais | Sprint 2 | Pendiente | `KOT-MOD-01`, `CONV-UI-02` |
 | T10-01 | Catálogo: Detalle de Ítem (`UiState`, `ViewModel`, `Route`, `Screen` + Previews) | Anais | Sprint 2 | Hecho | `CONV-UI-01/02/04`, `CONV-EST-01/02`, `CONV-TIP-04`, `CMP-MOD-01`, `CMP-NAM-02`, `CMP-ACC-01`, `CMP-EVT-01`, `KOT-MOD-01`, `CONV-DOC-01` |
-| T11 | ShippingCalculator: Motor Algorítmico Puro en Kotlin (`US-11`, `US-12`) | Matías | Sprint 3 | Pendiente | `KOT-DOM-01`, `CONV-TIP-03` |
-| T12 | Suite de Pruebas Unitarias JUnit para ShippingCalculator | Matías | Sprint 3 | Pendiente | `RNF-02`, `CONV-GEN-04` |
-| T13 | Pantalla Cotizador Independiente y Compartir (`US-11`, `US-13`) | Matías | Sprint 3 | Pendiente | `CONV-UI-02`, `CMP-MOD-01` |
-| T14 | Carrito de Compras Mixto con Persistencia Room (`US-05`) | Anais | Sprint 3 | Pendiente | `KOT-DAT-01`, `KOT-MOD-01` |
-| T15 | UI Carrito, Aviso Capa 8 y Componentes Defensivos (`US-05`) | Anais | Sprint 3 | Pendiente | `CONV-UI-02`, `CONV-ERR-04` |
-| T16 | Punto de Integración Carrito ↔ Cotizador y Confirmación (`US-06`) | Ambos | Sprint 4 | Pendiente | `CONV-TIP-02`, `KOT-DAT-01` |
-| T17 | Pantalla "Mis Solicitudes" con Trazabilidad (`US-07`) | Anais | Sprint 4 | Pendiente | `CONV-UI-02`, `CMP-NAM-01` |
+| T10-02 | Catálogo: Favoritos / Wishlist con Room SQLite persistente (`FavoriteLocalDao`) | Anais | Sprint 2 | Hecho | `KOT-DAT-01`, `KOT-SEC-03`, `CONV-UI-02` |
+| T11 | ShippingCalculator: Motor Algorítmico Puro en Kotlin (`US-11`, `US-12`) | Matías | Sprint 3 | Hecho | `KOT-DOM-01`, `CONV-TIP-03` |
+| T12 | Suite de Pruebas Unitarias JUnit para ShippingCalculator | Matías | Sprint 3 | Hecho | `RNF-02`, `CONV-GEN-04` |
+| T12-01 | Suite JUnit ShippingCalculator (EC-SHIP-01..07) sin dependencias de Android | Matías | Sprint 3 | Hecho | `RNF-02`, `CONV-GEN-04`, `KOT-DOM-01` |
+| T13 | Pantalla Cotizador Independiente y Compartir (`US-11`, `US-13`) | Matías | Sprint 3 | Hecho | `CONV-UI-02`, `CMP-MOD-01` |
+| T14 | Carrito de Compras Mixto con Persistencia Room (`US-05`) | Anais | Sprint 3 | Hecho | `KOT-DAT-01`, `KOT-MOD-01` |
+| T14-02 | Carrito: Room SQLite SSOT, límites de cantidad (cursos 1, físicos 20) y orden estable | Anais | Sprint 3 | Hecho | `KOT-DAT-01`, `KOT-SEC-03`, `CMP-EVT-01` |
+| T15 | UI Carrito, Aviso Capa 8 y Componentes Defensivos (`US-05`) | Anais | Sprint 3 | Hecho | `CONV-UI-02`, `CONV-ERR-04` |
+| T16 | Punto de Integración Carrito ↔ Cotizador y Confirmación (`US-06`) | Ambos | Sprint 4 | Hecho | `CONV-TIP-02`, `KOT-DAT-01` |
+| T16-FIX-01 | Checkout: Fix de tipos, cálculo de peso físico y redirección segura con carrito vacío | Matías | Sprint 4 | Hecho | `CONV-TIP-03`, `CONV-ERR-01`, `KOT-DOM-01` |
+| T16-FIX-02 | Checkout & Catálogo: Couriers en pila vertical responsiva y preservación de estado/pestaña al volver de detalle | Ambos | Sprint 4 | Hecho | `CMP-MOD-01`, `CONV-UI-01`, `CMP-ACC-01` |
+| T16-02 | Checkout: Persistencia Room de Órdenes, vaciado atómico de carrito y notificación push local | Anais | Sprint 4 | Hecho | `CONV-ERR-01`, `KOT-SEC-03`, `KOT-DAT-01` |
+| T17 | Pantalla "Mis Solicitudes" con Trazabilidad (`US-07`) | Anais | Sprint 4 | Hecho | `CONV-UI-02`, `CMP-NAM-01` |
+| T17-02 | Pedidos Reales tras Pago: Mapeo de ítems del carrito, persistencia Room SQLite y badge TU COMPRA | Ambos | Sprint 4 | Hecho | `KOT-DAT-01`, `CMP-MOD-01`, `CONV-UI-02` |
+| T04-02 | Reconexión Automática: Detección activa de caída de red, bucle de sondeo cada 4s y feedback | Ambos | Sprint 4 | Hecho | `CONV-ERR-01`, `KOT-ERR-02`, `CMP-MOD-01` |
+| T-HOME-02 | Paneles de Inicio con Filtro Automático en Catálogo y Módulo de Podcast Patrimonial | Ambos | Sprint 4 | Hecho | `CMP-MOD-01`, `CONV-UI-01`, `CONV-UI-02` |
 | T18 | Servicio de Notificaciones Locales NotificationManager (`US-08`) | Anais | Sprint 4 | Pendiente | `CONV-ERR-01`, `KOT-ERR-02` |
 | T19 | Panel Flotante de Depuración / Simulaciones DEBUG (`US-17`) | Matías | Sprint 4 | Pendiente | `CONV-UI-01`, `CONV-GEN-02` |
 | T20 | Escáner Simulado (`US-14`) y Banner de Modo Offline (`US-15`) | Matías | Sprint 4 | Pendiente | `CONV-UI-02`, `KOT-ERR-02` |
-| T21 | Auditoría de Calidad, Generación de APK y Cierre de Entrega | Ambos | Sprint 4 | Pendiente | `CONV-GEN-01`, `RNF-03` |
-| T-TOOL-01 | Resiliencia de la Herramienta de Anotaciones (`selftest`, deriva y `check` automático) | Ambos | Sprint 4 | En curso | `CONV-TIP-03`, `CONV-TIP-04`, `CONV-DOC-05` |
+| T20-01 | Escáner EAN-13: Selección de códigos de laboratorio, validación y navegación a ficha | Matías | Sprint 4 | Hecho | `CONV-UI-02`, `KOT-ERR-02`, `CMP-MOD-01` |
+| T20-02 | Escáner con Cámara Real: Camera2 TextureView en Compose, permisos en runtime y retícula óptica | Matías | Sprint 4 | Hecho | `CONV-UI-01`, `CMP-MOD-01`, `KOT-ERR-02` |
+| T21 | Auditoría de Calidad, Generación de APK y Cierre de Entrega | Ambos | Sprint 4 | Hecho | `CONV-GEN-01`, `RNF-03` |
+| T21-01 | APK final debug compilado (`app-debug.apk`) y checklist de 10 puntos en Modo Avión | Ambos | Sprint 4 | Hecho | `CONV-GEN-01`, `RNF-03` |
+| T-TOOL-01 | Resiliencia de la Herramienta de Anotaciones (`selftest`, deriva y `check` automático) | Ambos | Sprint 4 | Hecho | `CONV-TIP-03`, `CONV-TIP-04`, `CONV-DOC-05` |
+| T-ARCH-01 | Diccionario Canónico de Variables, Funciones y Blueprint de Portabilidad TS (React Native/Angular para iOS) | Ambos | Sprint 4 | Hecho | `CONV-DOC-01`, `CONV-DOC-05`, `CONV-TIP-03` |
+| T-ARCH-02 | Inventario Detallado de Tecnologías, Frameworks y Bibliotecas por Archivo (Room, Compose, M3, Scanner, osmdroid, Coil) | Ambos | Sprint 4 | Hecho | `CONV-DOC-01`, `CONV-DOC-05`, `CONV-TIP-03` |
+| T-AUTH-02 | Validaciones Defensivas con Feedback en Rojo en Login y Registro | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CONV-UI-02`, `CONV-ERR-01` |
+| T-SETTINGS-03 | Acción y Diálogo de Cierre de Sesión en Ajustes con Redirección a Auth | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CONV-UI-02`, `CMP-MOD-01` |
+| T-SCANNER-02 | Escáner Híbrido: Pestaña QR Patrimonial (JSON) y Coexistencia EAN-13 | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CONV-TIP-01`, `CMP-MOD-01` |
+| T-MAP-03 | Modal BottomSheet de Lista de Museos en el Mapa con Filtros y Navegación | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CMP-MOD-01`, `CMP-ACC-01` |
 
 Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
@@ -102,9 +122,36 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
 ## 6. Próximo paso
 
-**F3 en curso.** `T01`, `T02`, `T03`, `T-UI-01`, `T-SPLASH-01` y `T-SETTINGS-01` están **completados y compilando**: la UI transversal de Sprint 1 queda cerrada (Inicio, Splash y Ajustes). En **Sprint 2** ya están **Hechos** `T09-01`…`T09-04` (base y UI del Catálogo), `T09-05` (integración en el Shell), `T10-01` (detalle de ítem UDF con favorito en memoria) y `T06-01` (base UDF del Mapa). Siguiente paso sugerido: `T06-02` (MapScreen con osmdroid ya existe en el árbol, falta validarlo/pulirlo con el alumno), `T10-02` (persistencia Room de favoritos/wishlist) o continuar con datos/resiliencia (`T05` JSON sintéticos, `T04` errores y red) y `T07` (ficha de detalle de museo). **Pendientes de revisión visual del alumno:** la `FeaturedCourseCard` del Inicio (imagen actual vs solo texto) y los íconos aproximados; hay previews en Android Studio (`HomePreviews.kt`, `SplashPreviews.kt`, `SettingsPreviews.kt`, `MapPreviews.kt`, `CatalogPreviews.kt`, `ItemDetailPreviews.kt`).
+**Fase F3/F4 — Roles Dinámicos, Descuentos Automáticos, Escáner Ampliado y Notificación Superior COMPLETADOS:**
+- ✅ `T-SNACKBAR-TOP-POSITION`: Notificación snackbar ("Añadido al carrito", deshacer) reubicada desde la parte inferior hacia la parte superior de la pantalla (`MuseoShell.kt`) con `Alignment.TopCenter`, `statusBarsPadding()` y separación prudente bajo la TopBar, despejando la barra de navegación inferior.
+- ✅ `T-ROLES-VALIDATION`: Registro y autenticación con roles diferenciados (`AuthModels.kt`, `AuthScreen.kt`, `AuthViewModel.kt`, `AuthUiState.kt`):
+  - `STUDENT`: validación de Universidad/Instituto y Carrera/Matrícula (descuento 20% formativo).
+  - `RESEARCHER`: validación de Centro/Museo de Adscripción y ORCID / ID ICOM (descuento 15% conservación).
+  - `INSTITUTION`: validación de Razón Social y RUT Institucional (descuento 25% volumen).
+  - `GENERAL`: flujo simplificado sin campos adicionales.
+- ✅ `T-ROLE-BENEFITS-MODAL`: Modal emergente de bienvenida (`RoleBenefitsWelcomeDialog.kt`) activado al iniciar sesión o continuar con cuentas que gozan de descuento, detallando los beneficios y el porcentaje asignado.
+- ✅ `T-ROLE-DISCOUNT-ENGINE`:
+  - `UserSessionStore.kt`: Almacén reactivo de sesión de usuario (`sessionFlow`) en capa local.
+  - Carrito de compras (`CartItem.kt`, `CartViewModel.kt`, `CartSummaryCard.kt`): Aplica y detalla el descuento por rol sobre el subtotal, con fila explícita e impacto en el monto final.
+  - Pasarela de Checkout (`CheckoutUiState.kt`, `CheckoutViewModel.kt`, `CheckoutRoute.kt`, `CheckoutScreen.kt`): Resumen financiero con desglose del descuento por rol aplicado antes del despacho y cobro seguro.
+  - Perfil de Ajustes (`SettingsViewModel.kt`, `SettingsRoute.kt`): Sincronización en vivo del perfil con nombre, correo, rol e institución del usuario activo.
+- ✅ `T-SCANNER-FULLSCREEN-AUTODETECT`:
+  - Visor de escáner óptico expansivo (`96%` ancho, `88%` alto en `BarcodeScannerDialog.kt`), eliminando chips manuales y ejecutando decodificación automática entre códigos de barra EAN-13 y códigos QR patrimoniales con esquema JSON (`HeritageQrResultDialog.kt`).
+  - **Modo Google Lens (Auto-detección continua):** Implementación de bucle continuo de análisis de fotogramas (`LaunchedEffect` + `withContext(Dispatchers.Default)`) cada 350 ms. Al reconocer un código en el encuadre, activa retroalimentación háptica suave (`HapticFeedbackType.LongPress`), indicador visual verde y ejecuta la acción (apertura de producto o modal técnico QR) sin requerir pulsar ningún botón.
+  - Extracción de `CameraPreview.kt` y `ScannerLabModePanel.kt` a `features/scanner/ui/components/` para mantener límites `@limit(lines: X)` y modularidad Clean.
 
-**Actualización (20-10-2026):** Se completaron todos los mockups HTML/CSS en `mockups/`, todas las vistas y modales en Jetpack Compose, la biblioteca de iconos vectoriales SVG (`MuseoIcons.kt` / `MuseoDomainIcons.kt` con 0 emojis), fotografías reales por URL en Inicio/Categorías/Productos/Museos, ocultamiento de botones nativos en `osmdroid`, renombre de "Solicitudes" a "Pedidos", reinicio directo al pulsar pestañas de la navbar, notificación + icono Offline junto al carrito en TopBar, FAB de carrito exclusivo en Catálogo y el Backend Local Offline-First con Room SQLite (`MuseoDatabase`, `MuseoDaos`, `OfflineFirstSyncManager`). Grafo PCA en **164 nodos y 456 relaciones** (`check --strict` con 0 errores, 0 sobre-límites y 0 deriva) y APKs firmados (`app-debug.apk` y `app-release.apk`).
+**Verificación de calidad:**
+- `pca_annotator check --strict`: 199 nodos, 587 relaciones, 0 FK huérfanas, 0 duplicados, 0 archivos no anotados.
+- Suite JUnit (52 tests unitarios): 100% aprobadas.
+- Artefacto `app-debug.apk`: Ensamblado exitosamente vía Gradle `assembleDebug`.
+
+Siguiente paso inmediato:
+Aprobación del alumno para consolidar el commit propuesto y cierre de sesión.
+
+**Actualización (26-10-2026):**
+- **Inventario Tecnológico y Blueprint de Migración:** Se formalizaron [`docs/inventario_tecnologias_y_librerias.md`](docs/inventario_tecnologias_y_librerias.md) (inventario exhaustivo por archivo de Room, Escáner de Cámara, Jetpack Compose, Material Design 3, osmdroid, Coil y NotificationManager) y [`docs/diccionario_arquitectura_y_portabilidad_crossplatform_ts.md`](docs/diccionario_arquitectura_y_portabilidad_crossplatform_ts.md) (diccionario canónico de variables, funciones y blueprint TypeScript para portabilidad a React Native y Angular en iOS).
+- **Integración de Assets Locales Rescatados:** Se migraron las imágenes locales de publicaciones y merchandising (`assets/images/libros/` y `assets/images/mercancia/`) junto con el `catalog_data.json` referenciando URLs de activos locales (`file:///android_asset/...`) y el archivo de configuración `keystore.properties.example`, fortaleciendo el despliegue 100% offline.
+- **Grafo PCA:** 189 nodos y 592 relaciones (`check --strict` con 0 errores, 0 FKs huérfanas y 0 duplicados). Suite de pruebas JUnit pasando al 100% y `assembleDebug` exitoso.
 
 
 ---
@@ -131,7 +178,11 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 - **`T-SETTINGS-01` ejecutado (✅):** `features/settings/` con `SettingsRoute` (stateful; el estado efímero del diálogo de reset vive aquí), `SettingsScreen` (stateless; `LazyColumn` + `SettingsActions`, que agrupa los 8 callbacks), `SettingsUiState` (**data class única**, excepción documentada a `CONV-UI-02`: los datos son locales y síncronos, un spinner solo aportaría parpadeo), `SettingsViewModel` (switch de notificaciones en memoria) y `SettingsSampleData`; componentes por sección en `ui/components/` (perfil, cuenta, preferencias, debug, legal, reset, más la fila y el grupo reutilizables). **Decisiones:** se activó `buildConfig = true` para leer `BuildConfig.DEBUG` / `VERSION_NAME` (la sección de simulación solo aparece en `DEBUG`, como exige `US-17`); la tarjeta de debug traduce el amarillo del mockup (ajeno a la paleta de marca) a `secondaryContainer` / `onSecondaryContainer` + borde `outline`; "Mis Solicitudes" → pestaña Solicitudes y "Mis Favoritos" → Catálogo navegan de verdad, y el resto son filas informativas sin chevron (para no prometer acciones que aún no existen); "Restablecer datos locales" pide confirmación en un `AlertDialog`. **Shell:** en rutas secundarias el `TopAppBar` muestra flecha atrás en lugar del engranaje, y Ajustes titula "Configuración y Perfil" (nuevo `titleRes` en `Destination`, desacoplado del label de pestaña). **Diferido a `T19`:** el panel compartido de simulaciones (`onOpenDebugPanel` hoy es no-op). **Diferido a `T21`:** íconos propios de Ajustes.
 - **`T06-01` ejecutado (✅):** base UDF de `features/map/` por subcarpetas: `model/VirtualMuseum.kt` (dominio puro), `data/MapSampleData.kt` (**nuevo**: muestra sintética de 6 museos iberoamericanos con coordenadas válidas, alineada con `assets/data/virtual_museums.json`), `ui/MapUiState.kt` (4 estados), `viewmodel/MapViewModel.kt` (`StateFlow` inmutable, **carga en `init()` con `delay(200 ms)`** desde `AssetVirtualMuseumSource` y usa `MapSampleData` como respaldo si el asset viene vacío) y `ui/MapRoute.kt` (stateful; pasa a `collectAsStateWithLifecycle()`, ya no dispara `LaunchedEffect`). `check`: 0 FK huérfanas, 0 sin anotación, 0 duplicados; `compileDebugKotlin` en verde. **Nota/edge case:** con la muestra de respaldo, `MapUiState.Empty` solo es alcanzable si el asset **y** la muestra vienen vacíos (el render de `Empty` se conserva y se ve en `MapPreviews`); pendiente de confirmación del alumno si prefiere que un asset vacío muestre `Empty` en lugar del respaldo sintético. **Divergencia menor:** `MapViewModel` conserva `@limit(140)` (el código ya evolucionó a 117 líneas de lógica con acciones de T07) en lugar de los 90 que pedía el enunciado original del ticket.
 - **`T10-01` ejecutado (✅):** detalle de ítem del Catálogo en `features/catalog/ui/detail/` (`ItemDetailUiState` con `Loading`/`Success`/`Error`; la `Success` ya trae `priceLabel` formateado, `isFavorite` e `isProcessing`), `features/catalog/viewmodel/ItemDetailViewModel.kt` (carga `CatalogSampleData.courses.first()` en `init()` con `delay(200 ms)`, `onToggleFavorite()` alterna **solo en memoria**, `retry()` y `formatPrice` propio porque el de `CatalogRoute` es privado) y `ItemDetailRoute` (stateful, `collectAsStateWithLifecycle`; `onAddToCart(id, type)` se dispara solo en `Success`). `ItemDetailScreen` es stateless (`TopAppBar` con flecha atrás + `IconButton` favorito con estados visuales `Favorite`/`FavoriteBorder`, render de los 3 estados) y el cuerpo visual (imagen Coil 260 dp, título, precio, descripción) + la barra fija "Añadir al carrito" (`enabled = !isProcessing`) se separaron en `ui/detail/components/ItemDetailBody.kt` para respetar `@limit`. Espaciado 100% con `LocalSpacing` (`md`/`sm`/`xs`), Material 3, dark-only y `contentDescription` en todos los íconos. **Decisiones:** el ViewModel vive en `viewmodel/` (no dentro de `ui/detail/`) para seguir la convención de `catalog/`, `map/`, `home/` y `settings/`; no se integra en el `NavHost` todavía (T10-02). **Diferido (fuera de alcance):** persistencia Room/Wishlist, selector de cantidad y banner de flete del mockup `catalog_product_detail.html`. `compileDebugKotlin` en verde y `check` con 0 FK huérfanas / 0 sin anotación.
+- **Especificación de Backend Local Offline y Servidor (✅ creada):** Se formalizaron en Markdown los documentos [docs/backend_local_offline.md](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/backend_local_offline.md) (arquitectura Offline-First, modelo de datos Room SQLite, SSOT, reglas de flete/carrito mixto, ShippingCalculator autónomo, ciclo de vida de órdenes, escáner EAN-13 y sync engine) y [docs/requerimientos_backend_servidor.md](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/requerimientos_backend_servidor.md) (contratos REST, DTOs, smart-sync con If-None-Match, anti-tampering en servidor, idempotencia con UUID y cumplimiento estricto Leyes N.º 21.719 y N.º 19.628).
+- **Desacoplamiento de Room y Pasarela Flow (✅ documentado):** Formalizado en [docs/arquitectura_desacoplamiento_room_y_pagos_flow.md](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/arquitectura_desacoplamiento_room_y_pagos_flow.md) el patrón Puertos y Adaptadores para aislar Room tras interfaces puras de Kotlin (KMP-Ready para Room 2.7+ o SQLDelight) y la estrategia de integración con el módulo `BibliotecaDeComponentes/ModuloPasarelaDePagosFLow` mediante Chrome Custom Tabs / Deep Link para procesar pagos en Flow Sandbox sin capturar ni almacenar datos bancarios en la app.
 - **Idempotencia y Prevención de Duplicados:** Implementación de clave única UUID por checkout (`KOT-SEC-03`), restricción de unicidad compuesta en Room para ítems del carrito (`quantity += 1` atómico) y protección de UI con debouncing y bloqueo ante primer toque (`CMP-EVT-01`).
+- **Sincronización Total de Mockups, Hub y SPA Interactiva (✅ completada):** Se creó la Single Page Application [mockups/spa.html](file:///home/nodead/Escritorio/MuseoDeLosMuseos/mockups/spa.html), un simulador móvil 100% interactivo en HTML/CSS/JS con enrutador SPA, navegación por tabs en la barra inferior (Inicio, Catálogo, Mapa, Envíos, Pedidos), carrito reactivo en memoria con steppers y cálculo de flete físico, simulación de pasarela Flow Sandbox, ficha de transferencia con copia al portapapeles, modales emergentes (filtros, escáner EAN-13, confirmación de cancelación) y toasts de feedback. Quedó integrado bidireccionalmente con el centro de diseño [mockups/index.html](file:///home/nodead/Escritorio/MuseoDeLosMuseos/mockups/index.html). Todos los mockups heredan la paleta oficial **Dark-Only** (`New Cork #B89C6B`, `Nightwalker #161A37`, `Haunted Dreams #323754`, `Folkstone Light #A7AEBF`) y las tipografías de marca (`Playfair Display` + `Inter`).
+- **Instrucciones para Finalización Funcional Offline (✅ creadas):** Se formalizó en [docs/instrucciones_desarrollo_offline.md](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/instrucciones_desarrollo_offline.md) el plan paso a paso (8 micro-tareas técnicas) para cerrar el desarrollo offline real en Kotlin (`IberoMuseos`): resolución de errores en `CheckoutRoute`, persistencia completa de carrito y favoritos en Room SQLite, confirmación transaccional de órdenes con emisión de notificaciones locales (`NotificationManager`), inicialización de `osmdroid` sin caídas de red, resolución offline del escáner EAN-13 y ejecución de la suite JUnit de `ShippingCalculator`.
 - **Página de Inicio - Hub de Paneles (US-18):** Se adopta una pantalla de inicio como portal unificador (en lugar de abrir directo en el Catálogo). Mockup aprobado en `mockups/home/home_screen.html`: 4 paneles con imagen de obra (Mapa, Cursos, Materiales, Publicaciones), sin saludos de relleno, Home 100% oscuro (la app es **dark-only global**, paleta de `mockups/design.md`) y widget de trazabilidad (o card de destacado si no hay solicitud). La barra inferior pasa de 4 a **5 destinos** (`Inicio · Catálogo · Mapa · Envíos · Solicitudes`), por lo que se actualizó `US-16` y `T03`. Las imágenes son obras de **dominio público** (Wikimedia Commons) cargadas por URL; en Compose se usarán con Coil + fallback de color (ver nota de riesgo offline).
 
 

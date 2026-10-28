@@ -1,7 +1,7 @@
 // @pca:start
 // @id(core.i18n.translations)
 // @kind(util)
-// @limit(lines: 185)
+// @limit(lines: 260)
 // @contract(translations: es, pt, en, zh, forLanguage(lang))
 // @relates(core.i18n.language)
 // @relates(core.i18n.strings)

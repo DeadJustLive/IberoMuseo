@@ -23,6 +23,8 @@ sealed interface CheckoutUiState {
         val totalClp: Int = 27060,
         val transactionUuid: String = "a8f5f167-9c44-4b20-88e2-991a03c1b704",
         val simulateGatewayError: Boolean = false,
+        val discountClp: Int = 0,
+        val discountBadge: String = "",
     ) : CheckoutUiState
 
     /** Estado de procesamiento con bloqueo del botón de pago para evitar doble cobro (EC-04). */

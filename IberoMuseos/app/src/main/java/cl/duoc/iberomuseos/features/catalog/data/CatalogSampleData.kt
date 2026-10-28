@@ -10,26 +10,51 @@
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.data
 
+import cl.duoc.iberomuseos.data.local.FavoriteEntity
+import cl.duoc.iberomuseos.data.local.FavoriteLocalDao
 import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.catalog.model.CatalogCourse
 import cl.duoc.iberomuseos.features.catalog.model.CatalogMaterial
 import cl.duoc.iberomuseos.features.catalog.model.CatalogProduct
 import cl.duoc.iberomuseos.features.catalog.model.CatalogPublication
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 object CatalogSampleData {
-    private val _favoriteIds = MutableStateFlow(setOf("course-001", "publication-001", "material-001"))
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var favoriteDao: FavoriteLocalDao? = null
+
+    private val _favoriteIds = MutableStateFlow(emptySet<String>())
     val favoriteIds: StateFlow<Set<String>> = _favoriteIds.asStateFlow()
+
+    fun attachFavoriteDao(dao: FavoriteLocalDao) {
+        favoriteDao = dao
+        scope.launch {
+            dao.observeFavoriteIds().collect { ids ->
+                _favoriteIds.value = ids.toSet()
+            }
+        }
+    }
 
     fun toggleFavorite(id: String) {
         val current = _favoriteIds.value
-        _favoriteIds.value = if (id in current) current - id else current + id
+        val isFav = id in current
+        val next = if (isFav) current - id else current + id
+        _favoriteIds.value = next
+        scope.launch {
+            if (isFav) favoriteDao?.delete(id)
+            else favoriteDao?.insert(FavoriteEntity(id, System.currentTimeMillis()))
+        }
     }
 
     fun removeFavorite(id: String) {
         _favoriteIds.value = _favoriteIds.value - id
+        scope.launch { favoriteDao?.delete(id) }
     }
 
     val courses = listOf(
@@ -125,43 +150,26 @@ object CatalogSampleData {
         )
     )
 
-    val allProducts: List<CatalogProduct> = buildList {
-        courses.forEach { c ->
-            add(CatalogProduct(c.id, CatalogCategory.COURSES, c.title, c.subtitle, c.description, c.price, 0.0, c.imageUrl, c.specs))
-        }
-        publications.forEach { p ->
-            add(CatalogProduct(p.id, CatalogCategory.PUBLICATIONS, p.title, p.subtitle, p.description, p.price, p.weightKg, p.imageUrl, p.specs))
-        }
-        materials.forEach { m ->
-            add(CatalogProduct(m.id, CatalogCategory.MATERIALS, m.title, m.subtitle, m.description, m.price, m.weightKg, m.imageUrl, m.specs))
-        }
-        add(
-            CatalogProduct(
-                id = "merch-001",
-                category = CatalogCategory.MERCH,
-                title = "Polera Edición Museos Iberoamérica",
-                subtitle = "100% Algodón orgánico",
-                description = "Prenda oficial conmemorativa de la red IberoMuseos con serigrafía al agua de alta durabilidad.",
-                price = 14990.0,
-                weightKg = 0.25,
-                imageUrl = "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80",
-                specs = listOf("Material" to "Algodón orgánico 100%", "Tallas" to "S · M · L · XL", "Peso unitario" to "0.25 kg", "Origen" to "Comercio Justo")
-            )
-        )
-        add(
-            CatalogProduct(
-                id = "merch-002",
-                category = CatalogCategory.MERCH,
-                title = "Tote Bag Lienzo Curaduría",
-                subtitle = "Tela cruda 320 gr",
-                description = "Bolso de lienzo reforzado para transporte de catálogos, bitácoras de campo y carpetas de archivo.",
-                price = 9990.0,
-                weightKg = 0.20,
-                imageUrl = "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=900&q=80",
-                specs = listOf("Material" to "Lona cruda 320 g/m²", "Medidas" to "42 × 38 × 10 cm", "Peso unitario" to "0.20 kg", "Capacidad" to "Hasta 12 kg")
-            )
-        )
-    }
+    val allProducts: List<CatalogProduct> = courses.map {
+        CatalogProduct(it.id, CatalogCategory.COURSES, it.title, it.subtitle, it.description, it.price, 0.0, it.imageUrl, it.specs)
+    } + publications.map {
+        CatalogProduct(it.id, CatalogCategory.PUBLICATIONS, it.title, it.subtitle, it.description, it.price, it.weightKg, it.imageUrl, it.specs)
+    } + materials.map {
+        CatalogProduct(it.id, CatalogCategory.MATERIALS, it.title, it.subtitle, it.description, it.price, it.weightKg, it.imageUrl, it.specs)
+    } + listOf(
+        CatalogProduct(
+            id = "merch-001", category = CatalogCategory.MERCH, title = "Polera Edición Museos Iberoamérica", subtitle = "100% Algodón orgánico",
+            description = "Prenda oficial conmemorativa de la red IberoMuseos con serigrafía al agua de alta durabilidad.",
+            price = 14990.0, weightKg = 0.25, imageUrl = "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80",
+            specs = listOf("Material" to "Algodón orgánico 100%", "Tallas" to "S · M · L · XL", "Peso unitario" to "0.25 kg", "Origen" to "Comercio Justo"),
+        ),
+        CatalogProduct(
+            id = "merch-002", category = CatalogCategory.MERCH, title = "Tote Bag Lienzo Curaduría", subtitle = "Tela cruda 320 gr",
+            description = "Bolso de lienzo reforzado para transporte de catálogos, bitácoras de campo y carpetas de archivo.",
+            price = 9990.0, weightKg = 0.20, imageUrl = "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=900&q=80",
+            specs = listOf("Material" to "Lona cruda 320 g/m²", "Medidas" to "42 × 38 × 10 cm", "Peso unitario" to "0.20 kg", "Capacidad" to "Hasta 12 kg"),
+        ),
+    )
 
     fun findProductById(id: String?): CatalogProduct =
         allProducts.firstOrNull { it.id == id } ?: allProducts.first()

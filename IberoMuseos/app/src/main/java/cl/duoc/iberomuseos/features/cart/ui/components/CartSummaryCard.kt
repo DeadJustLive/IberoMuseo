@@ -5,10 +5,8 @@
 // @contract(composable: CartSummaryCard(totals, isProcessing, onContinue, onExploreCatalog, modifier)
 // @relates(feature.cart.model)
 // @relates(feature.cart.itemcard)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Banner anti-error Capa 8 y tarjeta de resumen del pedido con paso directo a Pasarela de Pago exclusiva del carrito)
+// @desc(Banner anti-error Capa 8 y tarjeta de resumen del pedido con subtotal, peso físico, envío, total y acciones)
 // @pca:end
 package cl.duoc.iberomuseos.features.cart.ui.components
 
@@ -93,19 +91,24 @@ fun CartSummaryCard(
                 value = pluralStringResource(R.plurals.cart_summary_items_value, totals.unitCount, totals.unitCount),
             )
             SummaryRow(label = stringResource(R.string.cart_summary_subtotal_label), value = formatClp(totals.subtotal))
+            if (totals.discountAmount > 0.0) {
+                SummaryRow(
+                    label = "Descuento ${totals.roleBadge} (${totals.discountPercentage}%)",
+                    value = "-${formatClp(totals.discountAmount)}",
+                )
+            }
             if (totals.physicalWeightKg > 0.0) {
+                val courierLabel = if (totals.courierName.isNotBlank()) totals.courierName else stringResource(R.string.cart_summary_shipping_label)
                 SummaryRow(
                     label = stringResource(R.string.cart_summary_weight_label),
                     value = stringResource(R.string.cart_summary_weight_value, formatWeightKg(totals.physicalWeightKg)),
                 )
-            }
-            val shippingText = if (totals.physicalWeightKg > 0.0) {
-                "Se elige en el paso de pago"
+                SummaryRow(label = courierLabel, value = "+${formatClp(totals.shippingCost.toDouble())}")
             } else {
-                stringResource(R.string.cart_summary_shipping_not_applicable)
+                SummaryRow(label = stringResource(R.string.cart_summary_shipping_label), value = "$0 CLP (Modalidad digital exenta)")
             }
-            SummaryRow(label = stringResource(R.string.cart_summary_shipping_label), value = shippingText)
             HorizontalDivider(modifier = Modifier.padding(vertical = spacing.xxs), color = MaterialTheme.colorScheme.outlineVariant)
+            val finalTotal = totals.total
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -118,7 +121,7 @@ fun CartSummaryCard(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = formatClp(totals.total),
+                    text = formatClp(finalTotal),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -126,7 +129,7 @@ fun CartSummaryCard(
             }
             Column(modifier = Modifier.padding(top = spacing.xxs), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Button(onClick = onContinue, enabled = !isProcessing, modifier = Modifier.fillMaxWidth()) {
-                    Text(text = "Continuar al pago y despacho")
+                    Text(text = "Continuar al Pago Seguro")
                 }
                 TextButton(onClick = onExploreCatalog, enabled = !isProcessing, modifier = Modifier.fillMaxWidth()) {
                     Text(text = s.keepShopping)

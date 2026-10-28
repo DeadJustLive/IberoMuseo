@@ -1,8 +1,8 @@
 // @pca:start
 // @id(feature.shell.navhost)
 // @kind(component)
-// @limit(lines: 180)
-// @contract(composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier)
+// @limit(lines: 200)
+// @contract(composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier))
 // @relates(feature.shell.destination)
 // @relates(data.local.sync)
 // @relates(feature.catalog.sampledata)
@@ -12,24 +12,28 @@
 // @relates(feature.catalog.route)
 // @relates(feature.catalog.detail.route)
 // @relates(feature.catalog.favorites.route)
+// @relates(feature.podcast.route)
 // @relates(feature.map.route)
 // @relates(feature.shipping.route)
 // @relates(feature.checkout.route)
 // @relates(feature.orders.route)
 // @relates(feature.cart.route)
 // @relates(settings.route)
-// @desc(NavHost del Shell central: Carrito navega directo a Pasarela de Pago (Checkout), mientras Envíos opera como simulador logístico independiente)
+// @desc(NavHost del Shell central conectado con CartSessionStore Room, reinicio de Catalogo y todas las rutas de la app)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -52,6 +56,7 @@ import cl.duoc.iberomuseos.features.home.model.RecentlyViewedItem
 import cl.duoc.iberomuseos.features.home.ui.HomeRoute
 import cl.duoc.iberomuseos.features.map.ui.MapRoute
 import cl.duoc.iberomuseos.features.orders.ui.OrdersRoute
+import cl.duoc.iberomuseos.features.podcast.ui.PodcastRoute
 import cl.duoc.iberomuseos.features.settings.ui.SettingsRoute
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
 import cl.duoc.iberomuseos.features.shipping.ui.ShippingRoute
@@ -67,10 +72,12 @@ fun MuseoShellNavHost(
     onOpenDebugPanel: () -> Unit,
     onOpenScanner: () -> Unit,
     onShowMessage: (String) -> Unit,
+    onLogout: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var selectedCourier by rememberSaveable { mutableStateOf("Starken Nacional") }
     var selectedShippingCost by rememberSaveable { mutableIntStateOf(4070) }
+    var targetCatalogCategory by remember { mutableStateOf<CatalogCategory?>(null) }
 
     val handleAddProductToCart: (String) -> Unit = { itemId ->
         val product = CatalogSampleData.findProductById(itemId)
@@ -89,21 +96,27 @@ fun MuseoShellNavHost(
     NavHost(
         navController = navController,
         startDestination = Destination.startDestination.route,
-        enterTransition = { fadeIn(tween(220)) },
-        exitTransition = { fadeOut(tween(180)) },
-        popEnterTransition = { fadeIn(tween(220)) },
-        popExitTransition = { fadeOut(tween(180)) },
+        enterTransition = { fadeIn(tween(260)) + slideInHorizontally(tween(260)) { it / 6 } },
+        exitTransition = { fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { -it / 6 } },
+        popEnterTransition = { fadeIn(tween(260)) + slideInHorizontally(tween(260)) { -it / 6 } },
+        popExitTransition = { fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 6 } },
         modifier = modifier,
     ) {
         composable(Destination.HOME.route) {
             HomeRoute(
                 onNavigateTo = onNavigateTo,
+                onNavigateToCategory = { category ->
+                    targetCatalogCategory = category
+                    onNavigateTo(Destination.CATALOG)
+                },
                 onOpenItemDetail = { itemId -> navController.navigate("$ROUTE_ITEM_DETAIL_PREFIX/$itemId") },
             )
         }
         composable(Destination.CATALOG.route) {
             CatalogRoute(
                 resetTrigger = catalogResetTrigger,
+                targetCategory = targetCatalogCategory,
+                onTargetCategoryConsumed = { targetCatalogCategory = null },
                 onItemClick = { itemId -> navController.navigate("$ROUTE_ITEM_DETAIL_PREFIX/$itemId") },
                 onAddToCart = handleAddProductToCart,
                 onOpenFavorites = { onNavigateTo(Destination.FAVORITES) },
@@ -113,6 +126,9 @@ fun MuseoShellNavHost(
         composable(Destination.MAP.route) {
             MapRoute()
         }
+        composable(Destination.PODCAST.route) {
+            PodcastRoute(onBack = { navController.navigateUp() })
+        }
         composable(Destination.SHIPPING.route) {
             ShippingRoute()
         }
@@ -121,7 +137,11 @@ fun MuseoShellNavHost(
         }
         composable(Destination.CART.route) {
             CartRoute(
-                onContinueToShipping = { onNavigateTo(Destination.CHECKOUT) },
+                onContinueToShipping = { courier, cost ->
+                    selectedCourier = courier
+                    selectedShippingCost = cost
+                    onNavigateTo(Destination.CHECKOUT)
+                },
                 onExploreCatalog = { onNavigateTo(Destination.CATALOG) },
             )
         }
@@ -129,6 +149,7 @@ fun MuseoShellNavHost(
             SettingsRoute(
                 onNavigateTo = onNavigateTo,
                 onOpenDebugPanel = onOpenDebugPanel,
+                onLogout = onLogout,
             )
         }
         composable(Destination.FAVORITES.route) {
@@ -144,6 +165,7 @@ fun MuseoShellNavHost(
                 shippingCostClp = selectedShippingCost,
                 onNavigateToOrders = { onNavigateTo(Destination.ORDERS) },
                 onNavigateHome = { onNavigateTo(Destination.HOME) },
+                onNavigateToCart = { onNavigateTo(Destination.CART) },
             )
         }
         composable(

@@ -8,7 +8,7 @@
 // @relates(feature.catalog.detail.specs)
 // @relates(feature.catalog.model)
 // @relates(core.theme)
-// @desc(Cuerpo visual del detalle con fotografía real por URL, badge vectorial, selector de cantidad, banner Capa 8 y semántica TalkBack)
+// @desc(Cuerpo visual del detalle con fotografía real por URL, badge vectorial de modalidad/peso, selector de cantidad, banner Capa 8 y ficha 2x2)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.detail.components
 

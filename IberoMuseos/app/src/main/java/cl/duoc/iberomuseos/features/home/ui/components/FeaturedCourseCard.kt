@@ -5,7 +5,7 @@
 // @contract(composable: FeaturedCourseCard(course, onClick, modifier)
 // @relates(home.models)
 // @relates(core.theme)
-// @desc(Card destacada de curso con imagen, textos, llamada a la acción al catálogo y semántica TalkBack)
+// @desc(Card destacada de curso con imagen, textos y llamada a la acción al catálogo)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.ui.components
 
