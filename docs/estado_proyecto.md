@@ -136,8 +136,9 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
   - Pasarela de Checkout (`CheckoutUiState.kt`, `CheckoutViewModel.kt`, `CheckoutRoute.kt`, `CheckoutScreen.kt`): Resumen financiero con desglose del descuento por rol aplicado antes del despacho y cobro seguro.
   - Perfil de Ajustes (`SettingsViewModel.kt`, `SettingsRoute.kt`): Sincronización en vivo del perfil con nombre, correo, rol e institución del usuario activo.
 - ✅ `T-SCANNER-FULLSCREEN-AUTODETECT`:
-  - Visor de escáner óptico ampliado (`96%` ancho, `88%` alto en `BarcodeScannerDialog.kt`), eliminando chips manuales y ejecutando decodificación automática entre códigos de barra EAN-13 y códigos QR patrimoniales con esquema JSON (`HeritageQrResultDialog.kt`).
-  - Extracción de `CameraPreview.kt` a `features/scanner/ui/components/` para mantener límites `@limit(lines: X)`.
+  - Visor de escáner óptico expansivo (`96%` ancho, `88%` alto en `BarcodeScannerDialog.kt`), eliminando chips manuales y ejecutando decodificación automática entre códigos de barra EAN-13 y códigos QR patrimoniales con esquema JSON (`HeritageQrResultDialog.kt`).
+  - **Modo Google Lens (Auto-detección continua):** Implementación de bucle continuo de análisis de fotogramas (`LaunchedEffect` + `withContext(Dispatchers.Default)`) cada 350 ms. Al reconocer un código en el encuadre, activa retroalimentación háptica suave (`HapticFeedbackType.LongPress`), indicador visual verde y ejecuta la acción (apertura de producto o modal técnico QR) sin requerir pulsar ningún botón.
+  - Extracción de `CameraPreview.kt` y `ScannerLabModePanel.kt` a `features/scanner/ui/components/` para mantener límites `@limit(lines: X)` y modularidad Clean.
 
 **Verificación de calidad:**
 - `pca_annotator check --strict`: 199 nodos, 587 relaciones, 0 FK huérfanas, 0 duplicados, 0 archivos no anotados.

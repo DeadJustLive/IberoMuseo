@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-27T22:34:13",
+  "generated_at": "2026-10-27T22:58:16",
   "nodes": [
     {
       "id": "app.build.gradle",
@@ -574,8 +574,8 @@
       "path": "docs/estado_proyecto.md",
       "kind": "doc",
       "limit": null,
-      "lines": 179,
-      "total_lines": 185,
+      "lines": 183,
+      "total_lines": 189,
       "over_limit": false,
       "contract": null,
       "desc": "Tablero de control y memoria del proyecto Anti-Amnesia",
@@ -2060,8 +2060,8 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/scanner/ui/BarcodeScannerDialog.kt",
       "kind": "component",
       "limit": 420,
-      "lines": 395,
-      "total_lines": 407,
+      "lines": 405,
+      "total_lines": 417,
       "over_limit": false,
       "contract": "composable: BarcodeScannerDialog(onProductScanned, onHeritageQrScanned, onDismiss",
       "desc": "Modal de escaner universal expansivo con auto-deteccion EAN-13 y QR, laser animado y decodificador ZXing",

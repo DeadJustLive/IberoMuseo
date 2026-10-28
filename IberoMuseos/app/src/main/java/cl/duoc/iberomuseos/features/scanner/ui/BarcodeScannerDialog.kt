@@ -41,7 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,7 +56,12 @@ import cl.duoc.iberomuseos.features.scanner.model.LabBarcodeOption
 import cl.duoc.iberomuseos.features.scanner.model.LabQrOption
 import cl.duoc.iberomuseos.features.scanner.model.parseHeritageQr
 import cl.duoc.iberomuseos.features.scanner.ui.components.CameraPreview
+import cl.duoc.iberomuseos.features.scanner.ui.components.ScannerLabModePanel
 import cl.duoc.iberomuseos.features.scanner.util.OpticalCodeDecoder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 
 typealias LabBarcodeOption = cl.duoc.iberomuseos.features.scanner.model.LabBarcodeOption
 
@@ -79,6 +86,8 @@ fun BarcodeScannerDialog(
     var inspectedQrPayload by remember { mutableStateOf<HeritageQrPayload?>(null) }
     var cameraTextureView by remember { mutableStateOf<TextureView?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isProcessingScan by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
 
     val infiniteTransition = rememberInfiniteTransition(label = "scanner_laser")
     val laserFraction by infiniteTransition.animateFloat(
@@ -120,6 +129,27 @@ fun BarcodeScannerDialog(
         }
 
         errorMessage = "Código leído: '$trimmed', pero no corresponde a un formato reconocido."
+    }
+
+    // Bucle continuo de auto-detección estilo Google Lens (350 ms por ciclo en hilo secundario)
+    LaunchedEffect(isLabMode, hasCameraPermission, cameraTextureView) {
+        if (isLabMode || !hasCameraPermission) return@LaunchedEffect
+        while (isActive) {
+            delay(350L)
+            if (isProcessingScan || inspectedQrPayload != null) continue
+            val tv = cameraTextureView ?: continue
+            val bitmap = tv.bitmap ?: continue
+            val decoded = withContext(Dispatchers.Default) {
+                OpticalCodeDecoder.decodeBitmap(bitmap)
+            }
+            if (decoded != null && !isProcessingScan && inspectedQrPayload == null) {
+                isProcessingScan = true
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                handleDecodedText(decoded)
+                delay(1200L)
+                isProcessingScan = false
+            }
+        }
     }
 
     fun submitScan() {
@@ -261,19 +291,30 @@ fun BarcodeScannerDialog(
                                             ),
                                     )
                                     Surface(
-                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
                                         shape = MaterialTheme.shapes.small,
                                         modifier = Modifier
                                             .align(Alignment.BottomCenter)
                                             .padding(bottom = spacing.sm),
                                     ) {
-                                        Text(
-                                            text = "⚡ Auto-detección: EAN-13 o QR",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontFamily = FontFamily.Monospace,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(8.dp)
+                                                    .clip(CircleShape)
+                                                    .background(if (isProcessingScan) Color(0xFF4CAF50) else MaterialTheme.colorScheme.primary),
+                                            )
+                                            Text(
+                                                text = if (isProcessingScan) "✓ ¡Código detectado!" else "⚡ Google Lens: Auto-detección activa",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontFamily = FontFamily.Monospace,
+                                                color = if (isProcessingScan) Color(0xFF4CAF50) else MaterialTheme.colorScheme.primary,
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -306,58 +347,24 @@ fun BarcodeScannerDialog(
                         }
                     }
                 } else {
-                    Column(
+                    ScannerLabModePanel(
+                        selectedScanPresetType = selectedScanPresetType,
+                        selectedBarcodeOption = selectedBarcodeOption,
+                        selectedQrOption = selectedQrOption,
+                        onSelectBarcode = { option ->
+                            selectedBarcodeOption = option
+                            selectedScanPresetType = 0
+                            errorMessage = null
+                        },
+                        onSelectQr = { option ->
+                            selectedQrOption = option
+                            selectedScanPresetType = 1
+                            errorMessage = null
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(spacing.xs),
-                    ) {
-                        Text(
-                            "Códigos EAN-13 de Tienda:",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        LabBarcodeOption.entries.forEach { option ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { selectedBarcodeOption = option; selectedScanPresetType = 0; errorMessage = null }
-                                    .padding(vertical = spacing.xxs),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(
-                                    selected = selectedScanPresetType == 0 && selectedBarcodeOption == option,
-                                    onClick = { selectedBarcodeOption = option; selectedScanPresetType = 0; errorMessage = null },
-                                )
-                                Text(text = option.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(spacing.xs))
-                        Text(
-                            "Códigos QR Patrimoniales (JSON):",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                        LabQrOption.entries.forEach { option ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { selectedQrOption = option; selectedScanPresetType = 1; errorMessage = null }
-                                    .padding(vertical = spacing.xxs),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(
-                                    selected = selectedScanPresetType == 1 && selectedQrOption == option,
-                                    onClick = { selectedQrOption = option; selectedScanPresetType = 1; errorMessage = null },
-                                )
-                                Text(text = option.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                            }
-                        }
-                    }
+                            .weight(1f),
+                    )
                 }
 
                 // Error feedback
@@ -386,8 +393,11 @@ fun BarcodeScannerDialog(
                         Text("Cerrar", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Spacer(modifier = Modifier.width(spacing.xs))
-                    Button(onClick = { submitScan() }) {
-                        Text(if (isLabMode) "Simular código seleccionado" else "Escanear código enfocado")
+                    Button(
+                        onClick = { submitScan() },
+                        enabled = !isProcessingScan,
+                    ) {
+                        Text(if (isLabMode) "Simular código seleccionado" else "Forzar captura manual")
                     }
                 }
             }
