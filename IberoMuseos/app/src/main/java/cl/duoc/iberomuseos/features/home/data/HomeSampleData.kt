@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.sampledata)
 // @kind(util)
-// @limit(lines: 130)
+// @limit(lines: lines: 130)
 // @contract(data: panels, activeOrder, recentlyViewedFlow, recordViewed(item))
 // @relates(home.models)
 // @relates(feature.shell.destination)

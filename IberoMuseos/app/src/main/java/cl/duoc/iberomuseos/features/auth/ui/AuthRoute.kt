@@ -1,12 +1,13 @@
 // @pca:start
 // @id(feature.auth.route)
 // @kind(component)
-// @limit(lines: 80)
-// @contract(composable: AuthRoute(onAuthSuccess, modifier, viewModel)
+// @limit(lines: 90)
+// @contract(composable: AuthRoute(onAuthSuccess, modifier, viewModel))
 // @relates(feature.auth.viewmodel)
 // @relates(feature.auth.state)
 // @relates(feature.auth.screen)
-// @desc(Composable stateful de Autenticación: observa AuthViewModel y dispara onAuthSuccess al autenticar o continuar como invitado)
+// @relates(data.local.session)
+// @desc(Composable stateful de Autenticación: actualiza UserSessionStore y dispara onAuthSuccess al autenticar o continuar como invitado)
 // @pca:end
 package cl.duoc.iberomuseos.features.auth.ui
 
@@ -16,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.iberomuseos.data.local.UserSessionStore
 import cl.duoc.iberomuseos.features.auth.viewmodel.AuthViewModel
 
 @Composable
@@ -27,7 +29,16 @@ fun AuthRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState) {
-        if (uiState is AuthUiState.Authenticated) {
+        val auth = uiState
+        if (auth is AuthUiState.Authenticated) {
+            UserSessionStore.updateSession(
+                name = auth.userName,
+                email = auth.userEmail,
+                role = auth.role,
+                institutionOrUniversity = auth.institutionOrUniversity,
+                careerOrId = auth.careerOrId,
+                isGuest = false,
+            )
             onAuthSuccess()
         }
     }
@@ -38,11 +49,16 @@ fun AuthRoute(
         onPasswordChange = viewModel::onPasswordChange,
         onNameChange = viewModel::onNameChange,
         onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
+        onInstitutionOrUniversityChange = viewModel::onInstitutionOrUniversityChange,
+        onCareerOrIdChange = viewModel::onCareerOrIdChange,
         onRoleSelect = viewModel::onRoleSelect,
         onToggleLawConsent = viewModel::onToggleLawConsent,
         onSwitchMode = viewModel::onSwitchMode,
         onSubmit = viewModel::onSubmit,
-        onGuestContinue = onAuthSuccess,
+        onGuestContinue = {
+            UserSessionStore.clearSession()
+            onAuthSuccess()
+        },
         onSimulateDelay = viewModel::onSimulatedDelay,
         onSimulateError = viewModel::onSimulateApiError,
         onResetState = viewModel::onResetToIdle,

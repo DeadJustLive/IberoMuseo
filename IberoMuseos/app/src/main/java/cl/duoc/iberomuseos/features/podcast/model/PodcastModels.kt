@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.podcast.model)
 // @kind(model)
-// @limit(lines: 90)
+// @limit(lines: lines: 90)
 // @contract(models: PodcastEpisode, samplePodcastEpisodes)
 // @relates(feature.podcast.screen)
 // @desc(Modelos de dominio del Podcast Patrimonial y colección de episodios de muestra)

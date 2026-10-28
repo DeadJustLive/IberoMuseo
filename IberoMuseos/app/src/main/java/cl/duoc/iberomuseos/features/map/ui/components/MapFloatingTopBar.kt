@@ -5,12 +5,9 @@
 // @contract(composable: MapFloatingTopBar(searchQuery, onSearchQueryChange, activeCount, allMuseums, selectedCountry, onCountrySelected, onOpenMuseumList, modifier)
 // @relates(feature.map.screen)
 // @relates(feature.map.model)
-// @relates(feature.map.peek.card)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Barra superior flotante de mapa con emblema SVG, buscador centralizado, chips de países con banderas y etiquetas semánticas TalkBack)
+// @desc(Barra superior flotante de mapa con emblema SVG, buscador y carrusel de chips por país)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.components
 

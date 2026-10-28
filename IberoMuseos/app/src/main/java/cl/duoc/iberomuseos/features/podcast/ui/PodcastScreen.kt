@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.podcast.screen)
 // @kind(component)
-// @limit(lines: 320)
+// @limit(lines: lines: 320)
 // @contract(composable: PodcastScreen(episodes, currentEpisode, isPlaying, onTogglePlay, onSelectEpisode, onBack, modifier))
 // @relates(feature.podcast.model)
 // @relates(core.ui.icons)

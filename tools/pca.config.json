@@ -803,7 +803,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeScreen.kt",
       "id": "home.screen",
       "kind": "component",
-      "limit": "lines: 205",
+      "limit": 240,
       "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier, recentlyViewed, onOpenItemDetail, onNavigateToCategory)",
       "relates": [
         "home.uistate",
@@ -815,9 +815,11 @@
         "home.recentlyviewed",
         "feature.catalog.model",
         "feature.shell.destination",
+        "data.local.session",
+        "feature.auth.benefits.dialog",
         "core.theme"
       ],
-      "desc": "Pantalla de inicio stateless: cuatro paneles de acceso, slot de solicitud o destacado y estados Loading/Empty/Error"
+      "desc": "Pantalla de inicio stateless: paneles de acceso, slot de pedido o destacado, modal de beneficios por rol y vistos recientemente"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/ArtPanel.kt",
@@ -992,14 +994,15 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/viewmodel/SettingsViewModel.kt",
       "id": "settings.viewmodel",
       "kind": "component",
-      "limit": 125,
+      "limit": 145,
       "contract": "state: StateFlow<SettingsUiState>",
       "relates": [
         "settings.uistate",
         "settings.sampledata",
         "settings.models",
         "core.i18n.language",
-        "data.local.sync"
+        "data.local.sync",
+        "data.local.session"
       ],
       "desc": "ViewModel de Configuración: expone estado, notificaciones, perfil, despacho, unidades y reseteo reactivo"
     },
@@ -1013,7 +1016,8 @@
         "settings.viewmodel",
         "settings.screen",
         "settings.models",
-        "feature.shell.destination"
+        "feature.shell.destination",
+        "data.local.session"
       ],
       "desc": "Composable stateful de Ajustes: conecta el ViewModel, gobierna modales reactivos y delega en SettingsScreen"
     },
@@ -1479,7 +1483,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/model/CartItem.kt",
       "id": "feature.cart.model",
       "kind": "model",
-      "limit": 70,
+      "limit": 85,
       "contract": "models: CartItem, CartTotals, List<CartItem>.toTotals(",
       "relates": [
         "feature.cart.state",
@@ -1600,7 +1604,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/cart/viewmodel/CartViewModel.kt",
       "id": "feature.cart.viewmodel",
       "kind": "component",
-      "limit": 135,
+      "limit": 145,
       "contract": "viewmodel: uiState: StateFlow<CartUiState>, events: SharedFlow<CartEvent>, onIncrement(id",
       "relates": [
         "feature.cart.data.repo",
@@ -1608,7 +1612,8 @@
         "feature.cart.model",
         "feature.cart.state",
         "core.presentation.baseviewmodel",
-        "core.error"
+        "core.error",
+        "data.local.session"
       ],
       "desc": "ViewModel del carrito: deriva UiState desde el repositorio, simula confirmación con isProcessing y publica el evento de deshacer"
     },
@@ -1766,7 +1771,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/model/AuthModels.kt",
       "id": "feature.auth.model",
       "kind": "model",
-      "limit": 70,
+      "limit": 90,
       "contract": "models: UserRole, AuthMode, AuthFormState",
       "relates": [
         "feature.auth.state",
@@ -1792,20 +1797,21 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/AuthRoute.kt",
       "id": "feature.auth.route",
       "kind": "component",
-      "limit": 80,
-      "contract": "composable: AuthRoute(onAuthSuccess, modifier, viewModel",
+      "limit": 90,
+      "contract": "composable: AuthRoute(onAuthSuccess, modifier, viewModel)",
       "relates": [
         "feature.auth.viewmodel",
         "feature.auth.state",
-        "feature.auth.screen"
+        "feature.auth.screen",
+        "data.local.session"
       ],
-      "desc": "Composable stateful de Autenticación: observa AuthViewModel y dispara onAuthSuccess al autenticar o continuar como invitado"
+      "desc": "Composable stateful de Autenticación: actualiza UserSessionStore y dispara onAuthSuccess al autenticar o continuar como invitado"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/AuthScreen.kt",
       "id": "feature.auth.screen",
       "kind": "component",
-      "limit": 205,
+      "limit": 260,
       "contract": "composable: AuthScreen(uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onGuestContinue, onSimulateDelay, onSimulateError, onResetState, modifier",
       "relates": [
         "feature.auth.state",
@@ -1847,7 +1853,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/viewmodel/AuthViewModel.kt",
       "id": "feature.auth.viewmodel",
       "kind": "component",
-      "limit": 160,
+      "limit": 215,
       "contract": "viewmodel: uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onSimulateApiError, onSimulatedDelay, onResetToIdle",
       "relates": [
         "feature.auth.model",
@@ -1947,11 +1953,12 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/ui/CheckoutRoute.kt",
       "id": "feature.checkout.route",
       "kind": "component",
-      "limit": 85,
+      "limit": 105,
       "contract": "composable: CheckoutRoute(courierName, shippingCostClp, itemsSubtotalClp, onNavigateToOrders, onNavigateHome, modifier, viewModel",
       "relates": [
         "feature.checkout.viewmodel",
-        "feature.checkout.screen"
+        "feature.checkout.screen",
+        "data.local.session"
       ],
       "desc": "Punto de entrada stateful para la pasarela de pagos T16-01"
     },
@@ -1959,7 +1966,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/ui/CheckoutScreen.kt",
       "id": "feature.checkout.screen",
       "kind": "component",
-      "limit": 185,
+      "limit": 215,
       "contract": "composable: CheckoutScreen(uiState, onSelectMethod, onToggleSimulateError, onConfirmPayment, onRetryPayment, onBackToForm, onNavigateToOrders, onNavigateHome, modifier",
       "relates": [
         "feature.checkout.state",
@@ -1997,7 +2004,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/viewmodel/CheckoutViewModel.kt",
       "id": "feature.checkout.viewmodel",
       "kind": "viewmodel",
-      "limit": 155,
+      "limit": 175,
       "contract": "viewmodel: CheckoutViewModel(uiState, setShippingQuote, selectPaymentMethod, toggleSimulateGatewayError, confirmPayment, retryPayment, backToForm",
       "relates": [
         "feature.checkout.state",
@@ -2148,15 +2155,27 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/scanner/ui/BarcodeScannerDialog.kt",
       "id": "feature.scanner.dialog",
       "kind": "component",
-      "limit": 375,
+      "limit": 420,
       "contract": "composable: BarcodeScannerDialog(onProductScanned, onHeritageQrScanned, onDismiss)",
       "relates": [
         "feature.scanner.model",
         "feature.scanner.optical.decoder",
         "feature.scanner.qr.dialog",
+        "feature.scanner.camerapreview",
         "core.theme"
       ],
-      "desc": "Modal de escaner hibrido EAN-13 y QR patrimonial con laser animado, decodificador ZXing y modo laboratorio"
+      "desc": "Modal de escaner universal expansivo con auto-deteccion EAN-13 y QR, laser animado y decodificador ZXing"
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/scanner/ui/components/CameraPreview.kt",
+      "id": "feature.scanner.camerapreview",
+      "kind": "component",
+      "limit": 80,
+      "contract": "composable: CameraPreview(onTextureViewCreated, modifier)",
+      "relates": [
+        "core.theme"
+      ],
+      "desc": "Componente de vista previa de camara Camera2 TextureView para Compose"
     },
     {
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShellNavHost.kt",
@@ -2494,6 +2513,30 @@
       "contract": "composable: LottieOrderSuccessAnimation(modifier)",
       "desc": "Animacion vectorial Lottie offline de confirmacion de orden y exito en tono NewCork",
       "relates": [
+        "core.ui.icons",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/local/UserSessionStore.kt",
+      "id": "data.local.session",
+      "kind": "util",
+      "limit": 90,
+      "contract": "store: UserSessionStore, UserSessionData",
+      "desc": "Almacen reactivo de sesion institucional y beneficios activos por rol con StateFlow y Room-ready",
+      "relates": [
+        "feature.auth.model"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/components/RoleBenefitsWelcomeDialog.kt",
+      "id": "feature.auth.benefits.dialog",
+      "kind": "component",
+      "limit": 130,
+      "contract": "composable: RoleBenefitsWelcomeDialog(session, onDismiss, modifier)",
+      "desc": "Modal emergente de bienvenida con beneficios y porcentaje de descuento desbloqueados segun el rol",
+      "relates": [
+        "data.local.session",
         "core.ui.icons",
         "core.theme"
       ]

@@ -4,10 +4,8 @@
 // @limit(lines: 120)
 // @contract(composable: BrandTopBar(cartCount, isOffline, onCartClick, onOfflineClick, onSettingsClick, modifier)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Encabezado de marca del Inicio y acciones de barra superior con soporte TalkBack, textos centralizados e icono Offline reactivo)
+// @desc(Encabezado de marca del Inicio y acciones de barra superior con icono SVG de carrito con badge e icono Offline reactivo)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 

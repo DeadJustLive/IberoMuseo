@@ -2,7 +2,7 @@
 // @id(settings.preferencesgroup)
 // @kind(component)
 // @limit(lines: 135)
-// @contract(composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, unitSystem, onUnitsClick, modifier, selectedLanguage, onLanguageChange))
+// @contract(composable: SettingsPreferencesGroup(notificationsEnabled, onNotificationsChange, onSyncCache, unitSystem, onUnitsClick, modifier, selectedLanguage, onLanguageChange)
 // @relates(settings.group)
 // @relates(settings.row)
 // @relates(settings.models)

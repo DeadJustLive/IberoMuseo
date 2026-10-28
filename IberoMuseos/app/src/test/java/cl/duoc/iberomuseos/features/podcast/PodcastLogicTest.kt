@@ -1,7 +1,7 @@
 // @pca:start
 // @id(test.features.podcast)
 // @kind(test)
-// @limit(lines: 80)
+// @limit(lines: lines: 80)
 // @contract(test: PodcastLogicTest)
 // @relates(feature.podcast.model)
 // @relates(home.sampledata)

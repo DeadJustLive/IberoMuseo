@@ -7,10 +7,8 @@
 // @relates(feature.orders.model)
 // @relates(feature.orders.detaildialog)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Pantalla stateless de Mis Pedidos con textos centralizados multi-idioma, tarjetas accesibles TalkBack e iconos SVG)
+// @desc(Pantalla stateless de Mis Pedidos con tarjetas de estado, iconos SVG, barra de laboratorio, estados Empty/Loading/Error y detalle)
 // @pca:end
 package cl.duoc.iberomuseos.features.orders.ui
 

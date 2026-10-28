@@ -1,12 +1,10 @@
 // @pca:start
 // @id(feature.orders.sampledata)
 // @kind(util)
-// @limit(lines: 130)
-// @contract(data: ordersFlow: StateFlow<List<OrderSummary>>, addOrder(order), attachOrderDao(dao)
+// @limit(lines: 110)
+// @contract(data: ordersFlow: StateFlow<List<OrderSummary>>, addOrder(order)
 // @relates(feature.orders.model)
-// @relates(data.local.daos)
-// @relates(data.local.entities)
-// @desc(Estado reactivo compartido de pedidos con Room SQLite SSOT, iniciales sin emojis y mutaciones para Checkout)
+// @desc(Estado reactivo compartido de pedidos con 3 órdenes iniciales sin emojis y mutaciones para Checkout y simulaciones Debug)
 // @pca:end
 package cl.duoc.iberomuseos.features.orders.data
 

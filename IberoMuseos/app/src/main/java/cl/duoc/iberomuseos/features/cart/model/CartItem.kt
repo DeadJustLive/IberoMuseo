@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.cart.model)
 // @kind(model)
-// @limit(lines: 70)
+// @limit(lines: 85)
 // @contract(models: CartItem, CartTotals, List<CartItem>.toTotals()
 // @relates(feature.cart.state)
 // @relates(feature.cart.data.repo)
@@ -34,7 +34,7 @@ data class CartItem(
     val lineWeightKg: Double get() = weightKg * quantity
 }
 
-/** Totales agregados del carrito con soporte de despacho cotizado. */
+/** Totales agregados del carrito con soporte de despacho cotizado y beneficios por rol. */
 data class CartTotals(
     val unitCount: Int,
     val subtotal: Double,
@@ -42,19 +42,32 @@ data class CartTotals(
     val total: Double,
     val shippingCost: Int = 0,
     val courierName: String = "",
+    val discountPercentage: Int = 0,
+    val discountAmount: Double = 0.0,
+    val roleBadge: String = "",
 )
 
-/** Calcula los totales del pedido; el peso considera sólo los ítems físicos (Capa 8). */
-fun List<CartItem>.toTotals(shippingCost: Int = 0, courierName: String = ""): CartTotals {
+/** Calcula los totales del pedido considerando peso de ítems físicos y descuentos por rol. */
+fun List<CartItem>.toTotals(
+    shippingCost: Int = 0,
+    courierName: String = "",
+    discountPercentage: Int = 0,
+    roleBadge: String = "",
+): CartTotals {
     val sub = sumOf { it.lineTotal }
     val physWeight = sumOf { if (it.isVirtual) 0.0 else it.lineWeightKg }
     val effectiveShipping = if (physWeight > 0.0) shippingCost else 0
+    val discountAmount = if (discountPercentage > 0) sub * (discountPercentage / 100.0) else 0.0
+    val finalTotal = (sub - discountAmount + effectiveShipping).coerceAtLeast(0.0)
     return CartTotals(
         unitCount = sumOf { it.quantity },
         subtotal = sub,
         physicalWeightKg = physWeight,
-        total = sub + effectiveShipping,
+        total = finalTotal,
         shippingCost = effectiveShipping,
         courierName = if (physWeight > 0.0) courierName else "",
+        discountPercentage = discountPercentage,
+        discountAmount = discountAmount,
+        roleBadge = roleBadge,
     )
 }

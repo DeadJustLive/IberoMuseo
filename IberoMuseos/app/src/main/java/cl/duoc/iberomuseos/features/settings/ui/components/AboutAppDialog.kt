@@ -2,7 +2,7 @@
 // @id(settings.aboutdialog)
 // @kind(component)
 // @limit(lines: 120)
-// @contract(composable: AboutAppDialog(appVersion, buildLabel, isDebug, onDismiss, modifier))
+// @contract(composable: AboutAppDialog(appVersion, buildLabel, isDebug, onDismiss, modifier)
 // @relates(core.theme)
 // @desc(Diálogo modal Acerca de la Aplicación con versión, build, autoría institucional y licencia)
 // @pca:end

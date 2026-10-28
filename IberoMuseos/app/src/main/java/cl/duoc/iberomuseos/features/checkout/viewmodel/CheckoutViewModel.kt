@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.checkout.viewmodel)
 // @kind(viewmodel)
-// @limit(lines: 155)
+// @limit(lines: 175)
 // @contract(viewmodel: CheckoutViewModel(uiState, setShippingQuote, selectPaymentMethod, toggleSimulateGatewayError, confirmPayment, retryPayment, backToForm)
 // @relates(feature.checkout.state)
 // @relates(feature.checkout.model)
@@ -49,14 +49,23 @@ class CheckoutViewModel(
     private val _uiState = MutableStateFlow<CheckoutUiState>(lastFormState)
     val uiState: StateFlow<CheckoutUiState> = _uiState.asStateFlow()
 
-    fun setShippingQuote(courierName: String, shippingCostClp: Int, itemsSubtotalClp: Int = 22990) {
+    fun setShippingQuote(
+        courierName: String,
+        shippingCostClp: Int,
+        itemsSubtotalClp: Int = 22990,
+        discountPercentage: Int = 0,
+        discountBadge: String = "",
+    ) {
         val current = _uiState.value
         if (current is CheckoutUiState.Form) {
+            val discountClp = if (discountPercentage > 0) ((itemsSubtotalClp * discountPercentage) / 100) else 0
             val updated = current.copy(
                 itemsSubtotalClp = itemsSubtotalClp,
                 courierName = courierName,
                 shippingCostClp = shippingCostClp,
-                totalClp = itemsSubtotalClp + shippingCostClp,
+                discountClp = discountClp,
+                discountBadge = discountBadge,
+                totalClp = (itemsSubtotalClp - discountClp + shippingCostClp).coerceAtLeast(0),
             )
             lastFormState = updated
             _uiState.value = updated

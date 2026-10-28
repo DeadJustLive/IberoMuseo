@@ -1,22 +1,20 @@
 // @pca:start
 // @id(feature.scanner.dialog)
 // @kind(component)
-// @limit(lines: 375)
+// @limit(lines: 420)
 // @contract(composable: BarcodeScannerDialog(onProductScanned, onHeritageQrScanned, onDismiss))
 // @relates(feature.scanner.model)
 // @relates(feature.scanner.optical.decoder)
 // @relates(feature.scanner.qr.dialog)
+// @relates(feature.scanner.camerapreview)
 // @relates(core.theme)
-// @desc(Modal de escaner hibrido EAN-13 y QR patrimonial con laser animado, decodificador ZXing y modo laboratorio)
+// @desc(Modal de escaner universal expansivo con auto-deteccion EAN-13 y QR, laser animado y decodificador ZXing)
 // @pca:end
 package cl.duoc.iberomuseos.features.scanner.ui
 
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.SurfaceTexture
-import android.hardware.camera2.*
-import android.view.Surface
 import android.view.TextureView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,10 +26,13 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,19 +45,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.features.scanner.model.HeritageQrPayload
 import cl.duoc.iberomuseos.features.scanner.model.LabBarcodeOption
 import cl.duoc.iberomuseos.features.scanner.model.LabQrOption
-import cl.duoc.iberomuseos.features.scanner.model.ScannerType
 import cl.duoc.iberomuseos.features.scanner.model.parseHeritageQr
+import cl.duoc.iberomuseos.features.scanner.ui.components.CameraPreview
 import cl.duoc.iberomuseos.features.scanner.util.OpticalCodeDecoder
 
 typealias LabBarcodeOption = cl.duoc.iberomuseos.features.scanner.model.LabBarcodeOption
 
-/** Modal de escáner híbrido: códigos de barras EAN-13 y QR patrimoniales con estructura JSON (`T20` / `T-SCANNER-02`). */
+/** Modal de escáner universal expansivo con auto-detección óptica: EAN-13 y QR JSON (`T20` / `T-SCANNER-03`). */
 @Composable
 fun BarcodeScannerDialog(
     onProductScanned: (catalogItemId: String, ean13: String) -> Unit = { _, _ -> },
@@ -70,8 +72,8 @@ fun BarcodeScannerDialog(
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasCameraPermission = granted
     }
-    var scannerType by rememberSaveable { mutableStateOf(ScannerType.BARCODE_EAN13) }
     var isLabMode by remember { mutableStateOf(!hasCameraPermission) }
+    var selectedScanPresetType by rememberSaveable { mutableIntStateOf(0) } // 0 = Barcode, 1 = QR
     var selectedBarcodeOption by remember { mutableStateOf(LabBarcodeOption.BOOK_CONSERVATION) }
     var selectedQrOption by remember { mutableStateOf(LabQrOption.PAINTING_RESTORE) }
     var inspectedQrPayload by remember { mutableStateOf<HeritageQrPayload?>(null) }
@@ -137,86 +139,113 @@ fun BarcodeScannerDialog(
             return
         }
 
-        when (scannerType) {
-            ScannerType.BARCODE_EAN13 -> {
-                val targetId = selectedBarcodeOption.catalogItemId
-                if (targetId == null) {
-                    errorMessage = "Código EAN-13 (${selectedBarcodeOption.ean13}) no registrado en el catálogo patrimonial."
-                } else {
-                    onProductScanned(targetId, selectedBarcodeOption.ean13)
-                    onDismiss()
-                }
+        if (selectedScanPresetType == 0) {
+            val targetId = selectedBarcodeOption.catalogItemId
+            if (targetId == null) {
+                errorMessage = "Código EAN-13 (${selectedBarcodeOption.ean13}) no registrado en el catálogo patrimonial."
+            } else {
+                onProductScanned(targetId, selectedBarcodeOption.ean13)
+                onDismiss()
             }
-            ScannerType.HERITAGE_QR -> {
-                val result = parseHeritageQr(selectedQrOption.rawJson)
-                result.onSuccess { payload ->
-                    inspectedQrPayload = payload
-                    onHeritageQrScanned?.invoke(payload)
-                }.onFailure { err ->
-                    errorMessage = err.message ?: "El código QR no cumple con el formato patrimonial requerido."
-                }
+        } else {
+            val result = parseHeritageQr(selectedQrOption.rawJson)
+            result.onSuccess { payload ->
+                inspectedQrPayload = payload
+                onHeritageQrScanned?.invoke(payload)
+            }.onFailure { err ->
+                errorMessage = err.message ?: "El código QR no cumple con el formato patrimonial requerido."
             }
         }
     }
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
-        title = {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-                Text(
-                    text = if (scannerType == ScannerType.BARCODE_EAN13) "Escáner EAN-13 de Tienda" else "Escáner QR Patrimonial",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = if (isLabMode) "Modo Laboratorio: simulación de captura sin cámara" else "Apunta la cámara al código óptico",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth(0.95f)
+                .fillMaxHeight(0.88f)
+                .padding(vertical = spacing.xs),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(spacing.md),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                // Header con botón de cierre
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Escáner Óptico Universal",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = if (isLabMode) "Modo Laboratorio: simulación de códigos" else "Detección automática de códigos de barra EAN-13 y QR",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(imageVector = Icons.Default.Close, contentDescription = "Cerrar escáner")
+                    }
+                }
+
+                // Selector de Cámara en Vivo vs Modo Laboratorio
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                ) {
                     FilterChip(
-                        selected = scannerType == ScannerType.BARCODE_EAN13,
-                        onClick = { scannerType = ScannerType.BARCODE_EAN13; errorMessage = null },
-                        label = { Text("EAN-13 Tienda") },
-                        modifier = Modifier.weight(1f)
+                        selected = !isLabMode,
+                        onClick = { isLabMode = false; errorMessage = null },
+                        label = { Text("Cámara en vivo") },
+                        modifier = Modifier.weight(1f),
                     )
                     FilterChip(
-                        selected = scannerType == ScannerType.HERITAGE_QR,
-                        onClick = { scannerType = ScannerType.HERITAGE_QR; errorMessage = null },
-                        label = { Text("QR Patrimonial") },
-                        modifier = Modifier.weight(1f)
+                        selected = isLabMode,
+                        onClick = { isLabMode = true; errorMessage = null },
+                        label = { Text("Modo Laboratorio") },
+                        modifier = Modifier.weight(1f),
                     )
                 }
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    FilterChip(selected = !isLabMode, onClick = { isLabMode = false; errorMessage = null }, label = { Text("Cámara en vivo") })
-                    FilterChip(selected = isLabMode, onClick = { isLabMode = true; errorMessage = null }, label = { Text("Modo Laboratorio") })
-                }
-
+                // Área principal de visión (expansiva)
                 if (!isLabMode) {
                     if (hasCameraPermission) {
-                        Box(modifier = Modifier.fillMaxWidth().height(180.dp).clip(MaterialTheme.shapes.medium).background(Color.Black)) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .clip(MaterialTheme.shapes.large)
+                                .background(Color.Black),
+                        ) {
                             CameraPreview(
                                 modifier = Modifier.fillMaxSize(),
                                 onTextureViewCreated = { cameraTextureView = it },
                             )
                             Surface(
-                                shape = MaterialTheme.shapes.medium,
+                                shape = MaterialTheme.shapes.large,
                                 color = Color.Transparent,
                                 border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
-                                modifier = Modifier.fillMaxSize().padding(spacing.md)
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(spacing.md),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .offset(y = (laserFraction * 130).dp)
+                                            .offset(y = (laserFraction * 180).dp)
                                             .height(3.dp)
                                             .background(
                                                 brush = Brush.horizontalGradient(
@@ -229,71 +258,141 @@ fun BarcodeScannerDialog(
                                                     )
                                                 ),
                                                 shape = CircleShape,
-                                            )
+                                            ),
                                     )
-                                    if (scannerType == ScannerType.BARCODE_EAN13) {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                        shape = MaterialTheme.shapes.small,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .padding(bottom = spacing.sm),
+                                    ) {
                                         Text(
-                                            text = "[  ${selectedBarcodeOption.ean13}  ]",
+                                            text = "⚡ Auto-detección: EAN-13 o QR",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontFamily = FontFamily.Monospace,
                                             color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)).padding(horizontal = 6.dp, vertical = 2.dp),
-                                        )
-                                    } else {
-                                        Box(modifier = Modifier.size(80.dp).border(1.5.dp, MaterialTheme.colorScheme.secondary))
-                                        Text(
-                                            text = "[ QR: JSON Patrimonial ]",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontFamily = FontFamily.Monospace,
-                                            color = MaterialTheme.colorScheme.secondary,
-                                            modifier = Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)).padding(horizontal = 6.dp, vertical = 2.dp),
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                         )
                                     }
                                 }
                             }
                         }
                     } else {
-                        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth().padding(vertical = spacing.xs)) {
-                            Column(modifier = Modifier.padding(spacing.md), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                                Text("Se requiere permiso de cámara para escanear en vivo.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                                Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) { Text("Conceder permiso de cámara") }
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.background,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(spacing.lg),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Text(
+                                    "Se requiere permiso de cámara para escanear en vivo.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Spacer(modifier = Modifier.height(spacing.sm))
+                                Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
+                                    Text("Conceder permiso de cámara")
+                                }
                             }
                         }
                     }
                 } else {
-                    if (scannerType == ScannerType.BARCODE_EAN13) {
-                        Text("Códigos EAN-13 de laboratorio:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                    ) {
+                        Text(
+                            "Códigos EAN-13 de Tienda:",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                         LabBarcodeOption.entries.forEach { option ->
-                            Row(modifier = Modifier.fillMaxWidth().clickable { selectedBarcodeOption = option; errorMessage = null }.padding(vertical = spacing.xxs), verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = selectedBarcodeOption == option, onClick = { selectedBarcodeOption = option; errorMessage = null })
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { selectedBarcodeOption = option; selectedScanPresetType = 0; errorMessage = null }
+                                    .padding(vertical = spacing.xxs),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(
+                                    selected = selectedScanPresetType == 0 && selectedBarcodeOption == option,
+                                    onClick = { selectedBarcodeOption = option; selectedScanPresetType = 0; errorMessage = null },
+                                )
                                 Text(text = option.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                             }
                         }
-                    } else {
-                        Text("Códigos QR patrimoniales de laboratorio:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+
+                        Spacer(modifier = Modifier.height(spacing.xs))
+                        Text(
+                            "Códigos QR Patrimoniales (JSON):",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
                         LabQrOption.entries.forEach { option ->
-                            Row(modifier = Modifier.fillMaxWidth().clickable { selectedQrOption = option; errorMessage = null }.padding(vertical = spacing.xxs), verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = selectedQrOption == option, onClick = { selectedQrOption = option; errorMessage = null })
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { selectedQrOption = option; selectedScanPresetType = 1; errorMessage = null }
+                                    .padding(vertical = spacing.xxs),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(
+                                    selected = selectedScanPresetType == 1 && selectedQrOption == option,
+                                    onClick = { selectedQrOption = option; selectedScanPresetType = 1; errorMessage = null },
+                                )
                                 Text(text = option.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                             }
                         }
                     }
                 }
 
+                // Error feedback
                 errorMessage?.let { error ->
-                    Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
-                        Text(text = error, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(spacing.sm))
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = error,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(spacing.sm),
+                        )
+                    }
+                }
+
+                // Botones de acción inferiores
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text("Cerrar", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Spacer(modifier = Modifier.width(spacing.xs))
+                    Button(onClick = { submitScan() }) {
+                        Text(if (isLabMode) "Simular código seleccionado" else "Escanear código enfocado")
                     }
                 }
             }
-        },
-        confirmButton = {
-            Button(onClick = { submitScan() }) {
-                Text(if (isLabMode) "Simular lectura" else "Escanear código enfocado")
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cerrar", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-    )
+        }
+    }
 
     inspectedQrPayload?.let { payload ->
         HeritageQrResultDialog(
@@ -305,54 +404,4 @@ fun BarcodeScannerDialog(
             onDismiss = { inspectedQrPayload = null },
         )
     }
-}
-
-@Composable
-private fun CameraPreview(
-    modifier: Modifier = Modifier,
-    onTextureViewCreated: (TextureView) -> Unit = {},
-) {
-    var cameraDevice by remember { mutableStateOf<CameraDevice?>(null) }
-    var captureSession by remember { mutableStateOf<CameraCaptureSession?>(null) }
-    DisposableEffect(Unit) { onDispose { captureSession?.close(); cameraDevice?.close() } }
-    AndroidView(
-        modifier = modifier,
-        factory = { ctx ->
-            TextureView(ctx).apply {
-                onTextureViewCreated(this)
-                surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-                    override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) {
-                        val mgr = ctx.getSystemService(Context.CAMERA_SERVICE) as? CameraManager ?: return
-                        try {
-                            val id = mgr.cameraIdList.firstOrNull { mgr.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK } ?: mgr.cameraIdList.firstOrNull() ?: return
-                            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                                mgr.openCamera(id, object : CameraDevice.StateCallback() {
-                                    override fun onOpened(cam: CameraDevice) {
-                                        cameraDevice = cam
-                                        val surface = Surface(st)
-                                        val req = cam.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply { addTarget(surface) }
-                                        @Suppress("DEPRECATION")
-                                        cam.createCaptureSession(listOf(surface), object : CameraCaptureSession.StateCallback() {
-                                            override fun onConfigured(s: CameraCaptureSession) {
-                                                captureSession = s
-                                                runCatching { s.setRepeatingRequest(req.build(), null, null) }
-                                            }
-                                            override fun onConfigureFailed(s: CameraCaptureSession) {}
-                                        }, null)
-                                    }
-                                    override fun onDisconnected(cam: CameraDevice) { cam.close() }
-                                    override fun onError(cam: CameraDevice, err: Int) { cam.close() }
-                                }, null)
-                            }
-                        } catch (_: Exception) {}
-                    }
-                    override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {}
-                    override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
-                        captureSession?.close(); cameraDevice?.close(); return true
-                    }
-                    override fun onSurfaceTextureUpdated(st: SurfaceTexture) {}
-                }
-            }
-        },
-    )
 }

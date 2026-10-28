@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.auth.viewmodel)
 // @kind(component)
-// @limit(lines: 155)
+// @limit(lines: 215)
 // @contract(viewmodel: uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onSimulateApiError, onSimulatedDelay, onResetToIdle)
 // @relates(feature.auth.model)
 // @relates(feature.auth.state)
@@ -33,7 +33,16 @@ class AuthViewModel : ViewModel() {
     fun onPasswordChange(value: String) = updateForm { copy(password = value, passwordError = null, submitErrorBanner = null) }
     fun onNameChange(value: String) = updateForm { copy(fullName = value, fullNameError = null, submitErrorBanner = null) }
     fun onConfirmPasswordChange(value: String) = updateForm { copy(confirmPassword = value, confirmPasswordError = null, submitErrorBanner = null) }
-    fun onRoleSelect(role: UserRole) = updateForm { copy(selectedRole = role) }
+    fun onInstitutionOrUniversityChange(value: String) = updateForm { copy(institutionOrUniversity = value, institutionOrUniversityError = null, submitErrorBanner = null) }
+    fun onCareerOrIdChange(value: String) = updateForm { copy(careerOrId = value, careerOrIdError = null, submitErrorBanner = null) }
+    fun onRoleSelect(role: UserRole) = updateForm {
+        copy(
+            selectedRole = role,
+            institutionOrUniversityError = null,
+            careerOrIdError = null,
+            submitErrorBanner = null,
+        )
+    }
     fun onToggleLawConsent(accepted: Boolean) = updateForm { copy(acceptedSyntheticLaw = accepted, lawError = null, submitErrorBanner = null) }
 
     fun onSwitchMode(mode: AuthMode) {
@@ -44,6 +53,8 @@ class AuthViewModel : ViewModel() {
             emailError = null,
             passwordError = null,
             confirmPasswordError = null,
+            institutionOrUniversityError = null,
+            careerOrIdError = null,
             lawError = null,
             submitErrorBanner = null
         )
@@ -89,16 +100,41 @@ class AuthViewModel : ViewModel() {
             }
         } else null
 
+        val (instErr, careerErr) = if (form.mode == AuthMode.REGISTER) {
+            val instTrimmed = form.institutionOrUniversity.trim()
+            val careerTrimmed = form.careerOrId.trim()
+            when (form.selectedRole) {
+                UserRole.STUDENT -> {
+                    val iErr = if (instTrimmed.length < 3) "Ingresa tu universidad o instituto." else null
+                    val cErr = if (careerTrimmed.length < 3) "Ingresa tu carrera o matrícula." else null
+                    iErr to cErr
+                }
+                UserRole.RESEARCHER -> {
+                    val iErr = if (instTrimmed.length < 3) "Indica tu centro o museo de afiliación." else null
+                    val cErr = if (careerTrimmed.length < 3) "Indica tu código ORCID o registro ICOM." else null
+                    iErr to cErr
+                }
+                UserRole.INSTITUTION -> {
+                    val iErr = if (instTrimmed.length < 4) "Indica el nombre oficial del museo o entidad." else null
+                    val cErr = if (careerTrimmed.length < 5) "Ingresa el RUT o identificador institucional." else null
+                    iErr to cErr
+                }
+                UserRole.GENERAL -> null to null
+            }
+        } else null to null
+
         val lawErr = if (form.mode == AuthMode.REGISTER && !form.acceptedSyntheticLaw) {
             "Debes aceptar el consentimiento de datos sintéticos (Ley 21.719 / 19.628)."
         } else null
 
-        if (nameErr != null || emailErr != null || passErr != null || confirmErr != null || lawErr != null) {
+        if (nameErr != null || emailErr != null || passErr != null || confirmErr != null || instErr != null || careerErr != null || lawErr != null) {
             val updated = form.copy(
                 fullNameError = nameErr,
                 emailError = emailErr,
                 passwordError = passErr,
                 confirmPasswordError = confirmErr,
+                institutionOrUniversityError = instErr,
+                careerOrIdError = careerErr,
                 lawError = lawErr,
                 submitErrorBanner = "Corrige los campos marcados en rojo antes de continuar."
             )
@@ -125,7 +161,9 @@ class AuthViewModel : ViewModel() {
             _uiState.value = AuthUiState.Authenticated(
                 userName = resolvedName,
                 userEmail = form.email,
-                role = form.selectedRole
+                role = form.selectedRole,
+                institutionOrUniversity = form.institutionOrUniversity.trim(),
+                careerOrId = form.careerOrId.trim(),
             )
         }
     }

@@ -1,10 +1,9 @@
 // @pca:start
 // @id(core.theme.type)
 // @kind(theme)
-// @limit(lines: 135)
-// @contract(typography: IberoMuseosTypography, typographyForScript(scriptType), ScriptFontPair, ScriptFontRegistry, families: PlayfairDisplay, Inter)
-// @relates(core.i18n.language)
-// @desc(Sistema tipográfico adaptable por escritura: Playfair Display + Inter para alfabeto latino y SansSerif/Noto CJK con interlineado extendido para chino u otros idiomas)
+// @limit(lines: 110)
+// @contract(typography: IberoMuseosTypography, families: PlayfairDisplay, Inter)
+// @desc(Tipografía de marca offline: Playfair Display para títulos e Inter para cuerpo y UI)
 // @pca:end
 package cl.duoc.iberomuseos.core.theme
 

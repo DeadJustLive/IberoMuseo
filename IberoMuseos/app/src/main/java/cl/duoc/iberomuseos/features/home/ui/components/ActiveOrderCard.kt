@@ -1,12 +1,11 @@
 // @pca:start
 // @id(home.activeordercard)
 // @kind(component)
-// @limit(lines: 175)
-// @contract(composable: ActiveOrderCard(order, onClick, modifier), OrdersAccessCard(onClick, modifier))
+// @limit(lines: 130)
+// @contract(composable: ActiveOrderCard(order, onClick, modifier)
 // @relates(home.models)
-// @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Tarjetas de trazabilidad del pedido activo y acceso a pedidos con estado, barra de progreso y semántica TalkBack)
+// @desc(Tarjeta de trazabilidad de la solicitud activa con estado y barra de progreso)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.ui.components
 

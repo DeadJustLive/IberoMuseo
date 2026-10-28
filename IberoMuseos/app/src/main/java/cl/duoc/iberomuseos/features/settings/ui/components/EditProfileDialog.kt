@@ -2,7 +2,7 @@
 // @id(settings.editprofiledialog)
 // @kind(component)
 // @limit(lines: 135)
-// @contract(composable: EditProfileDialog(profile, onSave, onDismiss, modifier))
+// @contract(composable: EditProfileDialog(profile, onSave, onDismiss, modifier)
 // @relates(settings.models)
 // @relates(core.theme)
 // @desc(Diálogo modal para editar datos del perfil sintético de usuario)

@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.screen)
 // @kind(component)
-// @limit(lines: 220)
+// @limit(lines: 240)
 // @contract(composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier, recentlyViewed, onOpenItemDetail, onNavigateToCategory))
 // @relates(home.uistate)
 // @relates(home.models)
@@ -12,8 +12,10 @@
 // @relates(home.recentlyviewed)
 // @relates(feature.catalog.model)
 // @relates(feature.shell.destination)
+// @relates(data.local.session)
+// @relates(feature.auth.benefits.dialog)
 // @relates(core.theme)
-// @desc(Pantalla de inicio stateless: paneles de acceso, slot de pedido o destacado, vistos recientemente y estados Loading/Empty/Error)
+// @desc(Pantalla de inicio stateless: paneles de acceso, slot de pedido o destacado, modal de beneficios por rol y vistos recientemente)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.ui
 
@@ -30,6 +32,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -37,8 +43,11 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
+import cl.duoc.iberomuseos.data.local.UserSessionStore
+import cl.duoc.iberomuseos.features.auth.ui.components.RoleBenefitsWelcomeDialog
 import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.home.data.HomeSampleData
 import cl.duoc.iberomuseos.features.home.model.HomePanel
@@ -65,6 +74,16 @@ fun HomeScreen(
     onOpenItemDetail: (String) -> Unit = { onNavigateTo(Destination.CATALOG) },
     onNavigateToCategory: (CatalogCategory) -> Unit = {},
 ) {
+    val session by UserSessionStore.sessionFlow.collectAsStateWithLifecycle()
+    var showBenefitsDialog by rememberSaveable { mutableStateOf(session.hasDiscount) }
+
+    if (showBenefitsDialog && session.hasDiscount) {
+        RoleBenefitsWelcomeDialog(
+            session = session,
+            onDismiss = { showBenefitsDialog = false },
+        )
+    }
+
     when (uiState) {
         HomeUiState.Loading -> Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()

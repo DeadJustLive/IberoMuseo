@@ -2,7 +2,7 @@
 // @id(core.ui.icons)
 // @kind(component)
 // @limit(lines: 180)
-// @contract(icons: Cart, CloudOffline, Museum, VirtualCourse, PhysicalPackage, BookPublication, ConservationBrush, BarcodeScanner, FilterSliders, OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes, Logout, Play, Pause, Podcast)
+// @contract(icons: Cart, CloudOffline, Museum, VirtualCourse, PhysicalPackage, BookPublication, ConservationBrush, BarcodeScanner, FilterSliders, OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes, Play, Pause, Podcast)
 // @relates(core.ui.domainicons)
 // @desc(Biblioteca central de iconos vectoriales SVG de diseño geométrico IberoMuseos sin emojis)
 // @pca:end

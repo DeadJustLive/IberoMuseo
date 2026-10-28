@@ -2,7 +2,7 @@
 // @id(core.ui.domainicons)
 // @kind(component)
 // @limit(lines: 180)
-// @contract(icons: OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes, Logout)
+// @contract(icons: OrdersReceipt, TruckShipping, ShieldLock, WarningTriangle, CheckCircle, Trash, Refresh, BugDebug, Compass, TargetCenter, ZoomIn, ZoomOut, Globe, ShareNodes)
 // @relates(core.ui.icons)
 // @desc(Iconos vectoriales SVG de dominio para Pedidos, Logística, Seguridad, Cartografía y QA)
 // @pca:end

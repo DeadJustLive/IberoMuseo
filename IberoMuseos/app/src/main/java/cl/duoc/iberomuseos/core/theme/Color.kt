@@ -3,7 +3,7 @@
 // @kind(theme)
 // @limit(lines: 110)
 // @contract(roles: darkColorScheme, palette)
-// @desc(Paleta de marca de mockups/design.md y esquema dark-only de Material 3 con alto contraste en botones primarios y tonales)
+// @desc(Paleta de marca de mockups/design.md y esquema dark-only de Material 3)
 // @pca:end
 package cl.duoc.iberomuseos.core.theme
 

@@ -8,7 +8,7 @@
 // @relates(feature.catalog.screen)
 // @relates(feature.catalog.model)
 // @relates(feature.catalog.filterdialog)
-// @desc(Route stateful del Catálogo: conecta ViewModel, soporta resetTrigger de navbar, targetCategory de paneles, abre FilterFullScreenDialog y expone callbacks)
+// @desc(Route stateful del Catálogo: conecta ViewModel, soporta resetTrigger de navbar, abre FilterFullScreenDialog y expone callbacks)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui
 

@@ -6,8 +6,7 @@
 // @relates(feature.cart.viewmodel)
 // @relates(feature.cart.state)
 // @relates(feature.cart.screen)
-// @relates(feature.shipping.calculator)
-// @desc(Composable stateful del Carrito: cotiza despacho, selecciona courier y navega al pago)
+// @desc(Composable stateful del Carrito: observa el ViewModel, gestiona el snackbar de deshacer, el diálogo de vaciado y la navegación)
 // @pca:end
 package cl.duoc.iberomuseos.features.cart.ui
 

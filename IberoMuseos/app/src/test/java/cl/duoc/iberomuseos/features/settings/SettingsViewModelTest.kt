@@ -1,5 +1,7 @@
 package cl.duoc.iberomuseos.features.settings
 
+import cl.duoc.iberomuseos.data.local.UserSessionData
+import cl.duoc.iberomuseos.features.auth.model.UserRole
 import cl.duoc.iberomuseos.features.settings.model.UnitSystem
 import cl.duoc.iberomuseos.features.settings.model.calculateInitials
 import cl.duoc.iberomuseos.features.settings.viewmodel.SettingsViewModel
@@ -78,5 +80,24 @@ class SettingsViewModelTest {
 
         viewModel.onNotificationsChange(true)
         assertTrue(viewModel.uiState.value.notificationsEnabled)
+    }
+
+    @Test
+    fun `syncSession actualiza perfil con rol e institucion`() {
+        val viewModel = SettingsViewModel()
+        val session = UserSessionData(
+            userName = "Dr. Alberto Cruz",
+            userEmail = "acruz@patrimonio.cl",
+            role = UserRole.RESEARCHER,
+            institutionOrUniversity = "Museo Histórico Nacional",
+            careerOrId = "ORCID: 0000-0001-2345-6789",
+        )
+        viewModel.syncSession(session)
+
+        val state = viewModel.uiState.value
+        assertEquals("Dr. Alberto Cruz", state.profile.name)
+        assertEquals("acruz@patrimonio.cl", state.profile.email)
+        assertEquals("Investigador · Museo Histórico Nacional", state.profile.role)
+        assertEquals("DA", state.profile.initials)
     }
 }

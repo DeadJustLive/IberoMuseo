@@ -2,7 +2,7 @@
 // @id(settings.personaldatadialog)
 // @kind(component)
 // @limit(lines: 140)
-// @contract(composable: PersonalDataDialog(data, onSave, onDismiss, modifier))
+// @contract(composable: PersonalDataDialog(data, onSave, onDismiss, modifier)
 // @relates(settings.models)
 // @relates(core.theme)
 // @desc(Diálogo modal para editar datos personales y de despacho sintéticos)

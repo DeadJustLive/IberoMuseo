@@ -1,12 +1,12 @@
 // @pca:start
 // @id(home.recentlyviewed)
 // @kind(component)
-// @limit(lines: 160)
+// @limit(lines: lines: 160)
 // @contract(composable: RecentlyViewedSection(items, onItemClick, modifier))
 // @relates(home.models)
 // @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Carrusel horizontal centralizado Vistos recientemente en Inicio con soporte de accesibilidad TalkBack)
+// @desc(Carrusel horizontal centralizado Vistos recientemente en Inicio con cursos, productos y museos visitados)
 // @pca:end
 package cl.duoc.iberomuseos.features.home.ui.components
 

@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.models)
 // @kind(model)
-// @limit(lines: 75)
+// @limit(lines: lines: 75)
 // @contract(models: HomePanel, ActiveOrderSummary, FeaturedCourse, RecentItemKind, RecentlyViewedItem)
 // @relates(feature.shell.destination)
 // @relates(feature.catalog.model)

@@ -18,7 +18,7 @@
 | :--- | :--- |
 | **Fase actual** | F3 — Ejecución por tickets / F4 — Validación |
 | **Siguiente fase** | F5 — Cierre / Extracción |
-| **Estado** | Sprints 1 a 4 completados; arquitectura de escáner óptico real ZXing, botón central elevado en barra de navegación, panel de solicitudes en Home y centro de notificaciones validados y compilando al 100% |
+| **Estado** | Roles institucionales con validaciones dinámicas y descuentos automáticos (Carrito y Checkout), modal de bienvenida con beneficios, visor de escáner óptico ampliado con auto-detección y snackbar superior implementados y validados al 100% |
 
 > Fases: F0 Setup → F1 Levantamiento → F2 Sprints → F3 Ejecución → F4 Validación → F5 Cierre. Ver `AGENTS.md`.
 
@@ -122,23 +122,26 @@ Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
 ## 6. Próximo paso
 
-**Fase F3/F4 — Lote de Refinamiento Arquitectónico y Escáner Óptico COMPLETADO:**
-- ✅ `T-SETTINGS-03`: Botón y diálogo defensivo `LogoutConfirmDialog` en Ajustes, con retorno a pantalla de Login/Registro vaciando el backstack.
-- ✅ `T-AUTH-02`: Validaciones granulares defensivas (`isError = true`), mensajes de ayuda bajo cada campo en rojo, y banner preventivo en los botones principales.
-- ✅ `T-MAP-03`: Componente `MuseumListBottomSheet` (ModalBottomSheet de M3) con lista filtrada según país/búsqueda, botón de ubicación en mapa y navegación a ficha de detalle. Separación vertical en mapa para evitar solapamiento entre controles flotantes y tarjeta del museo.
-- ✅ `T-SCANNER-02 & OPTICAL-DECODE`: Escáner híbrido con soporte para lectura óptica real vía cámara (ZXing 3.5.3 offline en `OpticalCodeDecoder.kt`) y selección de laboratorio para EAN-13 y QR Patrimoniales con esquema JSON (`HeritageQrPayload`, `HeritageQrResultDialog`).
-- ✅ `T-SHELL-NAV-REFINEMENT`:
-  - Eliminación de botón redundante de escáner en la barra de búsqueda del catálogo (`CatalogScreen.kt`).
-  - Barra de navegación inferior reorganizada con 4 pestañas (`Inicio`, `Catálogo`, `Mapa`, `Carrito`) + botón central `NavigationBarItem` con ícono circular dorado destacado (`Surface` 44dp con elevación) dedicado al Escáner universal (solucionando el bug visual de estiramiento y centrado indebido en pantalla).
-  - Reubicación de pedidos hacia el Dashboard de Inicio como panel accesible persistente (`OrdersAccessCard` y `ActiveOrderCard`).
-  - Centro de Notificaciones en la barra superior con campana, insignia de no leídos y hoja modal (`NotificationsBottomSheet`).
-- ✅ `T-ANIMATIONS-01`:
-  - `androidx.compose.animation`: Láser óptico animado continuo (`rememberInfiniteTransition`, `animateFloat`, `infiniteRepeatable`) en el visor del escáner (`BarcodeScannerDialog.kt`) y transiciones compartidas de pantalla en el enrutador (`MuseoShellNavHost.kt` con `slideInHorizontally` + `fadeIn`).
-  - `com.airbnb.android:lottie-compose`: Animación vectorial JSON offline (`order_success.json` en paleta NewCork) en confirmación de orden (`CheckoutConfirmedView`).
+**Fase F3/F4 — Roles Dinámicos, Descuentos Automáticos, Escáner Ampliado y Notificación Superior COMPLETADOS:**
+- ✅ `T-SNACKBAR-TOP-POSITION`: Notificación snackbar ("Añadido al carrito", deshacer) reubicada desde la parte inferior hacia la parte superior de la pantalla (`MuseoShell.kt`) con `Alignment.TopCenter`, `statusBarsPadding()` y separación prudente bajo la TopBar, despejando la barra de navegación inferior.
+- ✅ `T-ROLES-VALIDATION`: Registro y autenticación con roles diferenciados (`AuthModels.kt`, `AuthScreen.kt`, `AuthViewModel.kt`, `AuthUiState.kt`):
+  - `STUDENT`: validación de Universidad/Instituto y Carrera/Matrícula (descuento 20% formativo).
+  - `RESEARCHER`: validación de Centro/Museo de Adscripción y ORCID / ID ICOM (descuento 15% conservación).
+  - `INSTITUTION`: validación de Razón Social y RUT Institucional (descuento 25% volumen).
+  - `GENERAL`: flujo simplificado sin campos adicionales.
+- ✅ `T-ROLE-BENEFITS-MODAL`: Modal emergente de bienvenida (`RoleBenefitsWelcomeDialog.kt`) activado al iniciar sesión o continuar con cuentas que gozan de descuento, detallando los beneficios y el porcentaje asignado.
+- ✅ `T-ROLE-DISCOUNT-ENGINE`:
+  - `UserSessionStore.kt`: Almacén reactivo de sesión de usuario (`sessionFlow`) en capa local.
+  - Carrito de compras (`CartItem.kt`, `CartViewModel.kt`, `CartSummaryCard.kt`): Aplica y detalla el descuento por rol sobre el subtotal, con fila explícita e impacto en el monto final.
+  - Pasarela de Checkout (`CheckoutUiState.kt`, `CheckoutViewModel.kt`, `CheckoutRoute.kt`, `CheckoutScreen.kt`): Resumen financiero con desglose del descuento por rol aplicado antes del despacho y cobro seguro.
+  - Perfil de Ajustes (`SettingsViewModel.kt`, `SettingsRoute.kt`): Sincronización en vivo del perfil con nombre, correo, rol e institución del usuario activo.
+- ✅ `T-SCANNER-FULLSCREEN-AUTODETECT`:
+  - Visor de escáner óptico ampliado (`96%` ancho, `88%` alto en `BarcodeScannerDialog.kt`), eliminando chips manuales y ejecutando decodificación automática entre códigos de barra EAN-13 y códigos QR patrimoniales con esquema JSON (`HeritageQrResultDialog.kt`).
+  - Extracción de `CameraPreview.kt` a `features/scanner/ui/components/` para mantener límites `@limit(lines: X)`.
 
 **Verificación de calidad:**
-- `pca_annotator check --strict`: 196 nodos, 613 relaciones, 0 FK huérfanas, 0 duplicados, 0 archivos fuera de límite.
-- Suite JUnit (50 tests unitarios): 100% aprobadas.
+- `pca_annotator check --strict`: 199 nodos, 587 relaciones, 0 FK huérfanas, 0 duplicados, 0 archivos no anotados.
+- Suite JUnit (52 tests unitarios): 100% aprobadas.
 - Artefacto `app-debug.apk`: Ensamblado exitosamente vía Gradle `assembleDebug`.
 
 Siguiente paso inmediato:

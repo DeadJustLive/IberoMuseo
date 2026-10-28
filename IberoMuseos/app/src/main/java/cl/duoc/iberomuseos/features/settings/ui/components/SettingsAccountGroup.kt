@@ -2,7 +2,7 @@
 // @id(settings.accountgroup)
 // @kind(component)
 // @limit(lines: 115)
-// @contract(composable: SettingsAccountGroup(onNavigateTo, onPersonalDataClick, modifier))
+// @contract(composable: SettingsAccountGroup(onNavigateTo, onPersonalDataClick, modifier)
 // @relates(settings.group)
 // @relates(settings.row)
 // @relates(feature.shell.destination)

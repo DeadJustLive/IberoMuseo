@@ -7,7 +7,7 @@
 // @relates(feature.auth.state)
 // @relates(feature.auth.screen)
 // @relates(core.theme)
-// @desc(Sub-componentes reutilizables de Autenticación con soporte TalkBack: liveRegion en banners y stateDescription en consentimiento Ley 21.719)
+// @desc(Sub-componentes reutilizables de Autenticación: cabecera con logo, pestañas, chips de rol, consentimiento Ley 21.719 y banners de API)
 // @pca:end
 package cl.duoc.iberomuseos.features.auth.ui.components
 

@@ -1,14 +1,14 @@
 // @pca:start
 // @id(feature.catalog.screen)
 // @kind(component)
-// @limit(lines: 165)
+// @limit(lines: lines: 180)
 // @contract(composable: CatalogScreen(uiState, cards, query, selectedTab, onTabSelected, onQueryChanged, onFilterClick, onItemClick, onToggleFavorite, onAddToCart, onRetry, modifier, isCategoryHomeMode, countsByCategory, selectedCategory, onSelectCategory, onShowAllProducts, onBackToCategories, onOpenFavorites, onOpenScanner, hasActiveFilters)
 // @relates(feature.catalog.route)
 // @relates(feature.catalog.state)
 // @relates(core.theme)
 // @relates(feature.catalog.itemcard)
 // @relates(feature.catalog.statecontent)
-// @desc(CatalogScreen stateless con accesibilidad TalkBack en barra de búsqueda/filtros y flujo de 2 niveles)
+// @desc(CatalogScreen stateless sin TopAppBar duplicado, con fila de buscador + Filtro/Favoritos/Escáner vectoriales y flujo de 2 niveles)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui
 

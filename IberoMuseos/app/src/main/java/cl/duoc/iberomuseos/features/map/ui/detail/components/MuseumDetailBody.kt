@@ -1,16 +1,13 @@
 // @pca:start
 // @id(feature.map.detail.body)
 // @kind(component)
-// @limit(lines: 170)
+// @limit(lines: 165)
 // @contract(composable: MuseumDetailBody(item, modifier)
 // @relates(feature.map.detail.screen)
 // @relates(feature.map.detail.state)
-// @relates(feature.map.peek.card)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Cuerpo visual del detalle de museo con fotografía real AsyncImage, bandera de país, encabezados TalkBack e iconos SVG)
+// @desc(Cuerpo visual del detalle de museo con fotografía real AsyncImage e iconos SVG sin emojis)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.detail.components
 

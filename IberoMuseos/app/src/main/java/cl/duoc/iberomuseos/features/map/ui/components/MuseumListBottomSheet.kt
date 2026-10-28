@@ -2,11 +2,11 @@
 // @id(feature.map.list.bottomsheet)
 // @kind(component)
 // @limit(lines: 195)
-// @contract(composable: MuseumListBottomSheet(museums, onSelectMuseum, onNavigateToDetail, onDismiss, modifier))
+// @contract(composable: MuseumListBottomSheet(museums, onSelectMuseum, onNavigateToDetail, onDismiss, modifier)
 // @relates(feature.map.model)
 // @relates(core.ui.icons)
 // @relates(core.theme)
-// @desc(Hoja inferior accesible ModalBottomSheet que despliega el catalogo de museos virtuales con filtros activos)
+// @desc(Hoja inferior accesible ModalBottomSheet que despliega el catálogo de museos virtuales con filtros activos)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.components
 

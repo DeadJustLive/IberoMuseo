@@ -1,15 +1,13 @@
 // @pca:start
 // @id(feature.map.peek.card)
 // @kind(component)
-// @limit(lines: 145)
-// @contract(composable: MapMuseumPeekCard(museum, onDismiss, onExpandDetails, onShare, modifier), countryFlag(country))
+// @limit(lines: 135)
+// @contract(composable: MapMuseumPeekCard(museum, onDismiss, onExpandDetails, onShare, modifier)
 // @relates(feature.map.screen)
 // @relates(feature.map.model)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Tarjeta flotante peek con miniatura fotográfica, bandera de país e iconos SVG al pulsar un marcador en el mapa)
+// @desc(Tarjeta flotante peek con miniatura fotográfica e iconos SVG al pulsar un marcador en el mapa)
 // @pca:end
 package cl.duoc.iberomuseos.features.map.ui.components
 

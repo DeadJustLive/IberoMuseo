@@ -2,7 +2,7 @@
 // @id(settings.privacydialog)
 // @kind(component)
 // @limit(lines: 120)
-// @contract(composable: PrivacyPolicyDialog(onDismiss, modifier))
+// @contract(composable: PrivacyPolicyDialog(onDismiss, modifier)
 // @relates(core.theme)
 // @desc(Diálogo modal informativo sobre privacidad, protección de datos y cumplimiento Leyes 21.719 y 19.628)
 // @pca:end

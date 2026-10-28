@@ -1,8 +1,8 @@
 // @pca:start
 // @id(feature.shell.navhost)
 // @kind(component)
-// @limit(lines: 205)
-// @contract(composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, onLogout, modifier)
+// @limit(lines: 200)
+// @contract(composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier))
 // @relates(feature.shell.destination)
 // @relates(data.local.sync)
 // @relates(feature.catalog.sampledata)
@@ -19,7 +19,7 @@
 // @relates(feature.orders.route)
 // @relates(feature.cart.route)
 // @relates(settings.route)
-// @desc(NavHost del Shell central: Carrito navega directo a Pasarela de Pago (Checkout), mientras Envíos opera como simulador logístico independiente)
+// @desc(NavHost del Shell central conectado con CartSessionStore Room, reinicio de Catalogo y todas las rutas de la app)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 

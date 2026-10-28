@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.auth.screen)
 // @kind(component)
-// @limit(lines: 195)
+// @limit(lines: 260)
 // @contract(composable: AuthScreen(uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onGuestContinue, onSimulateDelay, onSimulateError, onResetState, modifier)
 // @relates(feature.auth.state)
 // @relates(feature.auth.model)
@@ -12,6 +12,7 @@
 // @pca:end
 package cl.duoc.iberomuseos.features.auth.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,7 +66,9 @@ fun AuthScreen(
     onSimulateDelay: () -> Unit,
     onSimulateError: () -> Unit,
     onResetState: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onInstitutionOrUniversityChange: (String) -> Unit = {},
+    onCareerOrIdChange: (String) -> Unit = {},
 ) {
     val form = uiState.currentForm()
     val isLoading = uiState is AuthUiState.Loading
@@ -113,6 +116,45 @@ fun AuthScreen(
                     )
                     if (form.mode == AuthMode.REGISTER) {
                         AuthRoleSelector(selectedRole = form.selectedRole, enabled = !isLoading, onRoleSelect = onRoleSelect)
+
+                        AnimatedVisibility(visible = form.selectedRole != UserRole.GENERAL) {
+                            Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                                val (label1, placeholder1) = when (form.selectedRole) {
+                                    UserRole.STUDENT -> "Universidad / Instituto" to "ej. Duoc UC"
+                                    UserRole.RESEARCHER -> "Centro o Museo de Afiliación" to "ej. CNCR / MNBA"
+                                    UserRole.INSTITUTION -> "Nombre Oficial de la Institución" to "ej. Museo Histórico Nacional"
+                                    UserRole.GENERAL -> "" to ""
+                                }
+                                val (label2, placeholder2) = when (form.selectedRole) {
+                                    UserRole.STUDENT -> "Carrera o N° Matrícula" to "ej. Licenciatura en Arte / 202611"
+                                    UserRole.RESEARCHER -> "Código ORCID o Registro ICOM" to "ej. 0000-0002-1825-0097"
+                                    UserRole.INSTITUTION -> "RUT o Identificador Institucional" to "ej. 65.123.456-7"
+                                    UserRole.GENERAL -> "" to ""
+                                }
+                                OutlinedTextField(
+                                    value = form.institutionOrUniversity,
+                                    onValueChange = onInstitutionOrUniversityChange,
+                                    enabled = !isLoading,
+                                    isError = form.institutionOrUniversityError != null,
+                                    label = { Text(label1) },
+                                    placeholder = { Text(placeholder1) },
+                                    supportingText = form.institutionOrUniversityError?.let { err -> { Text(err) } },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                OutlinedTextField(
+                                    value = form.careerOrId,
+                                    onValueChange = onCareerOrIdChange,
+                                    enabled = !isLoading,
+                                    isError = form.careerOrIdError != null,
+                                    label = { Text(label2) },
+                                    placeholder = { Text(placeholder2) },
+                                    supportingText = form.careerOrIdError?.let { err -> { Text(err) } },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
                     }
                     OutlinedTextField(
                         value = form.password,

@@ -1,13 +1,14 @@
 // @pca:start
 // @id(settings.viewmodel)
 // @kind(component)
-// @limit(lines: 125)
+// @limit(lines: 145)
 // @contract(state: StateFlow<SettingsUiState>)
 // @relates(settings.uistate)
 // @relates(settings.sampledata)
 // @relates(settings.models)
 // @relates(core.i18n.language)
 // @relates(data.local.sync)
+// @relates(data.local.session)
 // @desc(ViewModel de Configuración: expone estado, notificaciones, perfil, despacho, unidades y reseteo reactivo)
 // @pca:end
 package cl.duoc.iberomuseos.features.settings.viewmodel
@@ -21,6 +22,8 @@ import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.i18n.AppLanguage
 import cl.duoc.iberomuseos.core.i18n.LanguageManager
 import cl.duoc.iberomuseos.data.local.CartSessionStore
+import cl.duoc.iberomuseos.data.local.UserSessionData
+import cl.duoc.iberomuseos.data.local.UserSessionStore
 import cl.duoc.iberomuseos.features.settings.data.SettingsSampleData
 import cl.duoc.iberomuseos.features.settings.model.PersonalShippingData
 import cl.duoc.iberomuseos.features.settings.model.SettingsLanguageOption
@@ -52,6 +55,23 @@ class SettingsViewModel : ViewModel() {
         ),
     )
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+
+    fun syncSession(session: UserSessionData) {
+        _uiState.update { current ->
+            current.copy(
+                profile = current.profile.copy(
+                    name = session.userName,
+                    email = session.userEmail,
+                    role = if (session.institutionOrUniversity.isNotBlank()) {
+                        "${session.role.label} · ${session.institutionOrUniversity}"
+                    } else {
+                        session.role.label
+                    },
+                    initials = calculateInitials(session.userName),
+                ),
+            )
+        }
+    }
 
     fun onNotificationsChange(enabled: Boolean) {
         _uiState.update { it.copy(notificationsEnabled = enabled) }
@@ -99,6 +119,7 @@ class SettingsViewModel : ViewModel() {
     fun resetData(context: Context, onResetDone: () -> Unit = {}) {
         viewModelScope.launch {
             CartSessionStore.clear()
+            UserSessionStore.clearSession()
             _uiState.update {
                 it.copy(
                     profile = SettingsSampleData.profile,

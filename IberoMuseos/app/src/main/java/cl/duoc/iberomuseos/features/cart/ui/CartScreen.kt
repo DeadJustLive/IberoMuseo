@@ -6,13 +6,10 @@
 // @relates(feature.cart.state)
 // @relates(feature.cart.model)
 // @relates(feature.cart.itemcard)
-// @relates(feature.cart.shipping.section)
 // @relates(feature.cart.summarycard)
 // @relates(feature.cart.cleardialog)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Pantalla stateless del Carrito con textos centralizados multi-idioma, encabezados semánticos TalkBack y diálogo de vaciado)
+// @desc(Pantalla stateless del Carrito: renderiza Loading/Success/Empty/Error, SnackbarHost de deshacer y diálogo de vaciado)
 // @pca:end
 package cl.duoc.iberomuseos.features.cart.ui
 

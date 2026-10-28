@@ -2,7 +2,7 @@
 // @id(settings.screen)
 // @kind(component)
 // @limit(lines: 235)
-// @contract(composable: SettingsScreen(uiState, actions, showResetDialog, activeDialog, onDismissDialog, modifier))
+// @contract(composable: SettingsScreen(uiState, actions, showResetDialog, activeDialog, onDismissDialog, modifier)
 // @relates(settings.uistate)
 // @relates(settings.profilecard)
 // @relates(settings.accountgroup)

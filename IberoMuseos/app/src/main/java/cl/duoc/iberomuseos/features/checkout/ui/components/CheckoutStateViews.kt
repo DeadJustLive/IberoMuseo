@@ -5,7 +5,6 @@
 // @contract(composable: CheckoutProcessingView, CheckoutConfirmedView, CheckoutErrorView, formatCheckoutClp)
 // @relates(feature.checkout.state)
 // @relates(core.ui.icons)
-// @relates(core.ui.lottie.success)
 // @relates(core.theme)
 // @desc(Vistas stateless con iconos vectoriales SVG para los estados Processing, Confirmed y PaymentError de T16-01)
 // @pca:end

@@ -6,7 +6,7 @@
 // @relates(feature.catalog.model)
 // @relates(feature.catalog.statecontent)
 // @relates(core.theme)
-// @desc(Vista Home de Categorías 2x2 y tira horizontal de mini-cards con fotografías reales, overlay degradado y semántica TalkBack)
+// @desc(Vista Home de Categorías 2x2 y tira horizontal de mini-cards con fotografías reales de arte/museos y overlay degradado)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.components
 

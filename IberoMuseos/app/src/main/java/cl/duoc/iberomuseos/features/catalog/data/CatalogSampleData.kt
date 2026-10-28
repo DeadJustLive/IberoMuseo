@@ -1,13 +1,12 @@
 // @pca:start
 // @id(feature.catalog.sampledata)
 // @kind(util)
-// @limit(lines: 185)
+// @limit(lines: 175)
 // @contract(data: allProducts, courses, materials, publications, favoriteIds, toggleFavorite, removeFavorite, findProductById)
 // @relates(feature.catalog.state)
 // @relates(feature.catalog.viewmodel)
 // @relates(feature.catalog.model)
-// @relates(data.local.daos)
-// @desc(Datos sintéticos de las 4 categorías del Catálogo y store reactivo de Favoritos respaldado por Room SQLite)
+// @desc(Datos sintéticos de las 4 categorías del Catálogo y store reactivo de Favoritos en memoria)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.data
 

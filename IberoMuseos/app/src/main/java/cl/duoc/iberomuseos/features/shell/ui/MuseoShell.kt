@@ -1,8 +1,8 @@
 // @pca:start
 // @id(feature.shell)
 // @kind(component)
-// @limit(lines: 310)
-// @contract(composable: MuseoShell(onLogout, modifier)
+// @limit(lines: 200)
+// @contract(composable: MuseoShell(modifier)
 // @relates(feature.shell.destination)
 // @relates(feature.shell.brandbar)
 // @relates(feature.shell.navhost)
@@ -10,14 +10,11 @@
 // @relates(core.notification.helper)
 // @relates(data.local.sync)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(feature.debug.dialog)
 // @relates(feature.scanner.dialog)
-// @relates(feature.shell.notifications.bottomsheet)
 // @relates(feature.shell.offline.dialog)
 // @relates(core.theme)
-// @desc(Shell central con barra inferior River Styx / New Cork, textos multi-idioma, badge de carrito y modales QA)
+// @desc(Shell central con reinicio directo de pestañas, icono Offline junto al carrito, notificacion Offline, FAB exclusivo en Catalogo y modales QA)
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
@@ -109,10 +106,10 @@ fun MuseoShell(
         navController.navigateToRootOrSecondary(destination)
     }
 
-    Scaffold(
-        modifier = modifier,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
+    Box(modifier = modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
             when {
                 isCustomTopBarRoute -> Unit
                 currentDestination == Destination.HOME -> BrandTopBar(
@@ -239,6 +236,22 @@ fun MuseoShell(
             modifier = Modifier.fillMaxSize().padding(innerPadding),
         )
     }
+
+    SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .statusBarsPadding()
+            .padding(top = 70.dp, start = spacing.md, end = spacing.md),
+    ) { snackbarData ->
+        Snackbar(
+            snackbarData = snackbarData,
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            shape = MaterialTheme.shapes.medium,
+        )
+    }
+}
 
     if (showDebugDialog) {
         DebugSimulationDialog(

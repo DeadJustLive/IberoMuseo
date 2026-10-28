@@ -1,15 +1,14 @@
 // @pca:start
 // @id(data.local.sync)
 // @kind(service)
-// @limit(lines: 165)
+// @limit(lines: 150)
 // @contract(sync: OfflineFirstSyncManager(init, syncCatalogIfNeeded)
 // @relates(data.local.db)
 // @relates(data.local.daos)
 // @relates(data.local.entities)
 // @relates(feature.cart.model)
-// @relates(feature.catalog.sampledata)
-// @relates(feature.orders.sampledata)
-// @desc(Gestor Offline-First con sincronizacion de Room y tienda reactiva del carrito con SQLite SSOT)
+// @relates(feature.cart.sampledata)
+// @desc(Gestor Offline-First con verificacion de version de catalogo en Room y tienda reactiva compartida de carrito)
 // @pca:end
 package cl.duoc.iberomuseos.data.local
 

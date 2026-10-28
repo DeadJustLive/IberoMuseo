@@ -5,10 +5,8 @@
 // @contract(composable: CartSummaryCard(totals, isProcessing, onContinue, onExploreCatalog, modifier)
 // @relates(feature.cart.model)
 // @relates(feature.cart.itemcard)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Banner anti-error Capa 8 y tarjeta de resumen del pedido con paso directo a Pasarela de Pago exclusiva del carrito)
+// @desc(Banner anti-error Capa 8 y tarjeta de resumen del pedido con subtotal, peso físico, envío, total y acciones)
 // @pca:end
 package cl.duoc.iberomuseos.features.cart.ui.components
 
@@ -93,20 +91,24 @@ fun CartSummaryCard(
                 value = pluralStringResource(R.plurals.cart_summary_items_value, totals.unitCount, totals.unitCount),
             )
             SummaryRow(label = stringResource(R.string.cart_summary_subtotal_label), value = formatClp(totals.subtotal))
-            if (totals.physicalWeightKg > 0.0) {
+            if (totals.discountAmount > 0.0) {
                 SummaryRow(
-                    label = stringResource(R.string.cart_summary_weight_label),
-                    value = stringResource(R.string.cart_summary_weight_value, formatWeightKg(totals.physicalWeightKg)),
+                    label = "Descuento ${totals.roleBadge} (${totals.discountPercentage}%)",
+                    value = "-${formatClp(totals.discountAmount)}",
                 )
             }
             if (totals.physicalWeightKg > 0.0) {
                 val courierLabel = if (totals.courierName.isNotBlank()) totals.courierName else stringResource(R.string.cart_summary_shipping_label)
+                SummaryRow(
+                    label = stringResource(R.string.cart_summary_weight_label),
+                    value = stringResource(R.string.cart_summary_weight_value, formatWeightKg(totals.physicalWeightKg)),
+                )
                 SummaryRow(label = courierLabel, value = "+${formatClp(totals.shippingCost.toDouble())}")
             } else {
                 SummaryRow(label = stringResource(R.string.cart_summary_shipping_label), value = "$0 CLP (Modalidad digital exenta)")
             }
             HorizontalDivider(modifier = Modifier.padding(vertical = spacing.xxs), color = MaterialTheme.colorScheme.outlineVariant)
-            val finalTotal = if (totals.physicalWeightKg > 0.0) totals.subtotal + totals.shippingCost else totals.subtotal
+            val finalTotal = totals.total
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

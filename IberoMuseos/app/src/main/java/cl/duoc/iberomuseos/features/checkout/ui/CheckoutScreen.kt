@@ -1,16 +1,13 @@
 // @pca:start
 // @id(feature.checkout.screen)
 // @kind(component)
-// @limit(lines: 200)
-// @contract(composable: CheckoutScreen(uiState, onSelectMethod, onToggleSimulateError, onConfirmPayment, onRetryPayment, onBackToForm, onNavigateToOrders, onNavigateHome, modifier, physicalWeightKg, courierQuotes, selectedCourierId, onSelectCourier)
+// @limit(lines: 215)
+// @contract(composable: CheckoutScreen(uiState, onSelectMethod, onToggleSimulateError, onConfirmPayment, onRetryPayment, onBackToForm, onNavigateToOrders, onNavigateHome, modifier)
 // @relates(feature.checkout.state)
 // @relates(feature.checkout.stateviews)
-// @relates(feature.shipping.model)
 // @relates(core.ui.icons)
-// @relates(core.i18n.strings)
-// @relates(core.accessibility)
 // @relates(core.theme)
-// @desc(Pantalla exclusiva de Pasarela de Pago del Carrito con selector de Courier integrado, medio de pago, llave UUID EC-04 y TalkBack)
+// @desc(Pantalla stateless de Pasarela de Pagos T16-01 con iconos vectoriales SVG, UUID EC-04 y simulador 504)
 // @pca:end
 package cl.duoc.iberomuseos.features.checkout.ui
 
@@ -160,6 +157,9 @@ private fun CheckoutFormContent(
         Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             Text(text = s.step2FinancialSummary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.a11yHeader())
             SummaryPriceRow(s.subtotalItemsLabel, formatCheckoutClp(state.itemsSubtotalClp))
+            if (state.discountClp > 0) {
+                SummaryPriceRow("Descuento ${state.discountBadge}", "-${formatCheckoutClp(state.discountClp)}")
+            }
             SummaryPriceRow("Despacho (${state.courierName})", formatCheckoutClp(state.shippingCostClp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

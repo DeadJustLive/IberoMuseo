@@ -5,7 +5,7 @@
 // @contract(service: ConnectivityObserver(init, isOfflineFlow, isReconnectingFlow, reconnectAttemptFlow, connectionRestoredFlow, triggerManualReconnect, setSimulatedOffline)
 // @relates(data.local.db)
 // @relates(data.local.sync)
-// @desc(Observador reactivo de conectividad ConnectivityManager con sondeo cada 2.5s y auto-reconexión)
+// @desc(Observador reactivo de conectividad ConnectivityManager con auto-reconexión periódica y sincronización Room)
 // @pca:end
 package cl.duoc.iberomuseos.core.network
 

@@ -30,6 +30,7 @@ graph LR
     data_local_daos["data.local.daos (service)"]
     data_local_db["data.local.db (service)"]
     data_local_entities["data.local.entities (model)"]
+    data_local_session["data.local.session (util)"]
     data_local_sync["data.local.sync (service)"]
     docs_arquitectura_desacoplamiento_room_flow["docs.arquitectura_desacoplamiento_room_flow (doc)"]
     docs_auditoria_rendimiento["docs.auditoria_rendimiento (doc)"]
@@ -46,6 +47,7 @@ graph LR
     docs_reglas_ui["docs.reglas_ui (doc)"]
     docs_requerimientos_backend_servidor["docs.requerimientos_backend_servidor (doc)"]
     docs_sistema_anotaciones["docs.sistema_anotaciones (doc)"]
+    feature_auth_benefits_dialog["feature.auth.benefits.dialog (component)"]
     feature_auth_components["feature.auth.components (component)"]
     feature_auth_model["feature.auth.model (model)"]
     feature_auth_previews["feature.auth.previews (preview)"]
@@ -126,6 +128,7 @@ graph LR
     feature_podcast_model["feature.podcast.model (model)"]
     feature_podcast_route["feature.podcast.route (component)"]
     feature_podcast_screen["feature.podcast.screen (component)"]
+    feature_scanner_camerapreview["feature.scanner.camerapreview (component)"]
     feature_scanner_dialog["feature.scanner.dialog (component)"]
     feature_scanner_model["feature.scanner.model (model)"]
     feature_scanner_optical_decoder["feature.scanner.optical.decoder (util)"]
@@ -226,10 +229,6 @@ graph LR
     core_theme --> core_theme_type
     core_theme --> core_theme_shape
     core_theme --> core_theme_spacing
-    core_theme --> core_i18n_language
-    core_theme --> core_i18n_strings
-    core_theme --> core_i18n_translations
-    core_theme_type --> core_i18n_language
     core_ui_lottie_success --> core_ui_icons
     core_ui_lottie_success --> core_theme
     core_ui_domainicons --> core_ui_icons
@@ -246,8 +245,8 @@ graph LR
     data_local_sync --> data_local_daos
     data_local_sync --> data_local_entities
     data_local_sync --> feature_cart_model
-    data_local_sync --> feature_catalog_sampledata
-    data_local_sync --> feature_orders_sampledata
+    data_local_sync --> feature_cart_sampledata
+    data_local_session --> feature_auth_model
     feature_auth_model --> feature_auth_state
     feature_auth_model --> feature_auth_viewmodel
     feature_auth_previews --> feature_auth_screen
@@ -257,6 +256,7 @@ graph LR
     feature_auth_route --> feature_auth_viewmodel
     feature_auth_route --> feature_auth_state
     feature_auth_route --> feature_auth_screen
+    feature_auth_route --> data_local_session
     feature_auth_screen --> feature_auth_state
     feature_auth_screen --> feature_auth_model
     feature_auth_screen --> feature_auth_components
@@ -269,6 +269,9 @@ graph LR
     feature_auth_components --> feature_auth_state
     feature_auth_components --> feature_auth_screen
     feature_auth_components --> core_theme
+    feature_auth_benefits_dialog --> data_local_session
+    feature_auth_benefits_dialog --> core_ui_icons
+    feature_auth_benefits_dialog --> core_theme
     feature_auth_viewmodel --> feature_auth_model
     feature_auth_viewmodel --> feature_auth_state
     feature_auth_viewmodel --> feature_auth_route
@@ -291,15 +294,11 @@ graph LR
     feature_cart_route --> feature_cart_viewmodel
     feature_cart_route --> feature_cart_state
     feature_cart_route --> feature_cart_screen
-    feature_cart_route --> feature_shipping_calculator
     feature_cart_screen --> feature_cart_state
     feature_cart_screen --> feature_cart_model
     feature_cart_screen --> feature_cart_itemcard
-    feature_cart_screen --> feature_cart_shipping_section
     feature_cart_screen --> feature_cart_summarycard
     feature_cart_screen --> feature_cart_cleardialog
-    feature_cart_screen --> core_i18n_strings
-    feature_cart_screen --> core_accessibility
     feature_cart_screen --> core_theme
     feature_cart_state --> feature_cart_model
     feature_cart_state --> feature_cart_route
@@ -313,8 +312,6 @@ graph LR
     feature_cart_shipping_section --> core_theme
     feature_cart_summarycard --> feature_cart_model
     feature_cart_summarycard --> feature_cart_itemcard
-    feature_cart_summarycard --> core_i18n_strings
-    feature_cart_summarycard --> core_accessibility
     feature_cart_summarycard --> core_theme
     feature_cart_cleardialog --> core_theme
     feature_cart_viewmodel --> feature_cart_data_repo
@@ -323,10 +320,10 @@ graph LR
     feature_cart_viewmodel --> feature_cart_state
     feature_cart_viewmodel --> core_presentation_baseviewmodel
     feature_cart_viewmodel --> core_error
+    feature_cart_viewmodel --> data_local_session
     feature_catalog_sampledata --> feature_catalog_state
     feature_catalog_sampledata --> feature_catalog_viewmodel
     feature_catalog_sampledata --> feature_catalog_model
-    feature_catalog_sampledata --> data_local_daos
     feature_catalog_model --> feature_catalog_state
     feature_catalog_model --> feature_catalog_sampledata
     feature_catalog_model --> feature_catalog_route
@@ -405,20 +402,14 @@ graph LR
     feature_checkout_previews --> core_theme
     feature_checkout_route --> feature_checkout_viewmodel
     feature_checkout_route --> feature_checkout_screen
-    feature_checkout_route --> data_local_sync
-    feature_checkout_route --> feature_shipping_calculator
-    feature_checkout_route --> feature_shipping_model
+    feature_checkout_route --> data_local_session
     feature_checkout_screen --> feature_checkout_state
     feature_checkout_screen --> feature_checkout_stateviews
-    feature_checkout_screen --> feature_shipping_model
     feature_checkout_screen --> core_ui_icons
-    feature_checkout_screen --> core_i18n_strings
-    feature_checkout_screen --> core_accessibility
     feature_checkout_screen --> core_theme
     feature_checkout_state --> feature_checkout_model
     feature_checkout_stateviews --> feature_checkout_state
     feature_checkout_stateviews --> core_ui_icons
-    feature_checkout_stateviews --> core_ui_lottie_success
     feature_checkout_stateviews --> core_theme
     feature_checkout_viewmodel --> feature_checkout_state
     feature_checkout_viewmodel --> feature_checkout_model
@@ -454,10 +445,11 @@ graph LR
     home_screen --> home_recentlyviewed
     home_screen --> feature_catalog_model
     home_screen --> feature_shell_destination
+    home_screen --> data_local_session
+    home_screen --> feature_auth_benefits_dialog
     home_screen --> core_theme
     home_uistate --> home_models
     home_activeordercard --> home_models
-    home_activeordercard --> core_ui_icons
     home_activeordercard --> core_theme
     home_artpanel --> home_models
     home_artpanel --> core_theme
@@ -501,16 +493,11 @@ graph LR
     feature_map_floating_controls --> core_theme
     feature_map_floating_topbar --> feature_map_screen
     feature_map_floating_topbar --> feature_map_model
-    feature_map_floating_topbar --> feature_map_peek_card
     feature_map_floating_topbar --> core_ui_icons
-    feature_map_floating_topbar --> core_i18n_strings
-    feature_map_floating_topbar --> core_accessibility
     feature_map_floating_topbar --> core_theme
     feature_map_peek_card --> feature_map_screen
     feature_map_peek_card --> feature_map_model
     feature_map_peek_card --> core_ui_icons
-    feature_map_peek_card --> core_i18n_strings
-    feature_map_peek_card --> core_accessibility
     feature_map_peek_card --> core_theme
     feature_map_list_bottomsheet --> feature_map_model
     feature_map_list_bottomsheet --> core_ui_icons
@@ -532,10 +519,7 @@ graph LR
     feature_map_detail_state --> feature_map_model
     feature_map_detail_body --> feature_map_detail_screen
     feature_map_detail_body --> feature_map_detail_state
-    feature_map_detail_body --> feature_map_peek_card
     feature_map_detail_body --> core_ui_icons
-    feature_map_detail_body --> core_i18n_strings
-    feature_map_detail_body --> core_accessibility
     feature_map_detail_body --> core_theme
     feature_map_detail_footer --> feature_map_detail_screen
     feature_map_detail_footer --> core_ui_icons
@@ -553,8 +537,6 @@ graph LR
     feature_map_detail_viewmodel --> feature_map_model
     feature_map_detail_viewmodel --> feature_map_sampledata
     feature_orders_sampledata --> feature_orders_model
-    feature_orders_sampledata --> data_local_daos
-    feature_orders_sampledata --> data_local_entities
     feature_orders_previews --> feature_orders_screen
     feature_orders_previews --> feature_orders_state
     feature_orders_previews --> feature_orders_sampledata
@@ -566,8 +548,6 @@ graph LR
     feature_orders_screen --> feature_orders_model
     feature_orders_screen --> feature_orders_detaildialog
     feature_orders_screen --> core_ui_icons
-    feature_orders_screen --> core_i18n_strings
-    feature_orders_screen --> core_accessibility
     feature_orders_screen --> core_theme
     feature_orders_state --> feature_orders_model
     feature_orders_detaildialog --> feature_orders_model
@@ -586,10 +566,12 @@ graph LR
     feature_scanner_dialog --> feature_scanner_model
     feature_scanner_dialog --> feature_scanner_optical_decoder
     feature_scanner_dialog --> feature_scanner_qr_dialog
+    feature_scanner_dialog --> feature_scanner_camerapreview
     feature_scanner_dialog --> core_theme
     feature_scanner_qr_dialog --> feature_scanner_model
     feature_scanner_qr_dialog --> core_ui_icons
     feature_scanner_qr_dialog --> core_theme
+    feature_scanner_camerapreview --> core_theme
     feature_scanner_optical_decoder --> feature_scanner_model
     settings_sampledata --> settings_models
     settings_previews --> settings_screen
@@ -600,6 +582,7 @@ graph LR
     settings_route --> settings_screen
     settings_route --> settings_models
     settings_route --> feature_shell_destination
+    settings_route --> data_local_session
     settings_screen --> settings_uistate
     settings_screen --> settings_profilecard
     settings_screen --> settings_accountgroup
@@ -653,10 +636,9 @@ graph LR
     settings_viewmodel --> settings_models
     settings_viewmodel --> core_i18n_language
     settings_viewmodel --> data_local_sync
+    settings_viewmodel --> data_local_session
     feature_shell_destination --> core_ui_icons
     feature_shell_brandbar --> core_ui_icons
-    feature_shell_brandbar --> core_i18n_strings
-    feature_shell_brandbar --> core_accessibility
     feature_shell_brandbar --> core_theme
     feature_shell --> feature_shell_destination
     feature_shell --> feature_shell_brandbar
@@ -665,11 +647,8 @@ graph LR
     feature_shell --> core_notification_helper
     feature_shell --> data_local_sync
     feature_shell --> core_ui_icons
-    feature_shell --> core_i18n_strings
-    feature_shell --> core_accessibility
     feature_shell --> feature_debug_dialog
     feature_shell --> feature_scanner_dialog
-    feature_shell --> feature_shell_notifications_bottomsheet
     feature_shell --> feature_shell_offline_dialog
     feature_shell --> core_theme
     feature_shell_navhost --> feature_shell_destination
@@ -709,8 +688,6 @@ graph LR
     feature_shipping_screen --> feature_shipping_model
     feature_shipping_screen --> feature_shipping_card
     feature_shipping_screen --> core_ui_icons
-    feature_shipping_screen --> core_i18n_strings
-    feature_shipping_screen --> core_accessibility
     feature_shipping_screen --> core_theme
     feature_shipping_state --> feature_shipping_model
     feature_shipping_card --> feature_shipping_model

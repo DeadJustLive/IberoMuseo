@@ -2,6 +2,7 @@ package cl.duoc.iberomuseos.features.cart
 
 import cl.duoc.iberomuseos.data.local.CartSessionStore
 import cl.duoc.iberomuseos.features.cart.model.CartItem
+import cl.duoc.iberomuseos.features.cart.model.toTotals
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -91,5 +92,35 @@ class CartSessionStoreTest {
         CartSessionStore.addItem(item)
         CartSessionStore.clear()
         assertTrue(CartSessionStore.itemsFlow.value.isEmpty())
+    }
+
+    @Test
+    fun `toTotals aplica descuento institucional y por rol correctamente`() {
+        val items = listOf(
+            CartItem(
+                id = "cart-mat-001",
+                catalogItemId = "item-001",
+                type = "MATERIALS",
+                title = "Papel Japón",
+                meta = "1 kg",
+                unitPrice = 10000.0,
+                quantity = 2,
+                weightKg = 1.0,
+                isVirtual = false,
+                thumbnailGlyph = "MATERIALS",
+            ),
+        )
+        // Subtotal = 20000. Descuento 20% (Estudiante) = 4000. Envio = 3000. Total = 19000
+        val totals = items.toTotals(
+            shippingCost = 3000,
+            courierName = "Starken",
+            discountPercentage = 20,
+            roleBadge = "Estudiante Activo",
+        )
+        assertEquals(20000.0, totals.subtotal, 0.01)
+        assertEquals(4000.0, totals.discountAmount, 0.01)
+        assertEquals(20, totals.discountPercentage)
+        assertEquals("Estudiante Activo", totals.roleBadge)
+        assertEquals(19000.0, totals.total, 0.01)
     }
 }

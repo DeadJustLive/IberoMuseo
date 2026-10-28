@@ -2,7 +2,7 @@
 // @id(settings.aboutgroup)
 // @kind(component)
 // @limit(lines: 110)
-// @contract(composable: SettingsAboutGroup(buildLabel, appVersion, onPrivacyClick, onAboutClick, modifier))
+// @contract(composable: SettingsAboutGroup(buildLabel, appVersion, onPrivacyClick, onAboutClick, modifier)
 // @relates(settings.group)
 // @relates(settings.row)
 // @desc(Grupo Acerca de la Aplicación: privacidad normativa y versión del sistema con modales interactivos)

@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.podcast.route)
 // @kind(component)
-// @limit(lines: 60)
+// @limit(lines: lines: 60)
 // @contract(composable: PodcastRoute(onBack, modifier))
 // @relates(feature.podcast.screen)
 // @relates(feature.podcast.model)

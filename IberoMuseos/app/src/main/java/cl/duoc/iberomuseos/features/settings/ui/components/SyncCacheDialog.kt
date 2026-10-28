@@ -2,7 +2,7 @@
 // @id(settings.synccachedialog)
 // @kind(component)
 // @limit(lines: 155)
-// @contract(composable: SyncCacheDialog(onDismiss, modifier))
+// @contract(composable: SyncCacheDialog(onDismiss, modifier)
 // @relates(data.local.sync)
 // @relates(data.local.db)
 // @relates(core.network.connectivity)

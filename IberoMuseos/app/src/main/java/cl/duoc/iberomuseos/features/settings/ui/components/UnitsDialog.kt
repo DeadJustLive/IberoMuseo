@@ -2,7 +2,7 @@
 // @id(settings.unitsdialog)
 // @kind(component)
 // @limit(lines: 120)
-// @contract(composable: UnitsDialog(selectedUnit, onSelectUnit, onDismiss, modifier))
+// @contract(composable: UnitsDialog(selectedUnit, onSelectUnit, onDismiss, modifier)
 // @relates(settings.models)
 // @relates(core.theme)
 // @desc(Diálogo modal para seleccionar sistema de medidas métrico o imperial)

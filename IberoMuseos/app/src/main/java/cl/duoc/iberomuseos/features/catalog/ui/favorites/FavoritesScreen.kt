@@ -7,7 +7,7 @@
 // @relates(feature.catalog.favorites.route)
 // @relates(feature.catalog.model)
 // @relates(core.theme)
-// @desc(Pantalla stateless de Mis Favoritos: lista de tarjetas con imagen por URL, iconos vectoriales y soporte TalkBack)
+// @desc(Pantalla stateless de Mis Favoritos: lista de tarjetas con imagen por URL, iconos vectoriales, Añadir al carrito, Quitar y estados Empty/Loading/Error)
 // @pca:end
 package cl.duoc.iberomuseos.features.catalog.ui.favorites
 

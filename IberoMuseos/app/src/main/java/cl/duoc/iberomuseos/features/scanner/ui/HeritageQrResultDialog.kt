@@ -2,7 +2,7 @@
 // @id(feature.scanner.qr.dialog)
 // @kind(component)
 // @limit(lines: 150)
-// @contract(composable: HeritageQrResultDialog(payload, onOpenCatalogItem, onDismiss, modifier))
+// @contract(composable: HeritageQrResultDialog(payload, onOpenCatalogItem, onDismiss, modifier)
 // @relates(feature.scanner.model)
 // @relates(core.ui.icons)
 // @relates(core.theme)

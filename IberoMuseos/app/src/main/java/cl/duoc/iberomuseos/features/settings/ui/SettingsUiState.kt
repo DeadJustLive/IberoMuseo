@@ -4,7 +4,7 @@
 // @limit(lines: 50)
 // @contract(state: SettingsUiState(profile, shippingData, unitSystem, notificationsEnabled, isDebugBuild, appVersion, buildLabel, selectedLanguage)
 // @relates(settings.models)
-// @desc(Estado inmutable de la pantalla de Configuración y Perfil con idioma, despacho y unidades)
+// @desc(Estado inmutable de la pantalla de Configuración y Perfil)
 // @pca:end
 package cl.duoc.iberomuseos.features.settings.ui
 

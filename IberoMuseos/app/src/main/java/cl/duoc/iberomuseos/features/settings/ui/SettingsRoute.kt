@@ -2,11 +2,12 @@
 // @id(settings.route)
 // @kind(component)
 // @limit(lines: 95)
-// @contract(composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, onLogout, modifier, viewModel))
+// @contract(composable: SettingsRoute(onNavigateTo, onOpenDebugPanel, onLogout, modifier, viewModel)
 // @relates(settings.viewmodel)
 // @relates(settings.screen)
 // @relates(settings.models)
 // @relates(feature.shell.destination)
+// @relates(data.local.session)
 // @desc(Composable stateful de Ajustes: conecta el ViewModel, gobierna modales reactivos y delega en SettingsScreen)
 // @pca:end
 package cl.duoc.iberomuseos.features.settings.ui
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.iberomuseos.data.local.UserSessionStore
 import cl.duoc.iberomuseos.features.settings.model.SettingsActiveDialog
 import cl.duoc.iberomuseos.features.settings.viewmodel.SettingsViewModel
 import cl.duoc.iberomuseos.features.shell.navigation.Destination
@@ -34,7 +36,12 @@ fun SettingsRoute(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val session by UserSessionStore.sessionFlow.collectAsStateWithLifecycle()
     var activeDialog by rememberSaveable { mutableStateOf<SettingsActiveDialog?>(null) }
+
+    androidx.compose.runtime.LaunchedEffect(session) {
+        viewModel.syncSession(session)
+    }
 
     SettingsScreen(
         uiState = uiState,
@@ -58,6 +65,7 @@ fun SettingsRoute(
             onLogoutRequest = { activeDialog = SettingsActiveDialog.LOGOUT },
             onLogoutConfirm = {
                 activeDialog = null
+                UserSessionStore.clearSession()
                 onLogout()
             },
             onLanguageChange = viewModel::onLanguageChange,
