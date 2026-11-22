@@ -5,12 +5,17 @@ import cl.duoc.iberomuseos.features.auth.model.UserRole
 import cl.duoc.iberomuseos.features.settings.model.UnitSystem
 import cl.duoc.iberomuseos.features.settings.model.calculateInitials
 import cl.duoc.iberomuseos.features.settings.viewmodel.SettingsViewModel
+import cl.duoc.iberomuseos.testutil.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class SettingsViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
 
     @Test
     fun `calculateInitials calcula correctamente iniciales simples y compuestas`() {

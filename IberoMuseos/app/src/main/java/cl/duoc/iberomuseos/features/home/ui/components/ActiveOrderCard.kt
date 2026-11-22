@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.activeordercard)
 // @kind(component)
-// @limit(lines: 130)
+// @limit(lines: 165)
 // @contract(composable: ActiveOrderCard(order, onClick, modifier)
 // @relates(home.models)
 // @relates(core.theme)

@@ -161,4 +161,18 @@ object MuseoIcons {
             moveTo(8f, 9f); lineTo(8f, 6f); lineTo(16f, 6f); lineTo(16f, 9f)
         }
     }
+
+    val EyeOpen: ImageVector by lazy {
+        buildIcon("EyeOpen") {
+            moveTo(2f, 12f); quadTo(12f, 4f, 22f, 12f); quadTo(12f, 20f, 2f, 12f); close()
+            moveTo(12f, 9.5f); quadTo(14.5f, 9.5f, 14.5f, 12f); quadTo(14.5f, 14.5f, 12f, 14.5f); quadTo(9.5f, 14.5f, 9.5f, 12f); quadTo(9.5f, 9.5f, 12f, 9.5f)
+        }
+    }
+
+    val EyeClosed: ImageVector by lazy {
+        buildIcon("EyeClosed") {
+            moveTo(2f, 12f); quadTo(12f, 5f, 22f, 12f); quadTo(12f, 19f, 2f, 12f); close()
+            moveTo(4f, 4f); lineTo(20f, 20f)
+        }
+    }
 }

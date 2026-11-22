@@ -1,0 +1,17 @@
+# .fidaignore — Exclusiones para FIDA + OPL en backend/
+.git/
+node_modules/
+dist/
+build/
+target/
+**/target/
+.tools/
+logs/
+.env
+.env.*
+**/.env
+**/*.bak
+**/.snapshot*.json
+**/grafo.*
+**/*.class
+**/*.jar

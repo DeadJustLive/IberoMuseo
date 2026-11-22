@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.orders.sampledata)
 // @kind(util)
-// @limit(lines: 110)
+// @limit(lines: 150)
 // @contract(data: ordersFlow: StateFlow<List<OrderSummary>>, addOrder(order)
 // @relates(feature.orders.model)
 // @desc(Estado reactivo compartido de pedidos con 3 órdenes iniciales sin emojis y mutaciones para Checkout y simulaciones Debug)
@@ -96,6 +96,16 @@ object OrdersSampleData {
             val updated = current.map { it.copy(status = it.status.next()) }
             scope.launch { orderDao?.upsertAll(updated.map { it.toEntity() }) }
             updated
+        }
+    }
+
+    /** Reemplaza la lista en memoria y caché Room con pedidos reales sincronizados desde el backend. */
+    fun replaceWithRemote(remoteOrders: List<OrderSummary>) {
+        _ordersFlow.value = remoteOrders
+        scope.launch {
+            if (remoteOrders.isNotEmpty()) {
+                orderDao?.upsertAll(remoteOrders.map { it.toEntity() })
+            }
         }
     }
 

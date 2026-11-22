@@ -12,6 +12,9 @@ captures/
 
 # ─── Entorno y secretos (ver docs/git.md) ───
 .env
+backend/.env
+keystore.properties
+IberoMuseos/keystore.properties
 .env.local
 .env.*.local
 
@@ -30,6 +33,9 @@ out/
 dist/
 .cache/
 *.log
+backend/.tools/
+backend/logs/
+backend/*/target/
 
 # ─── Python (herramientas de repo) ───
 __pycache__/

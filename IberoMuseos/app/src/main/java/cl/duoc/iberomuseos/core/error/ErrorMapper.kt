@@ -14,6 +14,7 @@ import com.google.gson.JsonSyntaxException
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import org.json.JSONObject
 import retrofit2.HttpException
 
 /**
@@ -31,10 +32,19 @@ object ErrorMapper {
         is AppError -> throwable
         is UnknownHostException -> NetworkError.NoInternet
         is SocketTimeoutException -> NetworkError.Timeout
-        is HttpException -> NetworkError.ServerError(throwable.code())
+        is HttpException -> NetworkError.ServerError(throwable.code(), extractServerMessage(throwable))
         is JsonSyntaxException -> NetworkError.SerializationError
         is IOException -> NetworkError.NoInternet
         is android.database.sqlite.SQLiteException -> AppError.Database.ReadError(throwable)
         else -> AppError.Unknown(throwable)
     }
+
+    private fun extractServerMessage(ex: HttpException): String? = runCatching {
+        val raw = ex.response()?.errorBody()?.string()?.trim().orEmpty()
+        if (raw.isEmpty()) return null
+        val json = JSONObject(raw)
+        json.optString("mensaje").takeIf { it.isNotBlank() }
+            ?: json.optString("message").takeIf { it.isNotBlank() }
+            ?: json.optString("error").takeIf { it.isNotBlank() }
+    }.getOrNull()
 }

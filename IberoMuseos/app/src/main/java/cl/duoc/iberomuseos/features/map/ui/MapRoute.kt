@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.iberomuseos.data.local.UserSessionStore
+import cl.duoc.iberomuseos.features.auth.model.UserRole
 import cl.duoc.iberomuseos.features.map.ui.detail.MuseumDetailRoute
 import cl.duoc.iberomuseos.features.map.viewmodel.MapViewModel
 
@@ -33,6 +35,8 @@ fun MapRoute(
 ) {
     var viewingDetailId by rememberSaveable { mutableStateOf<String?>(null) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val session by UserSessionStore.sessionFlow.collectAsStateWithLifecycle()
+    val canManageMuseums = session.role == UserRole.INSTITUTION || session.role == UserRole.RESEARCHER
 
     if (viewingDetailId != null) {
         MuseumDetailRoute(
@@ -43,12 +47,17 @@ fun MapRoute(
     } else {
         MapScreen(
             uiState = uiState,
+            canManageMuseums = canManageMuseums,
             onSelectMuseum = { museum -> viewModel.selectMuseum(museum) },
             onSetFilterCountry = { country -> viewModel.setFilterCountry(country) },
             onSearchQueryChange = { query -> viewModel.setSearchQuery(query) },
             onToggleControlsExpanded = { viewModel.toggleControlsExpanded() },
             onOpenVirtualVisit = { viewModel.openVirtualVisit() },
             onShare = { viewModel.shareMuseum() },
+            onCreateMuseum = { name, city, country, typology, lat, lon, description ->
+                viewModel.createRemoteMuseum(name, city, country, typology, lat, lon, description)
+            },
+            onDeleteMuseum = { museumId -> viewModel.deleteRemoteMuseum(museumId) },
             onNavigateToDetail = { id ->
                 if (onNavigateToMuseumDetail != null) {
                     onNavigateToMuseumDetail(id)

@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.map.viewmodel)
 // @kind(viewmodel)
-// @limit(lines: 140)
+// @limit(lines: 195)
 // @contract(viewmodel: init(carga con delay)
 // @relates(feature.map.model)
 // @relates(feature.map.data.source)
@@ -22,6 +22,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import cl.duoc.iberomuseos.core.error.AppError
+import cl.duoc.iberomuseos.core.error.ErrorMapper
+import cl.duoc.iberomuseos.core.network.NetworkClient
+import cl.duoc.iberomuseos.core.network.api.IberoMuseosApiService
+import cl.duoc.iberomuseos.core.network.api.MuseumRequestDto
+import cl.duoc.iberomuseos.core.network.api.RemoteMuseumDto
+import cl.duoc.iberomuseos.core.network.error.safeApiCall
 import cl.duoc.iberomuseos.core.presentation.BaseViewModel
 import cl.duoc.iberomuseos.data.assets.AndroidJsonAssetReader
 import cl.duoc.iberomuseos.features.home.data.HomeSampleData
@@ -32,7 +38,8 @@ import cl.duoc.iberomuseos.features.map.data.MapSampleData
 import cl.duoc.iberomuseos.features.map.model.VirtualMuseum
 import cl.duoc.iberomuseos.features.map.ui.MapUiState
 import com.google.gson.Gson
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,6 +49,8 @@ import kotlinx.coroutines.launch
 class MapViewModel(
     private val source: AssetVirtualMuseumSource,
     private val openContext: Context? = null,
+    private val backendApi: IberoMuseosApiService = NetworkClient.backendApi,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow<MapUiState>(MapUiState.Loading)
@@ -54,15 +63,56 @@ class MapViewModel(
     fun loadMuseums() {
         viewModelScope.launch(exceptionHandler) {
             _uiState.update { MapUiState.Loading }
-            delay(LOAD_DELAY_MS)
+            val remoteMuseums = safeApiCall(ioDispatcher) { backendApi.getMuseums() }
+                .getOrNull()
+                ?.map { it.toDomain() }
+                .orEmpty()
+            if (remoteMuseums.isNotEmpty()) {
+                _uiState.update { MapUiState.Success(museums = remoteMuseums) }
+                return@launch
+            }
             source.getVirtualMuseums().onSuccess { museums ->
                 val effective = museums.ifEmpty { MapSampleData.museums }
                 _uiState.update {
                     if (effective.isEmpty()) MapUiState.Empty else MapUiState.Success(museums = effective)
                 }
             }.onFailure { error ->
-                handleErrorState(cl.duoc.iberomuseos.core.error.ErrorMapper.map(error))
+                handleErrorState(ErrorMapper.map(error))
             }
+        }
+    }
+
+    fun createRemoteMuseum(
+        name: String,
+        city: String,
+        country: String,
+        typology: String,
+        lat: Double,
+        lon: Double,
+        description: String,
+    ) {
+        viewModelScope.launch(exceptionHandler) {
+            val countryCode = country.trim().take(2).uppercase().ifBlank { "IB" }
+            val request = MuseumRequestDto(
+                id = "$countryCode-${System.currentTimeMillis() % 100000}",
+                name = name.trim(),
+                city = city.trim(),
+                country = country.trim(),
+                countryCode = countryCode,
+                typology = typology.trim().ifBlank { "Arte" },
+                latitude = lat,
+                longitude = lon,
+                description = description.trim(),
+            )
+            safeApiCall(ioDispatcher) { backendApi.createMuseum(request) }
+            loadMuseums()
+        }
+    }
+
+    fun deleteRemoteMuseum(museumId: String) {
+        viewModelScope.launch(exceptionHandler) {
+            safeApiCall(ioDispatcher) { backendApi.deleteMuseum(museumId) }
+            loadMuseums()
         }
     }
 
@@ -132,7 +182,17 @@ class MapViewModel(
         }
     }
 
-    private companion object {
-        const val LOAD_DELAY_MS = 200L
-    }
+    private fun RemoteMuseumDto.toDomain(): VirtualMuseum = VirtualMuseum(
+        id = id,
+        name = name,
+        city = city,
+        country = country,
+        countryCode = countryCode,
+        typology = typology,
+        latitude = latitude,
+        longitude = longitude,
+        description = description,
+        virtualVisitUrl = virtualVisitUrl.ifBlank { null },
+        imageUrl = imageUrl.ifBlank { null },
+    )
 }

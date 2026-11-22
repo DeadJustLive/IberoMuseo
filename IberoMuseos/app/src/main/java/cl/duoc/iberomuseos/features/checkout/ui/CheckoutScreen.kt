@@ -31,6 +31,7 @@ import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.checkout.model.PaymentMethod
 import cl.duoc.iberomuseos.features.checkout.ui.components.CheckoutConfirmedView
 import cl.duoc.iberomuseos.features.checkout.ui.components.CheckoutErrorView
+import cl.duoc.iberomuseos.features.checkout.ui.components.CheckoutGatewayWebView
 import cl.duoc.iberomuseos.features.checkout.ui.components.CheckoutProcessingView
 import cl.duoc.iberomuseos.features.checkout.ui.components.formatCheckoutClp
 import cl.duoc.iberomuseos.features.shipping.model.CourierQuote
@@ -51,8 +52,20 @@ fun CheckoutScreen(
     courierQuotes: List<CourierQuote> = emptyList(),
     selectedCourierId: String = "starken",
     onSelectCourier: (String) -> Unit = {},
+    onGatewaySuccess: () -> Unit = {},
+    onGatewayError: (String) -> Unit = {},
 ) {
     val s = appStrings.checkout
+    if (uiState is CheckoutUiState.GatewayWebView) {
+        CheckoutGatewayWebView(
+            state = uiState,
+            onPaymentSuccess = onGatewaySuccess,
+            onPaymentError = onGatewayError,
+            onCancel = onBackToForm,
+            modifier = modifier.fillMaxSize(),
+        )
+        return
+    }
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
@@ -71,6 +84,7 @@ fun CheckoutScreen(
                 onSelectMethod = onSelectMethod, onToggleSimulateError = onToggleSimulateError, onConfirmPayment = onConfirmPayment,
             )
             is CheckoutUiState.Processing -> CheckoutProcessingView(state = uiState)
+            is CheckoutUiState.GatewayWebView -> Unit
             is CheckoutUiState.Confirmed -> CheckoutConfirmedView(state = uiState, onNavigateToOrders = onNavigateToOrders, onNavigateHome = onNavigateHome)
             is CheckoutUiState.PaymentError -> CheckoutErrorView(state = uiState, onRetry = onRetryPayment, onBackToForm = onBackToForm)
         }

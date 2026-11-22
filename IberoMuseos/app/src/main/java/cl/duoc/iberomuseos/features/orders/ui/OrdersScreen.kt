@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.orders.screen)
 // @kind(component)
-// @limit(lines: 185)
+// @limit(lines: 235)
 // @contract(composable: OrdersScreen(uiState, onOrderClick, onDismissDetail, onExploreCatalog, onRetry, onScenarioSelected, modifier)
 // @relates(feature.orders.state)
 // @relates(feature.orders.model)
@@ -21,6 +21,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +38,7 @@ import cl.duoc.iberomuseos.core.i18n.appStrings
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.orders.model.OrderSummary
+import cl.duoc.iberomuseos.features.orders.model.OrdersSortOrder
 import cl.duoc.iberomuseos.features.orders.ui.components.OrderDetailDialog
 import cl.duoc.iberomuseos.features.orders.ui.components.OrderStatusBadge
 import cl.duoc.iberomuseos.features.orders.ui.components.formatOrderClp
@@ -46,18 +51,55 @@ fun OrdersScreen(
     onExploreCatalog: () -> Unit,
     onRetry: () -> Unit,
     onScenarioSelected: (OrdersSimulationScenario) -> Unit = {},
+    onSortOrderSelected: (OrdersSortOrder) -> Unit = {},
+    onSyncClick: () -> Unit = {},
+    showDevToolsToggle: Boolean = false,
+    onConfirmReception: (Long) -> Unit = {},
+    onCancelOrder: (Long) -> Unit = {},
+    onDeleteOrder: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    var showDevScenarios by rememberSaveable { mutableStateOf(false) }
+    val activeSort = (uiState as? OrdersUiState.Success)?.sortOrder ?: OrdersSortOrder.RECENT
+
     Column(modifier = modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = spacing.md, vertical = spacing.xs),
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            modifier = Modifier.fillMaxWidth().padding(start = spacing.md, end = spacing.xs, top = spacing.xs, bottom = spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            OrdersSimulationScenario.entries.forEach { scenario ->
+            Row(
+                modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
                 AssistChip(
-                    onClick = { onScenarioSelected(scenario) },
-                    label = { Text(text = scenario.label, style = MaterialTheme.typography.labelSmall) },
+                    onClick = onSyncClick,
+                    label = { Text(text = "Sincronizar", style = MaterialTheme.typography.labelSmall) },
                 )
+                if (showDevScenarios && showDevToolsToggle) {
+                    OrdersSimulationScenario.entries.forEach { scenario ->
+                        AssistChip(
+                            onClick = { onScenarioSelected(scenario) },
+                            label = { Text(text = scenario.label, style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                } else {
+                    OrdersSortOrder.entries.forEach { orderOpt ->
+                        FilterChip(
+                            selected = activeSort == orderOpt,
+                            onClick = { onSortOrderSelected(orderOpt) },
+                            label = { Text(text = orderOpt.label, style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
+            }
+            if (showDevToolsToggle) {
+                IconButton(onClick = { showDevScenarios = !showDevScenarios }) {
+                    Icon(
+                        imageVector = MuseoIcons.BugDebug,
+                        contentDescription = if (showDevScenarios) "Ocultar opciones de mockup" else "Mostrar opciones de mockup",
+                        tint = if (showDevScenarios) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 
@@ -76,7 +118,13 @@ fun OrdersScreen(
                     }
                 }
                 if (uiState.selectedOrder != null) {
-                    OrderDetailDialog(order = uiState.selectedOrder, onDismiss = onDismissDetail)
+                    OrderDetailDialog(
+                        order = uiState.selectedOrder,
+                        onDismiss = onDismissDetail,
+                        onConfirmReception = onConfirmReception,
+                        onCancelOrder = onCancelOrder,
+                        onDeleteOrder = onDeleteOrder,
+                    )
                 }
             }
         }

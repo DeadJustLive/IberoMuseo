@@ -9,6 +9,7 @@
 package cl.duoc.iberomuseos.features.orders.ui
 
 import cl.duoc.iberomuseos.features.orders.model.OrderSummary
+import cl.duoc.iberomuseos.features.orders.model.OrdersSortOrder
 
 /**
  * Estados de UI explícitos para Mis Solicitudes (`CONV-UI-02` / `T17-01`).
@@ -20,6 +21,7 @@ sealed interface OrdersUiState {
         val orders: List<OrderSummary>,
         val selectedOrder: OrderSummary? = null,
         val isOfflineFallback: Boolean = false,
+        val sortOrder: OrdersSortOrder = OrdersSortOrder.RECENT,
     ) : OrdersUiState
 
     data object Empty : OrdersUiState

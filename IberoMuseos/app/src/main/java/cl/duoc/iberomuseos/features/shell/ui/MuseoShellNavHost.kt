@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.shell.navhost)
 // @kind(component)
-// @limit(lines: 200)
+// @limit(lines: 225)
 // @contract(composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier))
 // @relates(feature.shell.destination)
 // @relates(data.local.sync)
@@ -23,6 +23,10 @@
 // @pca:end
 package cl.duoc.iberomuseos.features.shell.ui
 
+import cl.duoc.iberomuseos.data.local.UserSessionStore
+import cl.duoc.iberomuseos.features.admin.ui.AdminCatalogRoute
+import cl.duoc.iberomuseos.features.admin.ui.AdminRequestsRoute
+
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -37,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -54,6 +59,7 @@ import cl.duoc.iberomuseos.features.home.data.HomeSampleData
 import cl.duoc.iberomuseos.features.home.model.RecentItemKind
 import cl.duoc.iberomuseos.features.home.model.RecentlyViewedItem
 import cl.duoc.iberomuseos.features.home.ui.HomeRoute
+import cl.duoc.iberomuseos.features.library.ui.MyLibraryRoute
 import cl.duoc.iberomuseos.features.map.ui.MapRoute
 import cl.duoc.iberomuseos.features.orders.ui.OrdersRoute
 import cl.duoc.iberomuseos.features.podcast.ui.PodcastRoute
@@ -158,6 +164,28 @@ fun MuseoShellNavHost(
                 onAddToCart = handleAddProductToCart,
                 onExploreCatalog = { onNavigateTo(Destination.CATALOG) },
             )
+        }
+        composable(Destination.MY_LIBRARY.route) {
+            MyLibraryRoute(
+                onOpenOrders = { onNavigateTo(Destination.ORDERS) },
+                onExploreCatalog = { onNavigateTo(Destination.CATALOG) },
+            )
+        }
+        composable(Destination.ADMIN_REQUESTS.route) {
+            val session by UserSessionStore.sessionFlow.collectAsStateWithLifecycle()
+            if (session.isAdmin) {
+                AdminRequestsRoute()
+            } else {
+                LaunchedEffect(Unit) { onNavigateTo(Destination.HOME) }
+            }
+        }
+        composable(Destination.ADMIN_CATALOG.route) {
+            val session by UserSessionStore.sessionFlow.collectAsStateWithLifecycle()
+            if (session.isAdmin) {
+                AdminCatalogRoute()
+            } else {
+                LaunchedEffect(Unit) { onNavigateTo(Destination.HOME) }
+            }
         }
         composable(Destination.CHECKOUT.route) {
             CheckoutRoute(

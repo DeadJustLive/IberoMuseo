@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.auth.screen)
 // @kind(component)
-// @limit(lines: 260)
+// @limit(lines: 275)
 // @contract(composable: AuthScreen(uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onGuestContinue, onSimulateDelay, onSimulateError, onResetState, modifier)
 // @relates(feature.auth.state)
 // @relates(feature.auth.model)
@@ -28,6 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -35,11 +36,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import cl.duoc.iberomuseos.BuildConfig
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
 import cl.duoc.iberomuseos.features.auth.model.AuthMode
@@ -48,6 +55,7 @@ import cl.duoc.iberomuseos.features.auth.ui.components.AuthBrandHeader
 import cl.duoc.iberomuseos.features.auth.ui.components.AuthConsentBox
 import cl.duoc.iberomuseos.features.auth.ui.components.AuthLabSimulationBar
 import cl.duoc.iberomuseos.features.auth.ui.components.AuthModeTabs
+import cl.duoc.iberomuseos.features.auth.ui.components.AuthPresentationAutofillCard
 import cl.duoc.iberomuseos.features.auth.ui.components.AuthRoleSelector
 import cl.duoc.iberomuseos.features.auth.ui.components.AuthStatusBanner
 
@@ -73,6 +81,8 @@ fun AuthScreen(
     val form = uiState.currentForm()
     val isLoading = uiState is AuthUiState.Loading
     val disabledAlpha = if (isLoading) 0.38f else 1f
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    var confirmPasswordVisible by rememberSaveable { mutableStateOf(false) }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -82,6 +92,15 @@ fun AuthScreen(
             AuthBrandHeader()
             AuthStatusBanner(uiState = uiState, onRetry = onSubmit)
             AuthModeTabs(selectedMode = form.mode, enabled = !isLoading, onSwitchMode = onSwitchMode)
+            if (form.mode == AuthMode.LOGIN && BuildConfig.DEBUG) {
+                AuthPresentationAutofillCard(
+                    enabled = !isLoading,
+                    onFillCredentials = { email, password ->
+                        onEmailChange(email)
+                        onPasswordChange(password)
+                    },
+                )
+            }
 
             Card(
                 modifier = Modifier.fillMaxWidth().alpha(disabledAlpha),
@@ -119,17 +138,22 @@ fun AuthScreen(
 
                         AnimatedVisibility(visible = form.selectedRole != UserRole.GENERAL) {
                             Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                                Text(
+                                    text = "Tu cuenta iniciará como Visitante; el rol elegido quedará pendiente de aprobación por un supervisor.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
                                 val (label1, placeholder1) = when (form.selectedRole) {
                                     UserRole.STUDENT -> "Universidad / Instituto" to "ej. Duoc UC"
                                     UserRole.RESEARCHER -> "Centro o Museo de Afiliación" to "ej. CNCR / MNBA"
                                     UserRole.INSTITUTION -> "Nombre Oficial de la Institución" to "ej. Museo Histórico Nacional"
-                                    UserRole.GENERAL -> "" to ""
+                                    UserRole.GENERAL, UserRole.ADMIN -> "" to ""
                                 }
                                 val (label2, placeholder2) = when (form.selectedRole) {
                                     UserRole.STUDENT -> "Carrera o N° Matrícula" to "ej. Licenciatura en Arte / 202611"
                                     UserRole.RESEARCHER -> "Código ORCID o Registro ICOM" to "ej. 0000-0002-1825-0097"
                                     UserRole.INSTITUTION -> "RUT o Identificador Institucional" to "ej. 65.123.456-7"
-                                    UserRole.GENERAL -> "" to ""
+                                    UserRole.GENERAL, UserRole.ADMIN -> "" to ""
                                 }
                                 OutlinedTextField(
                                     value = form.institutionOrUniversity,
@@ -163,7 +187,16 @@ fun AuthScreen(
                         isError = form.passwordError != null,
                         label = { Text("Contraseña") },
                         supportingText = form.passwordError?.let { err -> { Text(err) } },
-                        visualTransformation = PasswordVisualTransformation(),
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !isLoading) {
+                                Icon(
+                                    imageVector = if (passwordVisible) MuseoIcons.EyeOpen else MuseoIcons.EyeClosed,
+                                    contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña",
+                                    tint = if (passwordVisible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -175,7 +208,16 @@ fun AuthScreen(
                             isError = form.confirmPasswordError != null,
                             label = { Text("Confirmar contraseña") },
                             supportingText = form.confirmPasswordError?.let { err -> { Text(err) } },
-                            visualTransformation = PasswordVisualTransformation(),
+                            visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }, enabled = !isLoading) {
+                                    Icon(
+                                        imageVector = if (confirmPasswordVisible) MuseoIcons.EyeOpen else MuseoIcons.EyeClosed,
+                                        contentDescription = if (confirmPasswordVisible) "Ocultar contraseña" else "Mostrar contraseña",
+                                        tint = if (confirmPasswordVisible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )

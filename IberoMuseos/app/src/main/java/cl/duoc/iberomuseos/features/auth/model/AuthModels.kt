@@ -15,6 +15,7 @@ enum class UserRole(
     val discountPercentage: Int = 0,
     val badgeLabel: String,
     val benefitDescription: String,
+    val isSelectableInRegister: Boolean = true,
 ) {
     RESEARCHER(
         label = "Investigador",
@@ -39,7 +40,14 @@ enum class UserRole(
         discountPercentage = 0,
         badgeLabel = "Visitante",
         benefitDescription = "Acceso completo al catálogo patrimonial, mapa interactivo y podcasts sin requisitos institucionales.",
-    )
+    ),
+    ADMIN(
+        label = "Administrador",
+        discountPercentage = 0,
+        badgeLabel = "Supervisor / Admin",
+        benefitDescription = "Acceso en línea a la bandeja de solicitudes de rol y auditoría institucional.",
+        isSelectableInRegister = false,
+    ),
 }
 
 /** Modo activo de la pantalla de autenticación. */
@@ -55,7 +63,7 @@ data class AuthFormState(
     val email: String = "f.campos@museos.cl",
     val password: String = "",
     val confirmPassword: String = "",
-    val selectedRole: UserRole = UserRole.RESEARCHER,
+    val selectedRole: UserRole = UserRole.GENERAL,
     val institutionOrUniversity: String = "",
     val careerOrId: String = "",
     val acceptedSyntheticLaw: Boolean = true,

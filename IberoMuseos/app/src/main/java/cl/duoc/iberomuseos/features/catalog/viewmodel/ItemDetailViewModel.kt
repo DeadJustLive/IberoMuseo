@@ -13,16 +13,25 @@ package cl.duoc.iberomuseos.features.catalog.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.iberomuseos.core.network.NetworkClient
+import cl.duoc.iberomuseos.core.network.error.safeApiCall
+import cl.duoc.iberomuseos.core.network.external.ExchangeRateApiService
 import cl.duoc.iberomuseos.features.catalog.data.CatalogSampleData
 import cl.duoc.iberomuseos.features.catalog.model.formatClpPrice
 import cl.duoc.iberomuseos.features.catalog.ui.detail.ItemDetailUiState
+import java.util.Locale
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class ItemDetailViewModel : ViewModel() {
+class ItemDetailViewModel(
+    private val exchangeRateApi: ExchangeRateApiService = NetworkClient.exchangeRateApi,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : ViewModel() {
     private val _uiState = MutableStateFlow<ItemDetailUiState>(ItemDetailUiState.Loading)
     val uiState: StateFlow<ItemDetailUiState> = _uiState.asStateFlow()
     private var currentItemId: String? = null
@@ -54,6 +63,18 @@ class ItemDetailViewModel : ViewModel() {
                 quantity = 1,
                 specs = product.specs
             )
+            fetchForeignCurrencyReference(product.price)
+        }
+    }
+
+    private suspend fun fetchForeignCurrencyReference(priceClp: Double) {
+        safeApiCall(ioDispatcher) { exchangeRateApi.getClpRates() }.onSuccess { response ->
+            val usdRate = response.rates["USD"] ?: return@onSuccess
+            val eurRate = response.rates["EUR"]
+            val usdText = String.format(Locale.US, "US$ %.2f", priceClp * usdRate)
+            val eurText = eurRate?.let { String.format(Locale.US, " · € %.2f", priceClp * it) }.orEmpty()
+            val current = _uiState.value as? ItemDetailUiState.Success ?: return@onSuccess
+            _uiState.value = current.copy(foreignPricesLabel = "Ref. internacional (API): $usdText$eurText")
         }
     }
 

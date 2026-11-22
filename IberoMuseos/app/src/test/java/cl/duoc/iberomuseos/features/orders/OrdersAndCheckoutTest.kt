@@ -9,6 +9,7 @@ import cl.duoc.iberomuseos.features.orders.data.OrdersSampleData
 import cl.duoc.iberomuseos.features.orders.model.OrderLineItem
 import cl.duoc.iberomuseos.features.orders.model.OrderStatus
 import cl.duoc.iberomuseos.features.orders.model.OrderSummary
+import cl.duoc.iberomuseos.testutil.MainDispatcherRule
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -16,9 +17,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 class OrdersAndCheckoutTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
 
     @Before
     fun setUp() {
@@ -119,7 +124,7 @@ class OrdersAndCheckoutTest {
 
     @Test
     fun testCheckoutViewModelConfirmPaymentCreatesRealOrder() = runBlocking {
-        val vm = CheckoutViewModel(this)
+        val vm = CheckoutViewModel(this, backendApi = null)
         val cartItems = listOf(
             CartItem(
                 id = "c1",

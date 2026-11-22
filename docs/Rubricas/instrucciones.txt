@@ -1,0 +1,92 @@
+   Esta evaluación consiste en la presentación individual del proyecto trabajado en la Evaluación Parcial 4. Cada estudiante deberá defender una aplicación móvil completamente funcional, desarrollada en parejas, que represente la solución a una problemática real o simulada, definida por ustedes mismos/as y contextualizada de acuerdo con los parámetros establecidos para el Examen Final Transversal (EFT).
+
+
+
+El proyecto debe integrar los aprendizajes trabajados en la Experiencia 2 y 3, incluyendo elementos avanzados como conexión con microservicios, pruebas, documentación técnica y generación del APK firmado. Esta instancia representa un avance de finalización dentro del proceso de desarrollo, y permite evidenciar el progreso técnico individual de cada estudiante.
+
+
+
+¿Qué debes demostrar?
+✔️ Diseño visual funcional con Material 3
+
+✔️ Formularios validados
+
+✔️ Navegación fluida
+
+✔️ Gestión de estado
+
+✔️ Almacenamiento local
+
+✔️ Consumo de APIs externas
+
+✔️ Conexión con microservicios en Spring Boot
+
+✔️ Pruebas unitarias
+
+✔️ Generación de APK firmado
+
+✔️ Documentación técnica del proyecto
+
+
+
+¿Cómo se evalúa?
+🧑‍🏫 Defensa individual (15 minutos por estudiante)
+
+📅 Semana 16
+
+📌 Orden aleatorio → prepárate desde el inicio del período de evaluación
+
+👥 Aunque el desarrollo fue en pareja, la evaluación es individual
+
+
+
+Importante
+⚠️ Si la app no se ejecuta correctamente durante la defensa, los ítems siguientes no serán evaluados → se calificarán con  nota mínima.
+
+⚠️ Si no puedes explicar, ejecutar o modificar tu código durante la defensa, se asumirá que no participaste activamente.
+
+⚠️ La nota será individual, basada exclusivamente en tu desempeño y dominio del proyecto.
+
+⚠️ Lo que demuestre tu compañero/a no influirá en tu calificación.
+
+----
+   Esta evaluación consiste en la entrega de una aplicación móvil completamente funcional, desarrollada en parejas, que represente la solución a una problemática real o simulada, definida y contextualizada por ustedes mismos/as, siguiendo los criterios establecidos para el Examen Final Transversal (EFT).
+
+
+
+Este proyecto debe integrar los aprendizajes trabajados en la Experiencia 3, con foco en funcionalidades avanzadas y conexión con componentes externos. Esta entrega corresponde a un avance final clave dentro del proceso de desarrollo que será considerado en la Evaluación Final Transversal.
+
+
+
+¿Qué debe incluir?
+✔️ Consumo de APIs externas
+
+✔️ Conexión con microservicios propios desarrollados en Spring Boot
+
+✔️ Pruebas unitarias
+
+✔️ Generación de APK firmado (modo release)
+
+✔️ Documentación técnica del proyecto
+
+✔️ Contexto definido y alineado con los parámetros del EFT
+
+
+
+¿Cómo se evalúa?
+👥 Trabajo en parejas
+
+🗓️ Asignación: semana 13
+
+📅 Entrega: semana 15 (antes de la primera sesión de Evaluación Parcial 5)
+
+💻 Tiempo estimado: 2 semanas de trabajo autónomo y en Taller de Alto Cómputo.
+
+
+
+Importante
+⚠️ Este es un encargo, por lo tanto, debe desarrollarse previamente durante el tiempo de trabajo autónomo.
+
+⚠️ Si la app no se ejecuta correctamente al momento de la defensa, los ítems siguientes no serán evaluados → se calificarán con 0.
+
+⚠️ Este trabajo representa un avance de finalización, por lo que deberá ser mejorado e integrado posteriormente para el Examen Final Transversal.

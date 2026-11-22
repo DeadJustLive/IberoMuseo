@@ -36,6 +36,7 @@ fun SettingsRoute(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val backendDiagnostics by viewModel.backendDiagnostics.collectAsStateWithLifecycle()
     val session by UserSessionStore.sessionFlow.collectAsStateWithLifecycle()
     var activeDialog by rememberSaveable { mutableStateOf<SettingsActiveDialog?>(null) }
 
@@ -45,6 +46,7 @@ fun SettingsRoute(
 
     SettingsScreen(
         uiState = uiState,
+        backendDiagnostics = backendDiagnostics,
         actions = SettingsActions(
             onNotificationsChange = viewModel::onNotificationsChange,
             onNavigateTo = onNavigateTo,
@@ -55,6 +57,11 @@ fun SettingsRoute(
             onPrivacyClick = { activeDialog = SettingsActiveDialog.PRIVACY },
             onAboutClick = { activeDialog = SettingsActiveDialog.ABOUT },
             onOpenDebugPanel = onOpenDebugPanel,
+            onOpenBackendDiagnostics = {
+                activeDialog = SettingsActiveDialog.BACKEND_DIAGNOSTICS
+                viewModel.checkBackendConnectivity()
+            },
+            onRefreshBackendDiagnostics = viewModel::checkBackendConnectivity,
             onResetRequest = { activeDialog = SettingsActiveDialog.RESET_DATA },
             onResetConfirm = {
                 viewModel.resetData(context) {

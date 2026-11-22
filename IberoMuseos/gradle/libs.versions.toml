@@ -26,6 +26,7 @@ coil = "3.3.0"
 # Corrutinas y testing
 coroutines = "1.10.2"
 junit = "4.13.2"
+mockk = "1.13.16"
 
 [libraries]
 # Compose
@@ -69,6 +70,8 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

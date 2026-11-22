@@ -33,6 +33,17 @@ sealed interface CheckoutUiState {
         val message: String = "Procesando pago con la pasarela... Por favor no cierres ni retrocedas",
     ) : CheckoutUiState
 
+    /** Paso de pago interactivo embebido en WebView (Flow.cl Sandbox o simulador). */
+    data class GatewayWebView(
+        val checkoutUrl: String,
+        val paymentToken: String,
+        val orderCode: String,
+        val totalClp: Int,
+        val courierName: String,
+        val paymentMethod: PaymentMethod,
+        val transactionUuid: String,
+    ) : CheckoutUiState
+
     /** Estado de éxito post-pago con orden generada. */
     data class Confirmed(
         val orderCode: String,

@@ -32,6 +32,15 @@ data class OrderLineItem(
     val priceClp: Int,
 )
 
+/** Opciones reales de ordenamiento y filtrado cronológico para Mis Solicitudes. */
+enum class OrdersSortOrder(val label: String) {
+    RECENT("Recientes"),
+    OLDEST("Antigüedad"),
+    ASC("Ascendente"),
+    DESC("Descendente"),
+    AMOUNT_DESC("Mayor monto"),
+}
+
 /** Resumen completo de una solicitud y su trazabilidad de despacho. */
 data class OrderSummary(
     val id: String,
@@ -43,4 +52,5 @@ data class OrderSummary(
     val shippingClp: Int,
     val totalClp: Int,
     val items: List<OrderLineItem>,
+    val remoteId: Long? = null,
 )

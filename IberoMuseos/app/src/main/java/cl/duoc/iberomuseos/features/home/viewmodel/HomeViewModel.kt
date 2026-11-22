@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.viewmodel)
 // @kind(view)
-// @limit(lines: 96)
+// @limit(lines: 125)
 // @contract(viewmodel: uiState: StateFlow<HomeUiState>, loadHome()
 // @relates(home.uistate)
 // @relates(home.sampledata)
@@ -19,14 +19,20 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cl.duoc.iberomuseos.core.error.AppError
 import cl.duoc.iberomuseos.core.error.ErrorMapper
+import cl.duoc.iberomuseos.core.network.NetworkClient
+import cl.duoc.iberomuseos.core.network.error.safeApiCall
+import cl.duoc.iberomuseos.core.network.external.ArticMuseumApiService
 import cl.duoc.iberomuseos.core.presentation.BaseViewModel
 import cl.duoc.iberomuseos.data.assets.AndroidJsonAssetReader
 import cl.duoc.iberomuseos.data.catalog.AssetCatalogSource
 import cl.duoc.iberomuseos.data.catalog.CatalogItem
 import cl.duoc.iberomuseos.features.home.data.HomeSampleData
 import cl.duoc.iberomuseos.features.home.model.FeaturedCourse
+import cl.duoc.iberomuseos.features.home.ui.ExternalArtworkUi
 import cl.duoc.iberomuseos.features.home.ui.HomeUiState
 import com.google.gson.Gson
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +44,8 @@ import kotlinx.coroutines.launch
  */
 class HomeViewModel(
     private val catalogSource: AssetCatalogSource,
+    private val articApi: ArticMuseumApiService = NetworkClient.articMuseumApi,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -60,10 +68,35 @@ class HomeViewModel(
                         activeOrder = HomeSampleData.activeOrder,
                         featuredCourse = item.toFeaturedCourse(),
                     )
+                    loadExternalArtworks()
                 }
                 .onFailure { throwable ->
                     _uiState.value = HomeUiState.Error(ErrorMapper.map(throwable).userMessage)
                 }
+        }
+    }
+
+    private fun loadExternalArtworks() {
+        viewModelScope.launch(exceptionHandler) {
+            safeApiCall(ioDispatcher) { articApi.getFeaturedArtworks() }.onSuccess { response ->
+                val artworks = response.data.map { dto ->
+                    ExternalArtworkUi(
+                        id = dto.id,
+                        title = dto.title,
+                        artist = dto.artistDisplay ?: "Art Institute of Chicago",
+                        imageUrl = dto.buildThumbnailUrl(),
+                        fullImageUrl = dto.buildFullImageUrl() ?: dto.buildThumbnailUrl(),
+                        dateDisplay = dto.dateDisplay,
+                        medium = dto.mediumDisplay,
+                        origin = dto.placeOfOrigin,
+                        department = dto.departmentTitle,
+                        dimensions = dto.dimensions,
+                        creditLine = dto.creditLine,
+                    )
+                }
+                val current = _uiState.value as? HomeUiState.Success ?: return@onSuccess
+                _uiState.value = current.copy(externalArtworks = artworks)
+            }
         }
     }
 

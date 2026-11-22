@@ -103,5 +103,7 @@ fun CheckoutRoute(
         courierQuotes = availableQuotes,
         selectedCourierId = activeQuote?.id ?: selectedCourierId,
         onSelectCourier = { selectedCourierId = it },
+        onGatewaySuccess = { viewModel.onGatewayPaymentCompleted(context) },
+        onGatewayError = viewModel::onGatewayPaymentFailed,
     )
 }

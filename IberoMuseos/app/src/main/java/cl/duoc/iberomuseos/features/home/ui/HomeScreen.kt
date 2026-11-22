@@ -1,7 +1,7 @@
 // @pca:start
 // @id(home.screen)
 // @kind(component)
-// @limit(lines: 240)
+// @limit(lines: 285)
 // @contract(composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier, recentlyViewed, onOpenItemDetail, onNavigateToCategory))
 // @relates(home.uistate)
 // @relates(home.models)
@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,14 +48,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.data.local.UserSessionStore
+import cl.duoc.iberomuseos.features.auth.model.UserRole
+import cl.duoc.iberomuseos.features.admin.ui.AdminRequestsUiState
+import cl.duoc.iberomuseos.features.admin.ui.components.HomeAdminOverviewPanel
+import cl.duoc.iberomuseos.features.admin.ui.toDashboardSummary
+import cl.duoc.iberomuseos.features.admin.ui.toSecurityState
 import cl.duoc.iberomuseos.features.auth.ui.components.RoleBenefitsWelcomeDialog
 import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
 import cl.duoc.iberomuseos.features.home.data.HomeSampleData
 import cl.duoc.iberomuseos.features.home.model.HomePanel
 import cl.duoc.iberomuseos.features.home.model.RecentItemKind
 import cl.duoc.iberomuseos.features.home.model.RecentlyViewedItem
+import cl.duoc.iberomuseos.features.home.ui.components.AcquiredItemsSection
 import cl.duoc.iberomuseos.features.home.ui.components.ActiveOrderCard
 import cl.duoc.iberomuseos.features.home.ui.components.ArtPanel
+import cl.duoc.iberomuseos.features.home.ui.components.ExternalArtworksSection
 import cl.duoc.iberomuseos.features.home.ui.components.FeaturedCourseCard
 import cl.duoc.iberomuseos.features.home.ui.components.OrdersAccessCard
 import cl.duoc.iberomuseos.features.home.ui.components.RecentlyViewedSection
@@ -73,6 +81,9 @@ fun HomeScreen(
     recentlyViewed: List<RecentlyViewedItem> = HomeSampleData.recentlyViewedFlow.value,
     onOpenItemDetail: (String) -> Unit = { onNavigateTo(Destination.CATALOG) },
     onNavigateToCategory: (CatalogCategory) -> Unit = {},
+    isAdmin: Boolean = false,
+    adminUiState: AdminRequestsUiState? = null,
+    onRefreshAdminToken: () -> Unit = {},
 ) {
     val session by UserSessionStore.sessionFlow.collectAsStateWithLifecycle()
     var showBenefitsDialog by rememberSaveable { mutableStateOf(session.hasDiscount) }
@@ -103,6 +114,10 @@ fun HomeScreen(
             onNavigateTo = onNavigateTo,
             onOpenItemDetail = onOpenItemDetail,
             onNavigateToCategory = onNavigateToCategory,
+            isAdmin = isAdmin,
+            adminUiState = adminUiState,
+            onRefreshAdminToken = onRefreshAdminToken,
+            pendingRequestedRole = if (session.role == UserRole.GENERAL) session.pendingRequestedRole else "",
             modifier = modifier,
         )
     }
@@ -115,6 +130,10 @@ private fun HomeContent(
     onNavigateTo: (Destination) -> Unit,
     onOpenItemDetail: (String) -> Unit,
     onNavigateToCategory: (CatalogCategory) -> Unit,
+    isAdmin: Boolean,
+    adminUiState: AdminRequestsUiState?,
+    onRefreshAdminToken: () -> Unit,
+    pendingRequestedRole: String,
     modifier: Modifier = Modifier,
 ) {
     val panels = state.panels
@@ -132,6 +151,33 @@ private fun HomeContent(
         contentPadding = PaddingValues(spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
+        if (pendingRequestedRole.isNotBlank()) {
+            item(key = "pending_role_banner") {
+                Surface(
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillParentMaxWidth(),
+                ) {
+                    Text(
+                        text = "Solicitud de rol '$pendingRequestedRole' pendiente de aprobación por un supervisor.",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        modifier = Modifier.padding(spacing.sm),
+                    )
+                }
+            }
+        }
+        if (isAdmin && adminUiState != null) {
+            item(key = "admin_overview") {
+                HomeAdminOverviewPanel(
+                    summary = adminUiState.toDashboardSummary(),
+                    security = adminUiState.toSecurityState(),
+                    onOpenRequests = { onNavigateTo(Destination.ADMIN_REQUESTS) },
+                    onRefreshToken = onRefreshAdminToken,
+                    onOpenCatalogCrud = { onNavigateTo(Destination.ADMIN_CATALOG) },
+                )
+            }
+        }
         panels.getOrNull(0)?.let { hero ->
             item(key = "hero") {
                 ArtPanel(panel = hero, onClick = { onPanelClick(hero) }, panelHeight = HERO_PANEL_HEIGHT)
@@ -178,8 +224,14 @@ private fun HomeContent(
         }
         state.featuredCourse?.let { course ->
             item(key = "featured_course") {
-                FeaturedCourseCard(course = course, onClick = { onNavigateTo(Destination.CATALOG) })
+                FeaturedCourseCard(course = course, onClick = { onOpenItemDetail(course.id) })
             }
+        }
+        item(key = "acquired_items") {
+            AcquiredItemsSection(
+                onOpenLibrary = { onNavigateTo(Destination.MY_LIBRARY) },
+                onOpenOrders = { onNavigateTo(Destination.ORDERS) },
+            )
         }
         if (recentlyViewed.isNotEmpty()) {
             item(key = "recently_viewed") {
@@ -192,6 +244,11 @@ private fun HomeContent(
                         }
                     },
                 )
+            }
+        }
+        if (state.externalArtworks.isNotEmpty()) {
+            item(key = "external_artworks") {
+                ExternalArtworksSection(artworks = state.externalArtworks)
             }
         }
     }

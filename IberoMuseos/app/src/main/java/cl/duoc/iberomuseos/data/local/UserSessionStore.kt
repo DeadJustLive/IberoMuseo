@@ -1,7 +1,7 @@
 // @pca:start
 // @id(data.local.session)
 // @kind(util)
-// @limit(lines: 160)
+// @limit(lines: 225)
 // @contract(store: UserSessionStore, UserSessionData, UserPreferencesData)
 // @relates(feature.auth.model)
 // @desc(Almacen reactivo y persistente en SharedPreferences de sesion institucional, rol y preferencias de usuario)
@@ -24,10 +24,16 @@ data class UserSessionData(
     val phone: String = "+56 9 8765 4321",
     val isGuest: Boolean = false,
     val isAuthenticated: Boolean = false,
+    val remoteUserId: Long? = null,
+    val authToken: String = "",
+    val refreshToken: String = "",
+    val tokenExpiresAtEpochMs: Long = 0L,
+    val pendingRequestedRole: String = "",
 ) {
     val discountPercentage: Int get() = role.discountPercentage
     val hasDiscount: Boolean get() = discountPercentage > 0
     val badgeLabel: String get() = role.badgeLabel
+    val isAdmin: Boolean get() = isAuthenticated && !isGuest && role == UserRole.ADMIN
 }
 
 data class UserPreferencesData(
@@ -65,6 +71,11 @@ object UserSessionStore {
             phone = sp.getString("phone", "+56 9 8765 4321") ?: "+56 9 8765 4321",
             isGuest = sp.getBoolean("isGuest", false),
             isAuthenticated = sp.getBoolean("isAuthenticated", false),
+            remoteUserId = sp.getLong("remoteUserId", -1L).takeIf { it > 0L },
+            authToken = sp.getString("authToken", "") ?: "",
+            refreshToken = sp.getString("refreshToken", "") ?: "",
+            tokenExpiresAtEpochMs = sp.getLong("tokenExpiresAtEpochMs", 0L),
+            pendingRequestedRole = sp.getString("pendingRequestedRole", "") ?: "",
         )
         _preferencesFlow.value = UserPreferencesData(
             notificationsEnabled = sp.getBoolean("notificationsEnabled", true),
@@ -87,6 +98,11 @@ object UserSessionStore {
         institutionOrUniversity: String = "",
         careerOrId: String = "",
         isGuest: Boolean = false,
+        remoteUserId: Long? = _sessionFlow.value.remoteUserId,
+        authToken: String = _sessionFlow.value.authToken,
+        refreshToken: String = _sessionFlow.value.refreshToken,
+        tokenExpiresAtEpochMs: Long = _sessionFlow.value.tokenExpiresAtEpochMs,
+        pendingRequestedRole: String = _sessionFlow.value.pendingRequestedRole,
     ) {
         val updated = _sessionFlow.value.copy(
             userName = name,
@@ -96,7 +112,28 @@ object UserSessionStore {
             careerOrId = careerOrId,
             isGuest = isGuest,
             isAuthenticated = true,
+            remoteUserId = remoteUserId,
+            authToken = authToken,
+            refreshToken = refreshToken,
+            tokenExpiresAtEpochMs = tokenExpiresAtEpochMs,
+            pendingRequestedRole = pendingRequestedRole,
         )
+        _sessionFlow.value = updated
+        saveSessionToDisk(updated)
+    }
+
+    fun updateTokens(authToken: String, tokenExpiresAtEpochMs: Long, refreshToken: String = _sessionFlow.value.refreshToken) {
+        val updated = _sessionFlow.value.copy(
+            authToken = authToken,
+            refreshToken = refreshToken,
+            tokenExpiresAtEpochMs = tokenExpiresAtEpochMs,
+        )
+        _sessionFlow.value = updated
+        saveSessionToDisk(updated)
+    }
+
+    fun updateRemoteUserId(remoteUserId: Long?) {
+        val updated = _sessionFlow.value.copy(remoteUserId = remoteUserId)
         _sessionFlow.value = updated
         saveSessionToDisk(updated)
     }
@@ -154,6 +191,15 @@ object UserSessionStore {
             putString("phone", data.phone)
             putBoolean("isGuest", data.isGuest)
             putBoolean("isAuthenticated", data.isAuthenticated)
+            putString("authToken", data.authToken)
+            putString("refreshToken", data.refreshToken)
+            putLong("tokenExpiresAtEpochMs", data.tokenExpiresAtEpochMs)
+            putString("pendingRequestedRole", data.pendingRequestedRole)
+            if (data.remoteUserId != null) {
+                putLong("remoteUserId", data.remoteUserId)
+            } else {
+                remove("remoteUserId")
+            }
             apply()
         }
     }

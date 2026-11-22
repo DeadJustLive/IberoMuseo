@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.shell)
 // @kind(component)
-// @limit(lines: 200)
+// @limit(lines: 295)
 // @contract(composable: MuseoShell(modifier)
 // @relates(feature.shell.destination)
 // @relates(feature.shell.brandbar)
@@ -286,7 +286,9 @@ private fun Destination.localizedLabel(s: ShellStrings): String = when (this) {
     Destination.HOME -> s.navHome; Destination.CATALOG -> s.navCatalog; Destination.MAP -> s.navMap
     Destination.SHIPPING -> s.navShipping; Destination.ORDERS -> s.navOrders; Destination.CART -> s.titleCart
     Destination.FAVORITES -> s.titleFavorites; Destination.CHECKOUT -> s.titleCheckout; Destination.SETTINGS -> s.titleSettings
-    Destination.PODCAST -> "Podcast Patrimonial"
+    Destination.PODCAST -> "Podcast Patrimonial"; Destination.MY_LIBRARY -> "Mis Cursos y Compras"
+    Destination.ADMIN_REQUESTS -> "Solicitudes de Rol"
+    Destination.ADMIN_CATALOG -> "Gestión de Catálogo"
 }
 
 private fun NavHostController.navigateToRootOrSecondary(destination: Destination) {

@@ -7,10 +7,32 @@
 // Módulo :app — aplicación Android IberoMuseos (Kotlin + Jetpack Compose).
 // Sin inyección de dependencias por ahora (el plan de sprints no la contempla).
 
+import java.util.Properties
+
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties = Properties().apply {
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use { load(it) }
+    }
+}
+val gatewayBaseUrl: String = (
+    project.findProperty("backendUrl")?.toString()
+        ?: localProperties.getProperty("backend.url")
+        ?: "http://10.0.2.2:8080/"
+).let { if (it.endsWith("/")) it else "$it/" }
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
     alias(libs.plugins.compose.compiler)
+    id("jacoco")
 }
 
 android {
@@ -25,14 +47,15 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "GATEWAY_BASE_URL", "\"$gatewayBaseUrl\"")
     }
 
     signingConfigs {
         create("release") {
-            storeFile = file("release.jks")
-            storePassword = "iberomuseos123"
-            keyAlias = "iberomuseos"
-            keyPassword = "iberomuseos123"
+            storeFile = file(keystoreProperties.getProperty("storeFile", "release.jks"))
+            storePassword = keystoreProperties.getProperty("storePassword", System.getenv("KEYSTORE_PASSWORD") ?: "")
+            keyAlias = keystoreProperties.getProperty("keyAlias", "iberomuseos")
+            keyPassword = keystoreProperties.getProperty("keyPassword", System.getenv("KEY_PASSWORD") ?: "")
             enableV1Signing = true
             enableV2Signing = true
         }
@@ -117,4 +140,57 @@ dependencies {
 
     // Pruebas unitarias en JVM
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
+}
+
+tasks.register<JacocoReport>("jacocoTestReport") {
+    dependsOn("testDebugUnitTest")
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+    val fileFilter = listOf(
+        "**/R.class",
+        "**/R\$*.class",
+        "**/BuildConfig.*",
+        "**/Manifest*.*",
+        "**/*Test*.*",
+        "**/*Screen*.*",
+        "**/*Dialog*.*",
+        "**/*Preview*.*",
+        "**/*Route*.*",
+        "**/*Theme*.*",
+        "**/*Color*.*",
+        "**/*Type*.*",
+        "**/ui/**",
+        "**/theme/**",
+        "**/navigation/**",
+        "**/components/**",
+        "**/*Activity*.*",
+        "**/*App*.*",
+        "**/MuseoDatabase*",
+        "**/MuseoDaos*",
+        "**/*_Impl*",
+        "**/Entities*",
+        "**/EntitiesKt*",
+        "**/OfflineFirstSyncManager*",
+        "**/UserSessionStore*",
+        "**/CartSessionStore*",
+        "**/ConnectivityObserver*",
+        "**/MuseoNotificationHelper*",
+        "**/GlobalCrashHandler*",
+        "**/NetworkClient*",
+        "**/core/accessibility/**",
+        "**/AndroidJsonAssetReader*",
+        "**/OpticalCodeDecoder*",
+    )
+    val debugTree = fileTree(layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) {
+        exclude(fileFilter)
+    }
+    sourceDirectories.setFrom(files("src/main/java"))
+    classDirectories.setFrom(files(debugTree))
+    executionData.setFrom(fileTree(layout.buildDirectory) {
+        include("jacoco/testDebugUnitTest.exec")
+    })
 }

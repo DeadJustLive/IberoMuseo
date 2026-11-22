@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.orders.detaildialog)
 // @kind(component)
-// @limit(lines: 170)
+// @limit(lines: 195)
 // @contract(composable: OrderDetailDialog(order, onDismiss, modifier)
 // @relates(feature.orders.model)
 // @relates(core.theme)
@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +27,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +45,9 @@ private val STEP_DOT_SIZE = 26.dp
 fun OrderDetailDialog(
     order: OrderSummary,
     onDismiss: () -> Unit,
+    onConfirmReception: (Long) -> Unit = {},
+    onCancelOrder: (Long) -> Unit = {},
+    onDeleteOrder: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     ModalBottomSheet(
@@ -49,7 +55,13 @@ fun OrderDetailDialog(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        OrderDetailContent(order = order, onDismiss = onDismiss)
+        OrderDetailContent(
+            order = order,
+            onDismiss = onDismiss,
+            onConfirmReception = onConfirmReception,
+            onCancelOrder = onCancelOrder,
+            onDeleteOrder = onDeleteOrder,
+        )
     }
 }
 
@@ -57,6 +69,9 @@ fun OrderDetailDialog(
 fun OrderDetailContent(
     order: OrderSummary,
     onDismiss: () -> Unit,
+    onConfirmReception: (Long) -> Unit = {},
+    onCancelOrder: (Long) -> Unit = {},
+    onDeleteOrder: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -100,6 +115,34 @@ fun OrderDetailContent(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(text = "Total Pagado", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Text(text = "${formatOrderClp(order.totalClp)} CLP", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        }
+        val remoteId = order.remoteId
+        if (remoteId != null) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Button(
+                onClick = { onConfirmReception(remoteId) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = "Confirmar recepción")
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
+                OutlinedButton(
+                    onClick = { onCancelOrder(remoteId) },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(text = "Cancelar solicitud")
+                }
+                TextButton(
+                    onClick = { onDeleteOrder(remoteId) },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text(text = "Eliminar del historial")
+                }
+            }
         }
         OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(text = "Cerrar detalle") }
     }

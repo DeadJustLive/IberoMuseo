@@ -1,0 +1,52 @@
+{
+  "_annotation": {
+    "id": "backend.fida.config",
+    "kind": "config",
+    "desc": "Índice central sincronizado de FIDA/OPL para los microservicios Spring Boot de backend/",
+    "relates": []
+  },
+  "base_dir": ".",
+  "ignore_file": ".fidaignore",
+  "features_dir": ".",
+  "roots": [
+    "api-gateway/src",
+    "service-identity/src",
+    "service-catalog/src",
+    "service-order/src",
+    "service-payment-flow/src"
+  ],
+  "include": [
+    "**/*.java",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.md"
+  ],
+  "exclude": [
+    "**/target/**",
+    "**/grafo.*",
+    "**/*.bak",
+    "**/.snapshot*.json"
+  ],
+  "defaults": {
+    "limits": {
+      "interface": 150,
+      "dependencies": 120,
+      "view": 300,
+      "controller": 250,
+      "component": 200,
+      "service": 350,
+      "model": 200,
+      "util": 200,
+      "doc": 600,
+      "test": 400,
+      "config": 300
+    },
+    "wal_threshold": 60
+  },
+  "modules": [],
+  "files": [],
+  "options": {
+    "output_dir": "."
+  },
+  "languages": {}
+}

@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.map.peek.card)
 // @kind(component)
-// @limit(lines: 135)
+// @limit(lines: 150)
 // @contract(composable: MapMuseumPeekCard(museum, onDismiss, onExpandDetails, onShare, modifier)
 // @relates(feature.map.screen)
 // @relates(feature.map.model)

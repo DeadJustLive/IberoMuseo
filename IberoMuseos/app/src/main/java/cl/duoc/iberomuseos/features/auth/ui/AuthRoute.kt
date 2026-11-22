@@ -38,6 +38,10 @@ fun AuthRoute(
                 institutionOrUniversity = auth.institutionOrUniversity,
                 careerOrId = auth.careerOrId,
                 isGuest = false,
+                authToken = auth.authToken,
+                refreshToken = auth.refreshToken,
+                tokenExpiresAtEpochMs = auth.tokenExpiresAtEpochMs,
+                pendingRequestedRole = auth.pendingRequestedRole,
             )
             onAuthSuccess()
         }

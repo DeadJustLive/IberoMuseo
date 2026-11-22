@@ -19,6 +19,20 @@ import cl.duoc.iberomuseos.features.home.model.HomePanel
  * índice 1 = panel ancho, índices 2..3 = fila dual. Cuando [Success.activeOrder] es `null`,
  * el slot inferior muestra [Success.featuredCourse].
  */
+data class ExternalArtworkUi(
+    val id: Long,
+    val title: String,
+    val artist: String,
+    val imageUrl: String?,
+    val fullImageUrl: String? = imageUrl,
+    val dateDisplay: String? = null,
+    val medium: String? = null,
+    val origin: String? = null,
+    val department: String? = null,
+    val dimensions: String? = null,
+    val creditLine: String? = null,
+)
+
 sealed interface HomeUiState {
 
     data object Loading : HomeUiState
@@ -27,6 +41,7 @@ sealed interface HomeUiState {
         val panels: List<HomePanel>,
         val activeOrder: ActiveOrderSummary?,
         val featuredCourse: FeaturedCourse?,
+        val externalArtworks: List<ExternalArtworkUi> = emptyList(),
     ) : HomeUiState
 
     data object Empty : HomeUiState

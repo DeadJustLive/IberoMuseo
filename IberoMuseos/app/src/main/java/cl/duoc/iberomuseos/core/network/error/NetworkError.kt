@@ -27,8 +27,16 @@ sealed class NetworkError(message: String? = null, cause: Throwable? = null) : A
     }
 
     /** El servidor respondió con un código HTTP de error (4xx/5xx). */
-    class ServerError(val code: Int) : NetworkError() {
-        override val userMessage: String = "Servicio no disponible temporalmente (Error $code)."
+    class ServerError(val code: Int, val serverMessage: String? = null) : NetworkError() {
+        override val userMessage: String = when {
+            !serverMessage.isNullOrBlank() -> "$serverMessage (Error $code)."
+            code == 400 -> "Datos inválidos enviados al servidor (Error 400)."
+            code == 401 -> "Correo o contraseña incorrectos, o cuenta no registrada (Error 401)."
+            code == 403 -> "No tienes permisos para realizar esta acción (Error 403)."
+            code == 404 -> "Recurso o usuario no encontrado en el servidor (Error 404)."
+            code == 409 -> "Este correo ya se encuentra registrado (Error 409)."
+            else -> "Servicio no disponible temporalmente (Error $code)."
+        }
     }
 
     /** La respuesta no se pudo interpretar (JSON inválido o inesperado). */

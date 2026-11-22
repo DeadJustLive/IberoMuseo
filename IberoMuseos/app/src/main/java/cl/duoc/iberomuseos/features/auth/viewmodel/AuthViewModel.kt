@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.auth.viewmodel)
 // @kind(component)
-// @limit(lines: 215)
+// @limit(lines: 280)
 // @contract(viewmodel: uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onSimulateApiError, onSimulatedDelay, onResetToIdle)
 // @relates(feature.auth.model)
 // @relates(feature.auth.state)
@@ -12,19 +12,30 @@ package cl.duoc.iberomuseos.features.auth.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.iberomuseos.core.error.NetworkError
+import cl.duoc.iberomuseos.core.network.NetworkClient
+import cl.duoc.iberomuseos.core.network.api.IberoMuseosApiService
+import cl.duoc.iberomuseos.core.network.api.LoginRequestDto
+import cl.duoc.iberomuseos.core.network.api.RegisterRequestDto
+import cl.duoc.iberomuseos.core.network.error.safeApiCall
+import cl.duoc.iberomuseos.data.local.UserSessionStore
 import cl.duoc.iberomuseos.features.auth.model.AuthFormState
 import cl.duoc.iberomuseos.features.auth.model.AuthMode
 import cl.duoc.iberomuseos.features.auth.model.UserRole
 import cl.duoc.iberomuseos.features.auth.ui.AuthUiState
 import cl.duoc.iberomuseos.features.auth.ui.currentForm
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class AuthViewModel : ViewModel() {
+class AuthViewModel(
+    private val backendApi: IberoMuseosApiService = NetworkClient.backendApi,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : ViewModel() {
     private val _uiState = MutableStateFlow<AuthUiState>(AuthUiState.Idle(AuthFormState()))
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
     private var submitJob: Job? = null
@@ -119,7 +130,7 @@ class AuthViewModel : ViewModel() {
                     val cErr = if (careerTrimmed.length < 5) "Ingresa el RUT o identificador institucional." else null
                     iErr to cErr
                 }
-                UserRole.GENERAL -> null to null
+                UserRole.GENERAL, UserRole.ADMIN -> null to null
             }
         } else null to null
 
@@ -150,22 +161,98 @@ class AuthViewModel : ViewModel() {
         submitJob?.cancel()
         submitJob = viewModelScope.launch {
             _uiState.value = AuthUiState.Loading(form = form, isDelayed = false)
-            delay(400L)
-            _uiState.value = AuthUiState.Loading(
-                form = form,
-                isDelayed = true,
-                statusMessage = "Verificando credenciales con el servidor... Esto está tardando más de lo habitual."
-            )
-            delay(400L)
-            val resolvedName = form.fullName.ifBlank { "Dra. Fernanda Campos" }
+            val result = safeApiCall(ioDispatcher) {
+                if (form.mode == AuthMode.REGISTER) {
+                    backendApi.register(
+                        RegisterRequestDto(
+                            nombre = trimmedName,
+                            email = trimmedEmail,
+                            password = form.password,
+                            rol = form.selectedRole.name,
+                            institutionOrUniversity = form.institutionOrUniversity.trim(),
+                            careerOrId = form.careerOrId.trim(),
+                        ),
+                    )
+                } else {
+                    backendApi.login(LoginRequestDto(email = trimmedEmail, password = form.password))
+                }
+            }
+            if (result.isFailure) {
+                val err = result.exceptionOrNull()
+                val (title, code, msg) = when (err) {
+                    is NetworkError.ServerError -> Triple(
+                        "Error de autenticación (HTTP ${err.code})",
+                        "HTTP ${err.code} · AUTH_ERROR",
+                        err.userMessage,
+                    )
+                    is NetworkError.Timeout -> Triple(
+                        "Tiempo de espera agotado",
+                        "TIMEOUT · AUTH_UNREACHABLE",
+                        "El servidor de autenticación no respondió a tiempo. Verifica que el backend esté activo.",
+                    )
+                    is NetworkError.NoInternet -> Triple(
+                        "Sin conexión con el backend",
+                        "OFFLINE · AUTH_REQUIRED",
+                        "Se requiere conexión con el servidor para iniciar sesión o crear una cuenta.",
+                    )
+                    else -> Triple(
+                        "Error al autenticar",
+                        "AUTH_ERROR",
+                        (err as? cl.duoc.iberomuseos.core.error.AppError)?.userMessage
+                            ?: err?.message
+                            ?: "No se pudo completar la autenticación.",
+                    )
+                }
+                _uiState.value = AuthUiState.Error(
+                    form = form.copy(submitErrorBanner = msg),
+                    errorTitle = title,
+                    errorMessage = msg,
+                    errorCode = code,
+                )
+                return@launch
+            }
+            val response = result.getOrNull()
+            val remoteUser = response?.usuario
+            UserSessionStore.updateRemoteUserId(remoteUser?.id)
+            val resolvedRole = remoteUser?.rol?.let { raw ->
+                if (raw.equals("SUPERVISOR", ignoreCase = true)) UserRole.ADMIN
+                else UserRole.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) } ?: UserRole.GENERAL
+            } ?: if (form.mode == AuthMode.REGISTER) UserRole.GENERAL else resolveOfflineRoleByEmail(trimmedEmail)
+            val resolvedName = remoteUser?.nombre?.takeIf { it.isNotBlank() }
+                ?: form.fullName.ifBlank { resolveOfflineNameByEmail(trimmedEmail) }
+            val expiresAtMs = response?.expiresAtEpochMs
+                ?: response?.expiresInSeconds?.let { System.currentTimeMillis() + it * 1000L }
+                ?: 0L
             _uiState.value = AuthUiState.Authenticated(
                 userName = resolvedName,
-                userEmail = form.email,
-                role = form.selectedRole,
-                institutionOrUniversity = form.institutionOrUniversity.trim(),
-                careerOrId = form.careerOrId.trim(),
+                userEmail = remoteUser?.email?.takeIf { it.isNotBlank() } ?: trimmedEmail,
+                role = resolvedRole,
+                institutionOrUniversity = remoteUser?.institutionOrUniversity ?: form.institutionOrUniversity.trim(),
+                careerOrId = remoteUser?.careerOrId ?: form.careerOrId.trim(),
+                authToken = response?.accessToken ?: response?.token.orEmpty(),
+                refreshToken = response?.refreshToken.orEmpty(),
+                tokenExpiresAtEpochMs = expiresAtMs,
+                pendingRequestedRole = response?.roleRequest?.requestedRole.orEmpty(),
             )
         }
+    }
+
+    private fun resolveOfflineRoleByEmail(email: String): UserRole = when (email.lowercase()) {
+        "f.campos@museos.cl" -> UserRole.RESEARCHER
+        "estudiante@duocuc.cl", "matiasretamalbarrera.45@gmail.com" -> UserRole.STUDENT
+        "institucion@iberomuseos.cl" -> UserRole.INSTITUTION
+        "admin@iberomuseos.cl" -> UserRole.ADMIN
+        else -> UserRole.GENERAL
+    }
+
+    private fun resolveOfflineNameByEmail(email: String): String = when (email.lowercase()) {
+        "f.campos@museos.cl" -> "Dra. Fernanda Campos"
+        "estudiante@duocuc.cl", "matiasretamalbarrera.45@gmail.com" -> "Matías Retamal"
+        "institucion@iberomuseos.cl" -> "Museo Histórico Nacional"
+        "visitante@iberomuseos.cl" -> "Anaís Jorquera"
+        "visitante@museos.cl" -> "Visitante IberoMuseos"
+        "admin@iberomuseos.cl" -> "Supervisor IberoMuseos"
+        else -> email.substringBefore("@").ifBlank { "Usuario IberoMuseos" }
     }
 
     fun onSimulatedDelay() {

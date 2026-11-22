@@ -1,0 +1,123 @@
+# @pca:start
+# @id(backend.docker.compose)
+# @kind(config)
+# @limit(lines: 120)
+# @desc(Orquestación Docker Compose para los 5 microservicios Spring Boot de IberoMuseos)
+# @pca:end
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: iberomuseos-mysql
+    profiles: ["mysql"]
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DB:-iberomuseos_db}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-root}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - iberomuseos-net
+
+  service-identity:
+    build:
+      context: .
+      dockerfile: service-identity/Dockerfile
+    container_name: iberomuseos-identity
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-h2}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: ${MYSQL_DB:-iberomuseos_db}
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-root}
+    ports:
+      - "8081:8081"
+    networks:
+      - iberomuseos-net
+
+  service-catalog:
+    build:
+      context: .
+      dockerfile: service-catalog/Dockerfile
+    container_name: iberomuseos-catalog
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-h2}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: ${MYSQL_DB:-iberomuseos_db}
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-root}
+    ports:
+      - "8082:8082"
+    networks:
+      - iberomuseos-net
+
+  service-order:
+    build:
+      context: .
+      dockerfile: service-order/Dockerfile
+    container_name: iberomuseos-order
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-h2}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: ${MYSQL_DB:-iberomuseos_db}
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-root}
+    ports:
+      - "8083:8083"
+    networks:
+      - iberomuseos-net
+
+  service-payment-flow:
+    build:
+      context: .
+      dockerfile: service-payment-flow/Dockerfile
+    container_name: iberomuseos-payment-flow
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-h2}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: ${MYSQL_DB:-iberomuseos_db}
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-root}
+      FLOW_API_URL: ${FLOW_API_URL:-https://sandbox.flow.cl/api}
+      FLOW_API_KEY: ${FLOW_API_KEY:-FLOW_SANDBOX_API_KEY}
+      FLOW_SECRET_KEY: ${FLOW_SECRET_KEY:-FLOW_SANDBOX_SECRET_KEY}
+      FLOW_URL_CONFIRMATION: ${FLOW_URL_CONFIRMATION:-http://localhost:8080/api/v1/payments/flow/confirm}
+      FLOW_URL_RETURN: ${FLOW_URL_RETURN:-http://localhost:8080/api/v1/payments/flow/return}
+      STORE_URL: ${STORE_URL:-http://localhost:8080}
+      FLOW_SANDBOX_FALLBACK_EMAIL: ${FLOW_SANDBOX_FALLBACK_EMAIL:-matiasretamalbarrera.45@gmail.com}
+    ports:
+      - "8084:8084"
+    networks:
+      - iberomuseos-net
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: iberomuseos-gateway
+    depends_on:
+      - service-identity
+      - service-catalog
+      - service-order
+      - service-payment-flow
+    environment:
+      SERVICE_IDENTITY_URL: http://service-identity:8081
+      SERVICE_CATALOG_URL: http://service-catalog:8082
+      SERVICE_ORDER_URL: http://service-order:8083
+      SERVICE_PAYMENT_URL: http://service-payment-flow:8084
+    ports:
+      - "8080:8080"
+    networks:
+      - iberomuseos-net
+
+networks:
+  iberomuseos-net:
+    driver: bridge

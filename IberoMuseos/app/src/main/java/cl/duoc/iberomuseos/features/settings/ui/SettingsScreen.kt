@@ -46,10 +46,12 @@ import androidx.compose.ui.text.style.TextAlign
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.theme.spacing
 import cl.duoc.iberomuseos.core.ui.icons.MuseoIcons
+import cl.duoc.iberomuseos.features.settings.model.BackendDiagnosticsState
 import cl.duoc.iberomuseos.features.settings.model.SettingsActiveDialog
 import cl.duoc.iberomuseos.features.settings.model.SettingsLanguageOption
 import cl.duoc.iberomuseos.features.settings.model.UnitSystem
 import cl.duoc.iberomuseos.features.settings.ui.components.AboutAppDialog
+import cl.duoc.iberomuseos.features.settings.ui.components.BackendDiagnosticsDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.EditProfileDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.LogoutConfirmDialog
 import cl.duoc.iberomuseos.features.settings.ui.components.PersonalDataDialog
@@ -76,6 +78,8 @@ data class SettingsActions(
     val onPrivacyClick: () -> Unit = {},
     val onAboutClick: () -> Unit = {},
     val onOpenDebugPanel: () -> Unit,
+    val onOpenBackendDiagnostics: () -> Unit = {},
+    val onRefreshBackendDiagnostics: () -> Unit = {},
     val onResetRequest: () -> Unit,
     val onResetConfirm: () -> Unit,
     val onResetDismiss: () -> Unit,
@@ -91,6 +95,7 @@ data class SettingsActions(
 fun SettingsScreen(
     uiState: SettingsUiState,
     actions: SettingsActions,
+    backendDiagnostics: BackendDiagnosticsState = BackendDiagnosticsState(),
     showResetDialog: Boolean = false,
     activeDialog: SettingsActiveDialog? = if (showResetDialog) SettingsActiveDialog.RESET_DATA else null,
     onDismissDialog: () -> Unit = actions.onResetDismiss,
@@ -131,10 +136,23 @@ fun SettingsScreen(
                 )
             }
         }
+        item(key = "connectivity") {
+            SettingsGroup(title = "Conectividad y Base de Datos") {
+                SettingsRow(
+                    icon = MuseoIcons.Refresh,
+                    title = "Estado de Backend y Base de Datos",
+                    description = "Prueba conexión real con Gateway (${backendDiagnostics.gatewayUrl}), microservicios y BD",
+                    onClick = actions.onOpenBackendDiagnostics,
+                )
+            }
+        }
         if (uiState.isDebugBuild) {
             item(key = "debug") {
                 SettingsGroup(title = stringResource(R.string.settings_group_debug)) {
-                    SettingsDebugCard(onOpenDebugPanel = actions.onOpenDebugPanel)
+                    SettingsDebugCard(
+                        onOpenDebugPanel = actions.onOpenDebugPanel,
+                        onOpenBackendDiagnostics = actions.onOpenBackendDiagnostics,
+                    )
                 }
             }
         }
@@ -210,6 +228,11 @@ fun SettingsScreen(
         )
         SettingsActiveDialog.LOGOUT -> LogoutConfirmDialog(
             onConfirm = actions.onLogoutConfirm,
+            onDismiss = onDismissDialog,
+        )
+        SettingsActiveDialog.BACKEND_DIAGNOSTICS -> BackendDiagnosticsDialog(
+            state = backendDiagnostics,
+            onRefresh = actions.onRefreshBackendDiagnostics,
             onDismiss = onDismissDialog,
         )
         null -> Unit

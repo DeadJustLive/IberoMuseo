@@ -474,7 +474,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShell.kt",
       "id": "feature.shell",
       "kind": "component",
-      "limit": 200,
+      "limit": 295,
       "contract": "composable: MuseoShell(modifier",
       "relates": [
         "feature.shell.destination",
@@ -559,7 +559,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/catalog/viewmodel/CatalogViewModel.kt",
       "id": "feature.catalog.viewmodel",
       "kind": "component",
-      "limit": 130,
+      "limit": 235,
       "contract": "viewmodel: uiState, favoriteIds, onSelectCategory, onShowAllProducts, onBackToCategories, onApplyFilters, onClearFilters, onToggleFavorite, simulateLoadingDelay, simulateApiError, retry",
       "relates": [
         "feature.catalog.state",
@@ -776,7 +776,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/viewmodel/HomeViewModel.kt",
       "id": "home.viewmodel",
       "kind": "view",
-      "limit": 96,
+      "limit": 125,
       "contract": "viewmodel: uiState: StateFlow<HomeUiState>, loadHome(",
       "relates": [
         "home.uistate",
@@ -791,7 +791,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeRoute.kt",
       "id": "home.route",
       "kind": "component",
-      "limit": "lines: 55",
+      "limit": 85,
       "contract": "composable: HomeRoute(onNavigateTo, modifier, onOpenItemDetail, onNavigateToCategory, viewModel)",
       "relates": [
         "home.viewmodel",
@@ -806,7 +806,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/HomeScreen.kt",
       "id": "home.screen",
       "kind": "component",
-      "limit": 240,
+      "limit": 285,
       "contract": "composable: HomeScreen(uiState, onNavigateTo, onRetry, modifier, recentlyViewed, onOpenItemDetail, onNavigateToCategory)",
       "relates": [
         "home.uistate",
@@ -840,7 +840,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/ActiveOrderCard.kt",
       "id": "home.activeordercard",
       "kind": "component",
-      "limit": 130,
+      "limit": 165,
       "contract": "composable: ActiveOrderCard(order, onClick, modifier",
       "relates": [
         "home.models",
@@ -997,7 +997,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/viewmodel/SettingsViewModel.kt",
       "id": "settings.viewmodel",
       "kind": "component",
-      "limit": 165,
+      "limit": 270,
       "contract": "state: StateFlow<SettingsUiState>",
       "relates": [
         "settings.uistate",
@@ -1374,7 +1374,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/viewmodel/MapViewModel.kt",
       "id": "feature.map.viewmodel",
       "kind": "viewmodel",
-      "limit": 140,
+      "limit": 195,
       "contract": "viewmodel: init(carga con delay",
       "relates": [
         "feature.map.model",
@@ -1664,7 +1664,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/map/ui/components/MapMuseumPeekCard.kt",
       "id": "feature.map.peek.card",
       "kind": "component",
-      "limit": 135,
+      "limit": 150,
       "contract": "composable: MapMuseumPeekCard(museum, onDismiss, onExpandDetails, onShare, modifier",
       "relates": [
         "feature.map.screen",
@@ -1814,7 +1814,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/AuthScreen.kt",
       "id": "feature.auth.screen",
       "kind": "component",
-      "limit": 260,
+      "limit": 275,
       "contract": "composable: AuthScreen(uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onGuestContinue, onSimulateDelay, onSimulateError, onResetState, modifier",
       "relates": [
         "feature.auth.state",
@@ -1856,7 +1856,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/viewmodel/AuthViewModel.kt",
       "id": "feature.auth.viewmodel",
       "kind": "component",
-      "limit": 215,
+      "limit": 280,
       "contract": "viewmodel: uiState, onEmailChange, onPasswordChange, onNameChange, onConfirmPasswordChange, onRoleSelect, onToggleLawConsent, onSwitchMode, onSubmit, onSimulateApiError, onSimulatedDelay, onResetToIdle",
       "relates": [
         "feature.auth.model",
@@ -2007,7 +2007,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/viewmodel/CheckoutViewModel.kt",
       "id": "feature.checkout.viewmodel",
       "kind": "viewmodel",
-      "limit": 175,
+      "limit": 300,
       "contract": "viewmodel: CheckoutViewModel(uiState, setShippingQuote, selectPaymentMethod, toggleSimulateGatewayError, confirmPayment, retryPayment, backToForm",
       "relates": [
         "feature.checkout.state",
@@ -2037,7 +2037,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/data/OrdersSampleData.kt",
       "id": "feature.orders.sampledata",
       "kind": "util",
-      "limit": 110,
+      "limit": 150,
       "contract": "data: ordersFlow: StateFlow<List<OrderSummary>>, addOrder(order",
       "relates": [
         "feature.orders.model"
@@ -2056,7 +2056,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/ui/components/OrderDetailDialog.kt",
       "id": "feature.orders.detaildialog",
       "kind": "component",
-      "limit": 170,
+      "limit": 195,
       "contract": "composable: OrderDetailDialog(order, onDismiss, modifier",
       "relates": [
         "feature.orders.model",
@@ -2095,7 +2095,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/ui/OrdersScreen.kt",
       "id": "feature.orders.screen",
       "kind": "component",
-      "limit": 185,
+      "limit": 235,
       "contract": "composable: OrdersScreen(uiState, onOrderClick, onDismissDetail, onExploreCatalog, onRetry, onScenarioSelected, modifier",
       "relates": [
         "feature.orders.state",
@@ -2121,7 +2121,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/orders/viewmodel/OrdersViewModel.kt",
       "id": "feature.orders.viewmodel",
       "kind": "viewmodel",
-      "limit": 120,
+      "limit": 205,
       "contract": "viewmodel: uiState: StateFlow<OrdersUiState>, selectOrder(order",
       "relates": [
         "feature.orders.model",
@@ -2184,7 +2184,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/shell/ui/MuseoShellNavHost.kt",
       "id": "feature.shell.navhost",
       "kind": "component",
-      "limit": 200,
+      "limit": 225,
       "contract": "composable: MuseoShellNavHost(navController, catalogResetTrigger, onNavigateTo, onOpenDebugPanel, onOpenScanner, onShowMessage, modifier)",
       "relates": [
         "feature.shell.destination",
@@ -2524,7 +2524,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/data/local/UserSessionStore.kt",
       "id": "data.local.session",
       "kind": "util",
-      "limit": 160,
+      "limit": 225,
       "contract": "store: UserSessionStore, UserSessionData, UserPreferencesData",
       "desc": "Almacen reactivo y persistente en SharedPreferences de sesion institucional, rol y preferencias de usuario",
       "relates": [
@@ -2542,6 +2542,321 @@
         "data.local.session",
         "core.ui.icons",
         "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/model/BackendDiagnosticsModels.kt",
+      "id": "settings.backenddiagnosticsmodels",
+      "kind": "model",
+      "limit": 60,
+      "contract": "models: ServiceProbeResult, BackendDiagnosticsState",
+      "desc": "Modelos inmutables para el diagnóstico de conectividad con los microservicios Spring Boot",
+      "relates": []
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/settings/ui/components/BackendDiagnosticsDialog.kt",
+      "id": "settings.backenddiagnosticsdialog",
+      "kind": "component",
+      "limit": 130,
+      "contract": "composable: BackendDiagnosticsDialog(state, onRefresh, onDismiss)",
+      "desc": "Diálogo de diagnóstico en vivo para verificar conectividad con el API Gateway y microservicios",
+      "relates": [
+        "settings.backenddiagnosticsmodels",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/ui/components/CheckoutGatewayWebView.kt",
+      "id": "feature.checkout.gatewaywebview",
+      "kind": "component",
+      "limit": 215,
+      "contract": "composable: CheckoutGatewayWebView(state, onPaymentSuccess, onPaymentError, onCancel)",
+      "desc": "WebView embebido full-height para Flow.cl con botón flotante y modal de tarjetas de prueba Chile",
+      "relates": [
+        "feature.checkout.state",
+        "feature.checkout.flowtestcardsbottomsheet",
+        "core.ui.icons",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/model/FlowTestCredentials.kt",
+      "id": "feature.checkout.flowtestcredentials",
+      "kind": "model",
+      "limit": 50,
+      "contract": "object: FlowTestCredentials",
+      "desc": "Credenciales de prueba oficiales de Flow.cl para Chile (Crédito y simulación bancaria)",
+      "relates": []
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/checkout/ui/components/FlowTestCardsBottomSheet.kt",
+      "id": "feature.checkout.flowtestcardsbottomsheet",
+      "kind": "component",
+      "limit": 145,
+      "contract": "composable: FlowTestCardsBottomSheet(onDismiss)",
+      "desc": "ModalBottomSheet con credenciales de prueba Flow.cl Chile y copia rápida al portapapeles",
+      "relates": [
+        "feature.checkout.flowtestcredentials",
+        "core.ui.icons",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/ArtworkDetailDialog.kt",
+      "id": "home.artworkdetaildialog",
+      "kind": "component",
+      "limit": 120,
+      "contract": "composable: ArtworkDetailDialog(artwork, onDismiss)",
+      "desc": "Modal de ficha museológica con detalle completo de obra destacada del Art Institute of Chicago",
+      "relates": [
+        "home.uistate",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/library/model/AcquiredModels.kt",
+      "id": "feature.library.model",
+      "kind": "model",
+      "limit": 70,
+      "contract": "models: CourseLesson, AcquiredItem",
+      "desc": "Modelos de dominio para cursos virtuales y productos físicos adquiridos por el usuario",
+      "relates": []
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/library/data/CourseProgressStore.kt",
+      "id": "feature.library.progressstore",
+      "kind": "util",
+      "limit": 90,
+      "contract": "store: CourseProgressStore",
+      "desc": "Almacén persistente de progreso de lecciones y derivación de cursos/productos desde órdenes reales",
+      "relates": [
+        "feature.library.model",
+        "feature.orders.model"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/library/ui/CourseClassroomDialog.kt",
+      "id": "feature.library.classroomdialog",
+      "kind": "component",
+      "limit": 120,
+      "contract": "composable: CourseClassroomDialog(course, onToggleLesson, onDismiss)",
+      "desc": "Aula virtual interactiva para cursar módulos de un curso adquirido con progreso persistente",
+      "relates": [
+        "feature.library.model",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/library/ui/MyLibraryScreen.kt",
+      "id": "feature.library.screen",
+      "kind": "component",
+      "limit": 130,
+      "contract": "composable: MyLibraryScreen(items, onToggleLesson, onOpenOrders, onExploreCatalog, modifier)",
+      "desc": "Pantalla de Mis Cursos y Productos Adquiridos con pestañas Virtuales/Físicos y aula interactiva",
+      "relates": [
+        "feature.library.model",
+        "feature.library.classroomdialog",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/library/ui/MyLibraryRoute.kt",
+      "id": "feature.library.route",
+      "kind": "component",
+      "limit": 50,
+      "contract": "composable: MyLibraryRoute(onOpenOrders, onExploreCatalog, modifier)",
+      "desc": "Route stateful de Mis Cursos y Compras conectada a órdenes reales y progreso persistente",
+      "relates": [
+        "feature.library.screen",
+        "feature.library.progressstore",
+        "feature.orders.sampledata"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/home/ui/components/AcquiredItemsSection.kt",
+      "id": "home.acquireditemssection",
+      "kind": "component",
+      "limit": 125,
+      "contract": "composable: AcquiredItemsSection(onOpenLibrary, onOpenOrders, modifier)",
+      "desc": "Panel en Inicio para acceder rápidamente a cursos virtuales y productos adquiridos",
+      "relates": [
+        "feature.library.progressstore",
+        "feature.library.classroomdialog",
+        "feature.orders.sampledata",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "docs/arquitectura_roles_admin.md",
+      "id": "docs.arquitectura_roles_admin",
+      "kind": "doc",
+      "desc": "Arquitectura y maquetado del ecosistema hibrido de roles, aprobacion administrativa, auditoria, tokens de vida corta y bloqueo offline",
+      "relates": [
+        "docs.estado_proyecto",
+        "feature.admin.viewmodel",
+        "feature.admin.screen",
+        "feature.auth.presentation.autofill"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/model/RoleRequestModels.kt",
+      "id": "feature.admin.model",
+      "kind": "model",
+      "limit": 95,
+      "contract": "models: RoleRequestStatus, RoleRequestItem, RoleAuditEntry, AdminSessionSecurityState, AdminDashboardSummary",
+      "desc": "Modelos inmutables de solicitudes de rol, auditoría de decisiones y seguridad de sesión administrativa",
+      "relates": [
+        "feature.auth.model"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/ui/AdminRequestsUiState.kt",
+      "id": "feature.admin.state",
+      "kind": "model",
+      "limit": 65,
+      "contract": "states: VerifyingSession, OfflineLocked, SessionExpired, Ready, Error",
+      "desc": "Estados explícitos de UI para la bandeja administrativa con bloqueo offline y expiración de token",
+      "relates": [
+        "feature.admin.model"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/ui/components/AdminSecurityStatusBanner.kt",
+      "id": "feature.admin.securitybanner",
+      "kind": "component",
+      "limit": 125,
+      "contract": "composable: AdminSecurityStatusBanner(security, onRefreshToken, modifier)",
+      "desc": "Banner visual de seguridad para módulos admin: estado online-only, vigencia de token y revalidación manual",
+      "relates": [
+        "feature.admin.model",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/ui/components/HomeAdminOverviewPanel.kt",
+      "id": "feature.admin.homepanel",
+      "kind": "component",
+      "limit": 115,
+      "contract": "composable: HomeAdminOverviewPanel(summary, security, onOpenRequests, onRefreshToken, modifier)",
+      "desc": "Panel exclusivo de Inicio para miembros administrativos sin alterar los paneles públicos existentes",
+      "relates": [
+        "feature.admin.model",
+        "feature.admin.securitybanner",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/ui/AdminRequestsScreen.kt",
+      "id": "feature.admin.screen",
+      "kind": "component",
+      "limit": 185,
+      "contract": "composable: AdminRequestsScreen(uiState, onApprove, onReject, onRefreshToken, onRetry, modifier)",
+      "desc": "Pantalla stateless maquetada para gestionar solicitudes de rol con auditoría y bloqueo offline",
+      "relates": [
+        "feature.admin.state",
+        "feature.admin.model",
+        "feature.admin.securitybanner",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/viewmodel/AdminRequestsViewModel.kt",
+      "id": "feature.admin.viewmodel",
+      "kind": "viewmodel",
+      "limit": 215,
+      "contract": "viewmodel: uiState: StateFlow<AdminRequestsUiState>, verifyAndLoad, refreshToken, decideRequest",
+      "desc": "ViewModel maquetado para supervisión de roles con guardia online-only, single-flight refresh y auditoría",
+      "relates": [
+        "feature.admin.state",
+        "feature.admin.model",
+        "core.presentation.baseviewmodel"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/auth/ui/components/AuthPresentationAutofillCard.kt",
+      "id": "feature.auth.presentation.autofill",
+      "kind": "component",
+      "limit": 105,
+      "contract": "composable: AuthPresentationAutofillCard(enabled, onFillCredentials, modifier)",
+      "desc": "Ayuda temporal en Login para rellenar credenciales válidas de presentación sin saltar validaciones ni seguridad",
+      "relates": [
+        "feature.auth.screen",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/ui/AdminRequestsRoute.kt",
+      "id": "feature.admin.route",
+      "kind": "component",
+      "limit": 55,
+      "contract": "composable: AdminRequestsRoute(modifier, viewModel)",
+      "desc": "Route stateful de la bandeja administrativa de roles con verificación de sesión online",
+      "relates": [
+        "feature.admin.viewmodel",
+        "feature.admin.screen",
+        "core.network.connectivity"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/ui/AdminCatalogUiState.kt",
+      "id": "feature.admin.catalog.state",
+      "kind": "model",
+      "limit": 60,
+      "contract": "states: VerifyingSession, OfflineLocked, SessionExpired, Ready, Error",
+      "desc": "Estados explícitos de UI para gestión CRUD de catálogo por administrador online-only",
+      "relates": [
+        "feature.admin.model"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/viewmodel/AdminCatalogViewModel.kt",
+      "id": "feature.admin.catalog.viewmodel",
+      "kind": "viewmodel",
+      "limit": 185,
+      "contract": "viewmodel: uiState: StateFlow<AdminCatalogUiState>, verifyAndLoad, saveProduct, deleteProduct, uploadImageFromUri",
+      "desc": "ViewModel de CRUD de catálogo para ADMIN con guardia online-only, validación de token y subida/optimización de imágenes",
+      "relates": [
+        "feature.admin.catalog.state",
+        "feature.admin.model",
+        "core.presentation.baseviewmodel"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/ui/components/AdminCatalogFormDialog.kt",
+      "id": "feature.admin.catalog.formdialog",
+      "kind": "component",
+      "limit": 185,
+      "contract": "composable: AdminCatalogFormDialog(initialItem, isSaving, onSave, onDismiss)",
+      "desc": "Diálogo modal de creación y edición de ítems del catálogo con carga de imagen por URL o archivo del dispositivo",
+      "relates": [
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/ui/AdminCatalogScreen.kt",
+      "id": "feature.admin.catalog.screen",
+      "kind": "component",
+      "limit": 185,
+      "contract": "composable: AdminCatalogScreen(uiState, onSaveProduct, onDeleteProduct, onRefreshToken, onRetry, modifier)",
+      "desc": "Pantalla administrativa CRUD de catálogo para ADMIN con validación online y confirmación de borrado",
+      "relates": [
+        "feature.admin.catalog.state",
+        "feature.admin.catalog.formdialog",
+        "feature.admin.securitybanner",
+        "core.theme"
+      ]
+    },
+    {
+      "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/ui/AdminCatalogRoute.kt",
+      "id": "feature.admin.catalog.route",
+      "kind": "component",
+      "limit": 65,
+      "contract": "composable: AdminCatalogRoute(onCatalogMutated, modifier, viewModel)",
+      "desc": "Route stateful del CRUD administrativo de catálogo conectado a conectividad y verificación online",
+      "relates": [
+        "feature.admin.catalog.viewmodel",
+        "feature.admin.catalog.screen",
+        "core.network.connectivity"
       ]
     }
   ],

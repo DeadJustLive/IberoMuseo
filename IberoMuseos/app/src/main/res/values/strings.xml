@@ -12,8 +12,11 @@
     <string name="nav_settings">Ajustes</string>
     <string name="nav_cart">Carrito</string>
     <string name="nav_favorites">Mis Favoritos</string>
+    <string name="nav_library">Mis Cursos y Compras</string>
     <string name="nav_checkout">Pasarela de Pago</string>
     <string name="destination_podcast">Podcast Patrimonial</string>
+    <string name="nav_admin_requests">Solicitudes de Rol</string>
+    <string name="nav_admin_catalog">Gestión de Catálogo</string>
 
     <!-- Encabezado de marca del Inicio (BrandTopBar) -->
     <string name="home_brand_name">Museo de los Museos</string>

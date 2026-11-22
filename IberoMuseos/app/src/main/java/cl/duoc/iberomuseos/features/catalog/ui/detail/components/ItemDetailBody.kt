@@ -97,7 +97,12 @@ fun ItemDetailBody(
             }
             Text(text = item.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.semantics { heading() })
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(text = item.priceLabel, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Column {
+                    Text(text = item.priceLabel, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    item.foreignPricesLabel?.let { foreign ->
+                        Text(text = foreign, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 Text(
                     text = if (item.isVirtual) "Peso despacho: 0.0 kg" else "Peso unitario: ${formatBadgeWeight(item.weightKg)}",
                     style = MaterialTheme.typography.bodySmall,

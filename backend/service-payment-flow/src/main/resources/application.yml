@@ -1,0 +1,52 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: service-payment-flow
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:backend/.env[.properties]
+      - optional:file:../.env[.properties]
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:iberomuseos_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago&characterEncoding=UTF-8}
+    username: ${SPRING_DATASOURCE_USERNAME:${MYSQL_USER:root}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${MYSQL_PASSWORD:root}}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+flow:
+  api-url: ${FLOW_API_URL:https://sandbox.flow.cl/api}
+  api-key: ${FLOW_API_KEY:FLOW_SANDBOX_API_KEY}
+  secret-key: ${FLOW_SECRET_KEY:FLOW_SANDBOX_SECRET_KEY}
+  url-confirmation: ${FLOW_URL_CONFIRMATION:http://localhost:8080/api/v1/payments/flow/confirm}
+  url-return: ${FLOW_URL_RETURN:http://localhost:8080/api/v1/payments/flow/return}
+  store-url: ${STORE_URL:http://localhost:8080}
+  strict-real-mode: ${FLOW_STRICT_REAL_MODE:false}
+  sandbox-fallback-email: ${FLOW_SANDBOX_FALLBACK_EMAIL:matiasretamalbarrera.45@gmail.com}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+---
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: jdbc:h2:mem:iberomuseos_payment;DB_CLOSE_DELAY=-1;MODE=MySQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect

@@ -104,7 +104,7 @@ object CatalogSampleData {
             author = "Red IberoMuseos",
             isbn = "978-956-123-456-7",
             price = 18500.0,
-            imageUrl = "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=80",
+            imageUrl = "file:///android_asset/images/libros/pub-001.jpg",
             weightKg = 0.45,
             subtitle = "Tapa dura · Edición 2026",
             specs = listOf("Editorial" to "Publicaciones DSY1105", "Encuadernación" to "Tapa dura · 320 págs.", "Dimensiones" to "24 × 17 × 3 cm", "Inventario" to "Disponible en bodega")
@@ -116,7 +116,7 @@ object CatalogSampleData {
             author = "Comité Editorial",
             isbn = "978-956-123-457-7",
             price = 24000.0,
-            imageUrl = "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=900&q=80",
+            imageUrl = "file:///android_asset/images/libros/pub-002.jpg",
             weightKg = 0.85,
             subtitle = "Edición de lujo · 280 págs.",
             specs = listOf("Editorial" to "IberoMuseos Press", "Encuadernación" to "Papel couché · 280 págs.", "Peso" to "0.85 kg", "ISBN" to "978-956-123-457-7")
@@ -131,7 +131,7 @@ object CatalogSampleData {
             category = "Restauración y archivo",
             stock = 50,
             price = 28000.0,
-            imageUrl = "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80",
+            imageUrl = "file:///android_asset/images/libros/pub-003.jpg",
             weightKg = 1.2,
             subtitle = "Restauración y archivo",
             specs = listOf("Gramaje" to "18 g/m² · Fibra Kozo", "Reserva alcalina" to "Libre de ácido (pH 7.2)", "Formato" to "100 pliegos · 50×70 cm", "Peso flete" to "1.20 kg")
@@ -143,7 +143,7 @@ object CatalogSampleData {
             category = "Conservación textil",
             stock = 30,
             price = 32000.0,
-            imageUrl = "https://images.unsplash.com/photo-1578926288207-a90a5366759d?auto=format&fit=crop&w=900&q=80",
+            imageUrl = "file:///android_asset/images/libros/pub-004.jpg",
             weightKg = 1.1,
             subtitle = "Instrumental de laboratorio",
             specs = listOf("Contenido" to "12 piezas certificadas", "Estuche" to "Polipropileno inerte", "Uso" to "Textiles y tapicería", "Peso flete" to "1.10 kg")
@@ -160,17 +160,26 @@ object CatalogSampleData {
         CatalogProduct(
             id = "merch-001", category = CatalogCategory.MERCH, title = "Polera Edición Museos Iberoamérica", subtitle = "100% Algodón orgánico",
             description = "Prenda oficial conmemorativa de la red IberoMuseos con serigrafía al agua de alta durabilidad.",
-            price = 14990.0, weightKg = 0.25, imageUrl = "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80",
+            price = 14990.0, weightKg = 0.25, imageUrl = "file:///android_asset/images/mercancia/gorra.jpg",
             specs = listOf("Material" to "Algodón orgánico 100%", "Tallas" to "S · M · L · XL", "Peso unitario" to "0.25 kg", "Origen" to "Comercio Justo"),
         ),
         CatalogProduct(
             id = "merch-002", category = CatalogCategory.MERCH, title = "Tote Bag Lienzo Curaduría", subtitle = "Tela cruda 320 gr",
             description = "Bolso de lienzo reforzado para transporte de catálogos, bitácoras de campo y carpetas de archivo.",
-            price = 9990.0, weightKg = 0.20, imageUrl = "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=900&q=80",
+            price = 9990.0, weightKg = 0.20, imageUrl = "file:///android_asset/images/mercancia/tote-bag.jpg",
             specs = listOf("Material" to "Lona cruda 320 g/m²", "Medidas" to "42 × 38 × 10 cm", "Peso unitario" to "0.20 kg", "Capacidad" to "Hasta 12 kg"),
         ),
     )
 
+    private var remoteProductsCache: List<CatalogProduct> = emptyList()
+
+    fun updateRemoteProducts(products: List<CatalogProduct>) {
+        if (products.isNotEmpty()) remoteProductsCache = products
+    }
+
     fun findProductById(id: String?): CatalogProduct =
-        allProducts.firstOrNull { it.id == id } ?: allProducts.first()
+        remoteProductsCache.firstOrNull { it.id == id }
+            ?: allProducts.firstOrNull { it.id == id }
+            ?: remoteProductsCache.firstOrNull()
+            ?: allProducts.first()
 }

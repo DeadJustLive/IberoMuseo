@@ -8,7 +8,7 @@
 
 > **Instrucción para la IA:** Lee este archivo al iniciar **cada** sesión, antes de proponer cualquier cambio. Al cerrar la sesión, actualízalo. Este documento es la memoria del proyecto: si no está actualizado, el alumno pierde el contexto y aparece la **amnesia de contexto**.
 
-**Última actualización:** 28 de octubre de 2026
+**Última actualización:** 22 de noviembre de 2026
 
 ---
 
@@ -80,9 +80,8 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T09-01 | Catálogo: Base de feature (Route, UiState, ViewModel + SampleData) | Anais | Sprint 2 | Hecho | `CONV-GEN-01/03/04`, `CONV-NAM-01/02/06`, `CONV-EST-01/02`, `CONV-TIP-01/03/04`, `CONV-UI-01/02/04`, `CONV-DOC-01/05`, `KOT-MOD-01` |
 | T09-02 | Catálogo UI: Búsqueda, Pestañas y Modal Filtro (`US-01`, `US-02`) | Anais | Sprint 2 | Hecho | `CMP-PAT-01`, `CONV-UI-02` |
 | T09-03 | Catálogo: Cards + LazyColumn (`CatalogItemCard`) | Anais | Sprint 2 | Hecho | `CMP-MOD-01`, `CONV-UI-04`, `CONV-TIP-04` |
-| T09-04 | Catálogo: Modal de Filtro Full-Screen (`CMP-PAT-01`) | Anais | Sprint 2 | Hecho | `CMP-PAT-01`, `CONV-UI-04` |
-| T09-05 | Catálogo: Integración de `CatalogRoute` en el Shell | Anais | Sprint 2 | Hecho | `CONV-EST-02`, `CONV-UI-01` |
 | T09-04 | Catálogo: Modal de Filtro Full-Screen con Footer Fijo (`FilterFullScreenDialog`) | Anais | Sprint 2 | Hecho | `CMP-PAT-01`, `CMP-MOD-01`, `CMP-NAM-02`, `CMP-ACC-01`, `CONV-UI-01`, `CONV-UI-04`, `CONV-TIP-04`, `CONV-DOC-01` |
+| T09-05 | Catálogo: Integración de `CatalogRoute` en el Shell | Anais | Sprint 2 | Hecho | `CONV-EST-02`, `CONV-UI-01` |
 | T10 | Detalle de Ítem y Gestión de Favoritos / Wishlist (`US-03`, `US-04`) | Anais | Sprint 2 | Hecho | `KOT-MOD-01`, `CONV-UI-02` |
 | T10-01 | Catálogo: Detalle de Ítem (`UiState`, `ViewModel`, `Route`, `Screen` + Previews) | Anais | Sprint 2 | Hecho | `CONV-UI-01/02/04`, `CONV-EST-01/02`, `CONV-TIP-04`, `CMP-MOD-01`, `CMP-NAM-02`, `CMP-ACC-01`, `CMP-EVT-01`, `KOT-MOD-01`, `CONV-DOC-01` |
 | T10-02 | Catálogo: Favoritos / Wishlist con Room SQLite persistente (`FavoriteLocalDao`) | Anais | Sprint 2 | Hecho | `KOT-DAT-01`, `KOT-SEC-03`, `CONV-UI-02` |
@@ -115,6 +114,12 @@ Adicionalmente, incorpora un módulo de visualización interactiva para el **Map
 | T-SETTINGS-03 | Acción y Diálogo de Cierre de Sesión en Ajustes con Redirección a Auth | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CONV-UI-02`, `CMP-MOD-01` |
 | T-SCANNER-02 | Escáner Híbrido: Pestaña QR Patrimonial (JSON) y Coexistencia EAN-13 | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CONV-TIP-01`, `CMP-MOD-01` |
 | T-MAP-03 | Modal BottomSheet de Lista de Museos en el Mapa con Filtros y Navegación | Ambos | Sprint 4 | Hecho | `CONV-UI-01`, `CMP-MOD-01`, `CMP-ACC-01` |
+| T-PCA-01 | Calidad Arquitectónica, Gobernanza PCA y Límites Justificados | Ambos | F4 | Hecho | `CONV-DOC-01`, `CONV-EST-01` |
+| T-PCA-02 | Esencial para Entrega Académica (sin bloquear pruebas locales) | Ambos | F4 | Hecho | `CONV-ERR-01`, `RNF-02` |
+| T-ADMIN-01 | Ecosistema Híbrido de Roles, Panel Admin, Auditoría y Tokens | Ambos | Post-Entrega | Hecho | `CONV-UI-01`, `CONV-SEG-01`, `KOT-SEC-03` |
+| T-ADMIN-02 | CRUD de Catálogo en Android para Administrador (Online-Only) | Ambos | Post-Entrega | Hecho | `CONV-UI-01`, `CONV-SEG-01`, `KOT-SEC-03` |
+| T-POLISH-01 | Pulido UX, Refresh Token Real y Cobertura de Tests | Ambos | F4 | Hecho | `CONV-UI-02`, `RNF-02` |
+| T-PROD-01 | Hardening y Limpieza Pre-Producción (Post-Entrega Académica) | Ambos | Post-F5 | Pendiente | `CONV-SEG-01`, `KOT-SEC-03`, `RNF-03` |
 
 Estados: `Pendiente` · `En curso` · `En revisión` · `Hecho`.
 
@@ -184,6 +189,10 @@ Aprobación del alumno para consolidar el commit propuesto y cierre de sesión.
 - **Sincronización Total de Mockups, Hub y SPA Interactiva (✅ completada):** Se creó la Single Page Application [mockups/spa.html](file:///home/nodead/Escritorio/MuseoDeLosMuseos/mockups/spa.html), un simulador móvil 100% interactivo en HTML/CSS/JS con enrutador SPA, navegación por tabs en la barra inferior (Inicio, Catálogo, Mapa, Envíos, Pedidos), carrito reactivo en memoria con steppers y cálculo de flete físico, simulación de pasarela Flow Sandbox, ficha de transferencia con copia al portapapeles, modales emergentes (filtros, escáner EAN-13, confirmación de cancelación) y toasts de feedback. Quedó integrado bidireccionalmente con el centro de diseño [mockups/index.html](file:///home/nodead/Escritorio/MuseoDeLosMuseos/mockups/index.html). Todos los mockups heredan la paleta oficial **Dark-Only** (`New Cork #B89C6B`, `Nightwalker #161A37`, `Haunted Dreams #323754`, `Folkstone Light #A7AEBF`) y las tipografías de marca (`Playfair Display` + `Inter`).
 - **Instrucciones para Finalización Funcional Offline (✅ creadas):** Se formalizó en [docs/instrucciones_desarrollo_offline.md](file:///home/nodead/Escritorio/MuseoDeLosMuseos/docs/instrucciones_desarrollo_offline.md) el plan paso a paso (8 micro-tareas técnicas) para cerrar el desarrollo offline real en Kotlin (`IberoMuseos`): resolución de errores en `CheckoutRoute`, persistencia completa de carrito y favoritos en Room SQLite, confirmación transaccional de órdenes con emisión de notificaciones locales (`NotificationManager`), inicialización de `osmdroid` sin caídas de red, resolución offline del escáner EAN-13 y ejecución de la suite JUnit de `ShippingCalculator`.
 - **Página de Inicio - Hub de Paneles (US-18):** Se adopta una pantalla de inicio como portal unificador (en lugar de abrir directo en el Catálogo). Mockup aprobado en `mockups/home/home_screen.html`: 4 paneles con imagen de obra (Mapa, Cursos, Materiales, Publicaciones), sin saludos de relleno, Home 100% oscuro (la app es **dark-only global**, paleta de `mockups/design.md`) y widget de trazabilidad (o card de destacado si no hay solicitud). La barra inferior pasa de 4 a **5 destinos** (`Inicio · Catálogo · Mapa · Envíos · Solicitudes`), por lo que se actualizó `US-16` y `T03`. Las imágenes son obras de **dominio público** (Wikimedia Commons) cargadas por URL; en Compose se usarán con Coil + fallback de color (ver nota de riesgo offline).
+- **Gobernanza Dual PCA (App Android) + FIDA-Kit (Backend) (22-11-2026):** Se decidió mantener `tools/pca_annotator.py` para `IberoMuseos/` y `docs/` (201 nodos, 0 errores) sin migrar los 14 features Kotlin a subcarpetas FIDA, y aplicar `fida-kit` exclusivamente en `backend/` (`backend/fida.config.json`, `backend/.fidaignore`). Ver ADR en [`backend/docs/decisions.md`](../backend/docs/decisions.md).
+- **Orquestación Local y Conectividad Móvil del Backend (22-11-2026):** Se implementó `backend/start-backend.bat` + `start-backend.ps1` + `stop-backend.bat` con menú interactivo, instaladores portables en `backend/.tools/` (JDK 17, Maven 3.9.9, ADB), fallback automático a perfil `h2` en memoria cuando MySQL no responde, `adb reverse tcp:8080 tcp:8080` y parametrización de `BuildConfig.GATEWAY_BASE_URL` en `IberoMuseos/app/build.gradle.kts` + `NetworkClient.kt` (`-PbackendUrl=...` o `backend.url` en `local.properties`).
+- **Resiliencia de Pasarela Flow (22-11-2026):** `FlowClientService` normaliza correos ficticios/demo hacia `matiasretamalbarrera.45@gmail.com` (`FLOW_SANDBOX_FALLBACK_EMAIL`) para evitar rechazos en Flow Sandbox, y se agregaron las rutas `/pago/flow-gateway`, `/pago/exito` y `/pago/error` en `FlowSimulatorPageController` + `api-gateway` para evitar `404` en modo simulador local.
+- **Catálogo Local-First y Diagnóstico Debug en Ajustes (22-11-2026):** `CatalogViewModel` muestra datos locales al instante sin spinner y sincroniza en segundo plano solo si detecta cambios respecto al backend. En Ajustes (builds `DEBUG`) se añadió `BackendDiagnosticsDialog` (`SettingsViewModel.checkBackendConnectivity()`) para probar en vivo la latencia y acceso a `Identity`, `Catalog`, `Orders` y `Payments Flow` a través del Gateway.
 
 
 

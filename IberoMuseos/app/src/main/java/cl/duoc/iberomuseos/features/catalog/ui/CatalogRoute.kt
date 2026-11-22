@@ -130,6 +130,7 @@ fun CatalogRoute(
             showFilterDialog = false
         },
         onClearAll = {
+            query = ""
             draftCategory = null
             draftMaxPrice = null
             draftOnlyVirtual = false

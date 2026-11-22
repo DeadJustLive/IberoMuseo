@@ -30,7 +30,8 @@ sealed interface ItemDetailUiState {
         val weightKg: Double = 0.0,
         val quantity: Int = 1,
         val specs: List<Pair<String, String>> = emptyList(),
-        val addedFeedback: String? = null
+        val addedFeedback: String? = null,
+        val foreignPricesLabel: String? = null,
     ) : ItemDetailUiState {
         val isVirtual: Boolean get() = weightKg <= 0.0
         val totalWeightKg: Double get() = weightKg * quantity

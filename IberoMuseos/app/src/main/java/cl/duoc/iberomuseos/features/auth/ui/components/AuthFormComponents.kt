@@ -77,7 +77,7 @@ fun AuthRoleSelector(selectedRole: UserRole, enabled: Boolean, onRoleSelect: (Us
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
         Text("Rol / Perfil Institucional", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-            UserRole.entries.forEach { role ->
+            UserRole.entries.filter { it.isSelectableInRegister }.forEach { role ->
                 FilterChip(selected = role == selectedRole, onClick = { onRoleSelect(role) }, enabled = enabled, label = { Text(role.label, style = MaterialTheme.typography.labelMedium) })
             }
         }

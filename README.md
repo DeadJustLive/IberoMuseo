@@ -19,9 +19,11 @@
 4. [Cumplimiento de Indicadores (Evaluación Parcial 2)](#4-cumplimiento-de-indicadores-evaluación-parcial-2)
 5. [Recursos Nativos Integrados](#5-recursos-nativos-integrados)
 6. [Arquitectura y Persistencia Local](#6-arquitectura-y-persistencia-local)
-7. [Pasos para Ejecutar el Proyecto](#7-pasos-para-ejecutar-el-proyecto)
-8. [Estructura del Repositorio](#8-estructura-del-repositorio)
-9. [Cumplimiento Normativo](#9-cumplimiento-normativo)
+7. [Endpoints Utilizados (Microservicios Spring Boot y APIs Externas)](#7-endpoints-utilizados-microservicios-spring-boot-y-apis-externas)
+8. [Pasos para Ejecutar el Proyecto](#8-pasos-para-ejecutar-el-proyecto)
+9. [APK Firmado y Keystore (.jks)](#9-apk-firmado-y-keystore-jks)
+10. [Estructura del Repositorio](#10-estructura-del-repositorio)
+11. [Cumplimiento Normativo](#11-cumplimiento-normativo)
 
 ---
 
@@ -93,58 +95,103 @@ El proyecto integra de forma segura y funcional **5 recursos nativos del disposi
 
 ---
 
-## 7. Pasos para Ejecutar el Proyecto
+## 7. Endpoints Utilizados (Microservicios Spring Boot y APIs Externas)
 
-### Requisitos Previos
-- **Android Studio** Ladybug / Meerkat o superior.
-- **JDK 17** o superior (configurado en *Settings → Build, Execution, Deployment → Build Tools → Gradle*).
-- Dispositivo físico o emulador Android con **API 26 (Android 8.0)** o superior (target SDK 35).
+### Microservicios Propios (`backend/` vía API Gateway `:8080`)
+- **`service-identity` (`:8081`):**
+  - `POST /api/v1/identity/auth/login` — Autenticación JWT y retorno de rol/descuento.
+  - `POST /api/v1/identity/auth/register` — Registro con rol institucional (`STUDENT`, `RESEARCHER`, `INSTITUTION`, `GENERAL`).
+  - `GET/PUT/DELETE /api/v1/identity/users/{id}` — Gestión CRUD de usuarios.
+- **`service-catalog` (`:8082`):**
+  - `GET /api/v1/catalog/version` — Smart-Sync de versión de catálogo.
+  - `GET/POST/PUT/DELETE /api/v1/catalog/products` — CRUD de cursos, materiales y publicaciones.
+  - `GET/POST/DELETE /api/v1/museums` — Directorio georreferenciado de museos virtuales.
+  - `GET /api/v1/shipping/rates` — Tarifas maestras de couriers (Starken, Chilexpress, DHL).
+- **`service-order` (`:8083`):**
+  - `GET /api/v1/orders`, `GET /api/v1/orders/email/{email}` — Consulta de solicitudes.
+  - `POST /api/v1/orders` — Creación idempotente (`Idempotency-Key`) con código `SOL-`.
+  - `PATCH/PUT /api/v1/orders/{id}/status`, `DELETE /api/v1/orders/{id}` — Actualización y eliminación.
+- **`service-payment-flow` (`:8084`):**
+  - `POST /api/v1/payments/flow/create`, `GET /api/v1/payments/flow/status/{token}`, `POST /api/v1/payments/flow/refund`, `GET /api/v1/payments/flow/diagnostics`.
 
-### Ejecución desde Android Studio
-1. Clonar el repositorio:
-   ```bash
-   git clone <url-del-repositorio>
-   cd MuseoDeLosMuseos
-   ```
-2. Abrir **Android Studio** → seleccionar **Open** y elegir la carpeta **`IberoMuseos/`** (donde se encuentra `settings.gradle.kts`).
-3. Esperar a que finalice la sincronización de Gradle (*Gradle Sync*).
-4. Seleccionar un emulador o dispositivo físico conectado por USB y presionar **Run `'app'`** (`Shift + F10`).
-
-### Ejecución por Línea de Comandos (Compilación y Tests JUnit)
-```bash
-cd IberoMuseos
-
-# Ejecutar la suite completa de pruebas unitarias (52 tests de ShippingCalculator)
-./gradlew testDebugUnitTest
-
-# Compilar y generar el APK de depuración
-./gradlew assembleDebug
-```
-> El archivo instalable también se encuentra precompilado en la raíz como `app-debug.apk`.
+### APIs Externas Consumidas vía Retrofit (`core/network/external/ExternalApisService.kt`)
+1. **ExchangeRate-API (`https://open.er-api.com/v6/latest/CLP`):** Conversión referencial en tiempo real de precios CLP a USD y EUR en el detalle del producto (`ItemDetailViewModel`).
+2. **Art Institute of Chicago API (`https://api.artic.edu/api/v1/artworks`):** Despliegue de obras patrimoniales internacionales en la pantalla de Inicio (`HomeViewModel`).
 
 ---
 
-## 8. Estructura del Repositorio
+## 8. Pasos para Ejecutar el Proyecto
+
+### Requisitos Previos
+- **Android Studio** Ladybug / Meerkat o superior.
+- **JDK 17** (para backend Spring Boot y app Android).
+- **Maven** (`mvn`) y **MySQL 8** (o perfil H2 incluido para pruebas rápidas).
+- Dispositivo físico o emulador Android con **API 24+** (target SDK 36).
+
+### 1. Levantar el Backend (`backend/`)
+```bash
+cd backend
+# Compilar y ejecutar tests del backend
+mvn test
+
+# Levantar cada servicio (con MySQL en localhost:3306/iberomuseos_db, o agregando -Dspring-boot.run.profiles=h2):
+mvn -pl api-gateway spring-boot:run
+mvn -pl service-identity spring-boot:run
+mvn -pl service-catalog spring-boot:run
+mvn -pl service-order spring-boot:run
+mvn -pl service-payment-flow spring-boot:run
+```
+
+### 2. Ejecutar la App Android (`IberoMuseos/`)
+1. Clonar el repositorio:
+   ```bash
+   git clone https://github.com/DeadJustLive/IberoMuseo.git
+   cd IberoMuseo
+   ```
+2. Abrir **Android Studio** → **Open** → seleccionar **`IberoMuseos/`**.
+3. Ejecutar en emulador (`http://10.0.2.2:8080/` apunta automáticamente al API Gateway local).
+
+### 3. Tests Unitarios, Cobertura JaCoCo y APK Firmado
+```bash
+cd IberoMuseos
+
+# Ejecutar los 76 tests unitarios (JUnit 4 + MockK + kotlinx-coroutines-test) y reporte JaCoCo
+./gradlew testDebugUnitTest jacocoTestReport
+
+# Generar APK Release firmado (requiere IberoMuseos/keystore.properties)
+./gradlew assembleRelease
+```
+
+---
+
+## 9. APK Firmado y Keystore (`.jks`)
+- **Llave:** `IberoMuseos/app/release.jks` (alias `iberomuseos`, firma V1 + V2).
+- **Configuración:** `IberoMuseos/app/build.gradle.kts` lee credenciales desde `IberoMuseos/keystore.properties` (plantilla en `IberoMuseos/keystore.properties.example`).
+- **Artefacto generado:** `IberoMuseos/app/build/outputs/apk/release/app-release.apk`.
+
+---
+
+## 10. Estructura del Repositorio
 
 ```text
-MuseoDeLosMuseos/
+IberoMuseo/
 ├── AGENTS.md                 # Enrutador de contexto y reglas arquitectónicas PCA
 ├── README.md                 # Documentación principal del proyecto
-├── app-debug.apk             # APK compilado listo para instalar y probar en dispositivo real
-├── IberoMuseos/              # Proyecto Android Studio (código fuente Kotlin + Compose)
+├── backend/                  # Microservicios Spring Boot (Java 17): gateway, identity, catalog, order, payment-flow
+├── IberoMuseos/              # Proyecto Android Studio (Kotlin + Jetpack Compose)
 │   ├── app/src/main/java/cl/duoc/iberomuseos/
 │   │   ├── app/              # Punto de entrada (MuseoApp, MainActivity, IberoMuseosApp)
-│   │   ├── core/             # Base de datos Room, Red, Monitor Offline, Notificaciones y Tema M3
+│   │   ├── core/             # Room, Retrofit (NetworkClient), Monitor Offline, Notificaciones y Tema M3
 │   │   └── features/         # Módulos MVVM (auth, catalog, cart, home, map, orders, podcast, scanner, settings, shell, shipping, splash)
-│   └── app/src/test/         # Pruebas unitarias JUnit 4/5 (ShippingCalculatorTest)
-├── docs/                     # Documentación de arquitectura, backlog, sprints y convenciones
+│   └── app/src/test/         # Pruebas unitarias JUnit + MockK + JaCoCo
+├── docs/                     # Documentación de arquitectura, backlog, sprints, rúbricas y convenciones
 ├── mockups/                  # Prototipos HTML/CSS interactivos y SPA de referencia visual
 └── tools/                    # Herramienta CLI de análisis de impacto y grafo PCA (pca_annotator.py)
 ```
 
 ---
 
-## 9. Cumplimiento Normativo
+## 11. Cumplimiento Normativo
 
 El proyecto opera en un **entorno de laboratorio con datos estrictamente sintéticos** provistos en activos JSON locales (`assets/data/`). No se capturan, procesan ni transmiten datos personales o bancarios reales, en cumplimiento de:
 - **Ley N.º 21.719** — Protección y tratamiento de datos personales (Chile).

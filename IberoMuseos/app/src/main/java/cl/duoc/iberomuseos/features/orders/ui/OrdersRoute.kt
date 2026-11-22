@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.iberomuseos.BuildConfig
 import cl.duoc.iberomuseos.features.orders.viewmodel.OrdersViewModel
 
 /**
@@ -35,6 +36,12 @@ fun OrdersRoute(
         onExploreCatalog = onExploreCatalog,
         onRetry = viewModel::retry,
         onScenarioSelected = viewModel::applyScenario,
+        onSortOrderSelected = viewModel::setSortOrder,
+        onSyncClick = viewModel::syncWithBackend,
+        showDevToolsToggle = BuildConfig.DEBUG,
+        onConfirmReception = { id -> viewModel.updateRemoteStatus(id, "ENTREGADO") },
+        onCancelOrder = { id -> viewModel.updateRemoteStatus(id, "CANCELADO") },
+        onDeleteOrder = viewModel::deleteRemoteOrder,
         modifier = modifier,
     )
 }

@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.iberomuseos.R
+import cl.duoc.iberomuseos.data.local.UserSessionStore
 import cl.duoc.iberomuseos.features.cart.model.toTotals
 import cl.duoc.iberomuseos.features.cart.viewmodel.CartViewModel
 import cl.duoc.iberomuseos.features.shipping.data.ShippingCalculatorService
@@ -39,6 +40,7 @@ fun CartRoute(
     viewModel: CartViewModel = viewModel(factory = CartViewModel.factory()),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val session by UserSessionStore.sessionFlow.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showClearDialog by rememberSaveable { mutableStateOf(false) }
     var selectedCourierId by rememberSaveable { mutableStateOf("starken") }
@@ -61,11 +63,16 @@ fun CartRoute(
     val courierName = selectedQuote?.name ?: "Starken Nacional"
     val shippingCost = (selectedQuote?.status as? CourierQuoteStatus.Available)?.totalClp ?: 0
 
-    val effectiveUiState = remember(uiState, shippingCost, courierName) {
+    val effectiveUiState = remember(uiState, shippingCost, courierName, session) {
         val success = uiState as? CartUiState.Success
         if (success != null) {
             val isPhys = success.totals.physicalWeightKg > 0.0
-            val updated = success.items.toTotals(if (isPhys) shippingCost else 0, if (isPhys) courierName else "")
+            val updated = success.items.toTotals(
+                shippingCost = if (isPhys) shippingCost else 0,
+                courierName = if (isPhys) courierName else "",
+                discountPercentage = session.discountPercentage,
+                roleBadge = session.badgeLabel,
+            )
             success.copy(totals = updated)
         } else uiState
     }

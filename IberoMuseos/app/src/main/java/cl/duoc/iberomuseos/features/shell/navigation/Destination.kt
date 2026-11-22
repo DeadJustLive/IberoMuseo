@@ -43,8 +43,11 @@ enum class Destination(
         isTopLevel = false,
     ),
     FAVORITES(route = "favorites", labelRes = R.string.nav_favorites, icon = Icons.Filled.Favorite, isTopLevel = false),
+    MY_LIBRARY(route = "library", labelRes = R.string.nav_library, icon = MuseoIcons.VirtualCourse, isTopLevel = false),
     CHECKOUT(route = "checkout", labelRes = R.string.nav_checkout, icon = MuseoIcons.ShieldLock, isTopLevel = false),
     PODCAST(route = "podcast", labelRes = R.string.destination_podcast, icon = MuseoIcons.Podcast, isTopLevel = false),
+    ADMIN_REQUESTS(route = "admin_requests", labelRes = R.string.nav_admin_requests, icon = MuseoIcons.ShieldLock, isTopLevel = false),
+    ADMIN_CATALOG(route = "admin_catalog", labelRes = R.string.nav_admin_catalog, icon = MuseoIcons.BookPublication, isTopLevel = false),
     ;
 
     companion object {

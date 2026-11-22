@@ -48,6 +48,13 @@ fun SettingsAccountGroup(
         )
         SettingsDivider()
         SettingsRow(
+            icon = cl.duoc.iberomuseos.core.ui.icons.MuseoIcons.VirtualCourse,
+            title = "Mis Cursos y Adquisiciones",
+            description = "Accede a tus cursos virtuales y productos comprados",
+            onClick = { onNavigateTo(Destination.MY_LIBRARY) },
+        )
+        SettingsDivider()
+        SettingsRow(
             icon = Icons.Filled.Favorite,
             title = stringResource(R.string.settings_wishlist),
             description = stringResource(R.string.settings_wishlist_desc),

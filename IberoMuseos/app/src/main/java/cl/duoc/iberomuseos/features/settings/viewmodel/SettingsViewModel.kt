@@ -1,7 +1,7 @@
 // @pca:start
 // @id(settings.viewmodel)
 // @kind(component)
-// @limit(lines: 165)
+// @limit(lines: 270)
 // @contract(state: StateFlow<SettingsUiState>)
 // @relates(settings.uistate)
 // @relates(settings.sampledata)
@@ -21,16 +21,25 @@ import cl.duoc.iberomuseos.BuildConfig
 import cl.duoc.iberomuseos.R
 import cl.duoc.iberomuseos.core.i18n.AppLanguage
 import cl.duoc.iberomuseos.core.i18n.LanguageManager
+import cl.duoc.iberomuseos.core.network.NetworkClient
+import cl.duoc.iberomuseos.core.network.api.IberoMuseosApiService
+import cl.duoc.iberomuseos.core.network.api.UpdateUserRequestDto
+import cl.duoc.iberomuseos.core.network.error.safeApiCall
 import cl.duoc.iberomuseos.data.local.CartSessionStore
 import cl.duoc.iberomuseos.data.local.UserSessionData
 import cl.duoc.iberomuseos.data.local.UserSessionStore
 import cl.duoc.iberomuseos.features.settings.data.SettingsSampleData
+import cl.duoc.iberomuseos.features.settings.model.BackendDiagnosticsState
 import cl.duoc.iberomuseos.features.settings.model.PersonalShippingData
+import cl.duoc.iberomuseos.features.settings.model.ServiceProbeResult
 import cl.duoc.iberomuseos.features.settings.model.SettingsLanguageOption
 import cl.duoc.iberomuseos.features.settings.model.UnitSystem
 import cl.duoc.iberomuseos.features.settings.model.calculateInitials
 import cl.duoc.iberomuseos.features.settings.ui.SettingsUiState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,7 +47,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class SettingsViewModel : ViewModel() {
+class SettingsViewModel(
+    private val backendApi: IberoMuseosApiService = NetworkClient.backendApi,
+) : ViewModel() {
 
     private val initialPrefs = UserSessionStore.preferencesFlow.value
     private val initialSession = UserSessionStore.sessionFlow.value
@@ -70,6 +81,71 @@ class SettingsViewModel : ViewModel() {
         ),
     )
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+
+    private val _backendDiagnostics = MutableStateFlow(BackendDiagnosticsState())
+    val backendDiagnostics: StateFlow<BackendDiagnosticsState> = _backendDiagnostics.asStateFlow()
+
+    fun checkBackendConnectivity() {
+        viewModelScope.launch {
+            _backendDiagnostics.update { it.copy(isChecking = true) }
+            val results = coroutineScope {
+                listOf(
+                    async {
+                        probeService("Identity + BD (8081)", "api/v1/identity/roles") {
+                            val roles = backendApi.getIdentityRoles()
+                            "${roles.size} roles en BD"
+                        }
+                    },
+                    async {
+                        probeService("Catalog + BD (8082)", "api/v1/catalog/version") {
+                            val ver = backendApi.getCatalogVersion()
+                            val total = (ver["totalItems"] as? Number)?.toInt() ?: 0
+                            "$total ítems en BD"
+                        }
+                    },
+                    async {
+                        probeService("Orders + BD (8083)", "api/v1/orders") {
+                            val orders = backendApi.getOrders()
+                            "${orders.size} órdenes en BD"
+                        }
+                    },
+                    async {
+                        probeService("Payments Flow (8084)", "api/v1/payments/flow/diagnostics") {
+                            val diag = backendApi.getPaymentDiagnostics()
+                            val realCreds = diag["configuredWithRealCredentials"] == true
+                            if (realCreds) "Flow Sandbox Real" else "Simulador Local"
+                        }
+                    },
+                ).awaitAll()
+            }
+            val now = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
+            _backendDiagnostics.value = BackendDiagnosticsState(
+                gatewayUrl = BuildConfig.GATEWAY_BASE_URL,
+                isChecking = false,
+                lastCheckedLabel = "Última prueba: $now",
+                services = results,
+            )
+        }
+    }
+
+    private suspend fun probeService(
+        name: String,
+        endpoint: String,
+        call: suspend () -> String,
+    ): ServiceProbeResult {
+        val start = System.currentTimeMillis()
+        val result = safeApiCall(Dispatchers.IO) { call() }
+        val elapsed = System.currentTimeMillis() - start
+        return result.fold(
+            onSuccess = { summary ->
+                ServiceProbeResult(name, endpoint, connected = true, latencyMs = elapsed, detail = "HTTP 200 · ${elapsed} ms · $summary")
+            },
+            onFailure = { err ->
+                val msg = err.message ?: "Sin respuesta del servidor"
+                ServiceProbeResult(name, endpoint, connected = false, latencyMs = elapsed, detail = msg)
+            },
+        )
+    }
 
     fun syncSession(session: UserSessionData) {
         _uiState.update { current ->
@@ -115,6 +191,7 @@ class SettingsViewModel : ViewModel() {
             )
         }
         UserSessionStore.updateProfileDetails(name = name, email = email, phone = phone)
+        syncRemoteUser()
     }
 
     fun updateShippingData(street: String, number: String, city: String, region: String, phone: String) {
@@ -137,6 +214,27 @@ class SettingsViewModel : ViewModel() {
                 shippingRegion = region,
                 shippingPhone = phone,
             )
+        }
+        syncRemoteUser()
+    }
+
+    private fun syncRemoteUser() {
+        val remoteId = UserSessionStore.sessionFlow.value.remoteUserId ?: return
+        val state = _uiState.value
+        val shipping = state.shippingData
+        viewModelScope.launch {
+            safeApiCall(Dispatchers.IO) {
+                backendApi.updateUser(
+                    id = remoteId,
+                    request = UpdateUserRequestDto(
+                        nombre = state.profile.name,
+                        telefono = state.profile.phone.ifBlank { shipping.phone },
+                        calle = "${shipping.street} ${shipping.number}".trim(),
+                        comuna = shipping.city,
+                        region = shipping.region,
+                    ),
+                )
+            }
         }
     }
 

@@ -21,13 +21,30 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,6 +81,9 @@ fun MapScreen(
     onOpenVirtualVisit: () -> Unit = {},
     onShare: () -> Unit = {},
     onNavigateToDetail: ((String) -> Unit)? = null,
+    canManageMuseums: Boolean = false,
+    onCreateMuseum: (String, String, String, String, Double, Double, String) -> Unit = { _, _, _, _, _, _, _ -> },
+    onDeleteMuseum: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(Unit) {
@@ -98,6 +118,7 @@ fun MapScreen(
             is MapUiState.Success -> {
                 var mapViewRef by remember { mutableStateOf<MapView?>(null) }
                 var showMuseumListBottomSheet by rememberSaveable { mutableStateOf(false) }
+                var showCreateMuseumDialog by rememberSaveable { mutableStateOf(false) }
                 val museumsToShow = uiState.filteredMuseums
                 val selected = uiState.selectedMuseum
                 val controlsBottomPadding by animateDpAsState(
@@ -176,6 +197,24 @@ fun MapScreen(
                         .zIndex(10f),
                 )
 
+                if (canManageMuseums) {
+                    FilledTonalButton(
+                        onClick = { showCreateMuseumDialog = true },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = 16.dp, bottom = controlsBottomPadding)
+                            .zIndex(10f),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(text = "Gestionar Museos")
+                    }
+                }
+
                 if (showMuseumListBottomSheet) {
                     MuseumListBottomSheet(
                         museums = museumsToShow,
@@ -203,15 +242,139 @@ fun MapScreen(
                         .zIndex(15f),
                 ) {
                     if (selected != null) {
-                        MapMuseumPeekCard(
-                            museum = selected,
-                            onDismiss = { onSelectMuseum(null) },
-                            onExpandDetails = { onNavigateToDetail?.invoke(selected.id) },
-                            onShare = onShare,
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (canManageMuseums) {
+                                FilledTonalButton(
+                                    onClick = { onDeleteMuseum(selected.id) },
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                    ),
+                                    modifier = Modifier.align(Alignment.End),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(text = "Eliminar museo")
+                                }
+                            }
+                            MapMuseumPeekCard(
+                                museum = selected,
+                                onDismiss = { onSelectMuseum(null) },
+                                onExpandDetails = { onNavigateToDetail?.invoke(selected.id) },
+                                onShare = onShare,
+                            )
+                        }
                     }
+                }
+
+                if (showCreateMuseumDialog) {
+                    CreateMuseumDialog(
+                        onDismiss = { showCreateMuseumDialog = false },
+                        onConfirm = { name, city, country, typology, lat, lon, description ->
+                            onCreateMuseum(name, city, country, typology, lat, lon, description)
+                            showCreateMuseumDialog = false
+                        },
+                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun CreateMuseumDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (String, String, String, String, Double, Double, String) -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var city by rememberSaveable { mutableStateOf("") }
+    var country by rememberSaveable { mutableStateOf("") }
+    var typology by rememberSaveable { mutableStateOf("Arte") }
+    var latText by rememberSaveable { mutableStateOf("-33.4357") }
+    var lonText by rememberSaveable { mutableStateOf("-70.6432") }
+    var description by rememberSaveable { mutableStateOf("") }
+
+    val canSubmit = name.isNotBlank() && city.isNotBlank() && country.isNotBlank()
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = "Crear Museo") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Nombre") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = city,
+                    onValueChange = { city = it },
+                    label = { Text("Ciudad") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = country,
+                    onValueChange = { country = it },
+                    label = { Text("País") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = typology,
+                    onValueChange = { typology = it },
+                    label = { Text("Tipología") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = latText,
+                    onValueChange = { latText = it },
+                    label = { Text("Latitud") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = lonText,
+                    onValueChange = { lonText = it },
+                    label = { Text("Longitud") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("Descripción") },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val lat = latText.toDoubleOrNull() ?: -33.4357
+                    val lon = lonText.toDoubleOrNull() ?: -70.6432
+                    onConfirm(name, city, country, typology, lat, lon, description)
+                },
+                enabled = canSubmit,
+            ) {
+                Text("Crear")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancelar")
+            }
+        },
+    )
 }

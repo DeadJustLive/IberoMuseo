@@ -36,6 +36,10 @@ sealed interface AuthUiState {
         val role: UserRole,
         val institutionOrUniversity: String = "",
         val careerOrId: String = "",
+        val authToken: String = "",
+        val refreshToken: String = "",
+        val tokenExpiresAtEpochMs: Long = 0L,
+        val pendingRequestedRole: String = "",
     ) : AuthUiState
 }
 

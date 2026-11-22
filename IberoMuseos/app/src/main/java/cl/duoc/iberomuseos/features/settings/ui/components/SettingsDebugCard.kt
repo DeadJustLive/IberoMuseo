@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,7 +43,11 @@ private val DEBUG_ICON_SIZE = 20.dp
  * Solo el llamador decide cuándo mostrarla; [SettingsScreen] lo hace cuando `isDebugBuild` es `true`.
  */
 @Composable
-fun SettingsDebugCard(onOpenDebugPanel: () -> Unit, modifier: Modifier = Modifier) {
+fun SettingsDebugCard(
+    onOpenDebugPanel: () -> Unit,
+    onOpenBackendDiagnostics: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -80,6 +85,12 @@ fun SettingsDebugCard(onOpenDebugPanel: () -> Unit, modifier: Modifier = Modifie
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.settings_debug_open))
+            }
+            OutlinedButton(
+                onClick = onOpenBackendDiagnostics,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = "Diagnóstico de Microservicios (Backend)")
             }
         }
     }
