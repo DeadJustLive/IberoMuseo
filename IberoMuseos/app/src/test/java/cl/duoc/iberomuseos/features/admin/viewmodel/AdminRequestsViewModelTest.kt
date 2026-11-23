@@ -149,9 +149,8 @@ class AdminRequestsViewModelTest {
         override suspend fun createOrder(idempotencyKey: String, request: CreateOrderRequestDto) = RemoteOrderDto()
         override suspend fun updateOrderStatus(id: Long, request: UpdateOrderStatusRequestDto) = RemoteOrderDto()
         override suspend fun deleteOrder(id: Long): Map<String, Any> = emptyMap()
-        override suspend fun getShippingQuote(request: ShippingQuoteRequestDto) = ShippingQuoteResponseDto()
-        override suspend fun createFlowPayment(request: FlowCreatePaymentRequestDto) = FlowCreatePaymentResponseDto()
-        override suspend fun getFlowPaymentStatus(token: String) = FlowStatusResponseDto()
-        override suspend fun getExternalArtworks(limit: Int) = ExternalArtworksResponseDto()
+        override suspend fun createFlowPayment(request: FlowPaymentCreateRequestDto) = FlowPaymentCreateResponseDto()
+        override suspend fun getFlowPaymentStatus(token: String) = FlowPaymentStatusDto()
+        override suspend fun getPaymentDiagnostics(): Map<String, Any> = emptyMap()
     }
 }

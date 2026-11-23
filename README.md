@@ -37,8 +37,8 @@
 
 | Integrante | Correo Institucional / Git | Rol y Módulos Desarrollados |
 | :--- | :--- | :--- |
-| **Anaís Jorquera** | `anai.jorquera@duocuc.cl` | Catálogo con búsqueda/filtros, Detalle de ítem y Favoritos (`FavoriteLocalDao`), Carrito Mixto en Room (`CartLocalDao`), Pasarela de Checkout, Mis Solicitudes (`OrderLocalDao`), Notificaciones Locales y Ajustes/Perfil. |
-| **Matías Retamal Barrera** | `ma.retamalb@duocuc.cl` | Hub Visual de Inicio y Podcast Patrimonial, Mapa Interactivo (`osmdroid` + BottomSheet), Motor Algorítmico `ShippingCalculator` y Suite JUnit, Pantalla Cotizador, Escáner Óptico Híbrido (Cámara + Auto-detección EAN-13/QR) y Monitor de Red. |
+| **Anaís Jorquera** | `anai.jorquera@duocuc.cl` (`ANNI505`) · RUT: `19.918.529-2` | Catálogo con búsqueda/filtros, Detalle de ítem y Favoritos (`FavoriteLocalDao`), Carrito Mixto en Room (`CartLocalDao`), Pasarela de Checkout, Mis Solicitudes (`OrderLocalDao`), Notificaciones Locales y Ajustes/Perfil. |
+| **Matías Retamal Barrera** | `ma.retamalb@duocuc.cl` (`DeadJustLive`) · RUT: `21.389.346-7` | Hub Visual de Inicio y Podcast Patrimonial, Mapa Interactivo (`osmdroid` + BottomSheet), Motor Algorítmico `ShippingCalculator` y Suite JUnit, Pantalla Cotizador, Escáner Óptico Híbrido (Cámara + Auto-detección EAN-13/QR) y Monitor de Red. |
 | **Trabajo Compartido** | Ambos integrantes | Shell de Navegación (BottomBar 5 destinos), Tema Material 3 Dark-Only (`New Cork` / `Nightwalker`), Autenticación con Roles y Descuentos Dinámicos, Integración Carrito ↔ Cotizador, QA y Documentación PCA. |
 
 ---
@@ -169,6 +169,8 @@ cd IberoMuseos
 - **Llave:** `IberoMuseos/app/release.jks` (alias `iberomuseos`, firma V1 + V2).
 - **Configuración:** `IberoMuseos/app/build.gradle.kts` lee credenciales desde `IberoMuseos/keystore.properties` (plantilla en `IberoMuseos/keystore.properties.example`).
 - **Artefacto generado:** `IberoMuseos/app/build/outputs/apk/release/app-release.apk`.
+
+![Configuración de firma APK y release.jks](docs/evidencias/apk_firmado.png)
 
 ---
 
