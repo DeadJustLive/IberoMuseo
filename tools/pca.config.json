@@ -2763,7 +2763,7 @@
       "path": "IberoMuseos/app/src/main/java/cl/duoc/iberomuseos/features/admin/viewmodel/AdminRequestsViewModel.kt",
       "id": "feature.admin.viewmodel",
       "kind": "viewmodel",
-      "limit": 215,
+      "limit": 235,
       "contract": "viewmodel: uiState: StateFlow<AdminRequestsUiState>, verifyAndLoad, refreshToken, decideRequest",
       "desc": "ViewModel maquetado para supervisión de roles con guardia online-only, single-flight refresh y auditoría",
       "relates": [

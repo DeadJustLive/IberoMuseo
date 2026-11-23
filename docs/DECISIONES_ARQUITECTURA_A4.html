@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Decisiones Arquitectónicas (ADRs) — IberoMuseos (DSY1105)</title>
+  <style>
+    @page { size: A4; margin: 14mm 15mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #1f2937; background: #f3f4f6; margin: 0; padding: 20px; line-height: 1.42; font-size: 9.8pt; }
+    .page { max-width: 210mm; margin: 0 auto 18px auto; background: #ffffff; padding: 16mm 15mm; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .page { box-shadow: none; margin: 0; padding: 0; page-break-after: always; }
+      .page:last-child { page-break-after: auto; }
+      .no-print { display: none; }
+    }
+    .header { border-bottom: 3px solid #1e293b; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .header h1 { margin: 0; font-size: 17pt; color: #0f172a; }
+    .header .meta { text-align: right; font-size: 8.8pt; color: #475569; }
+    .adr { border: 1px solid #cbd5e1; border-left: 4px solid #b45309; border-radius: 4px; padding: 8px 10px; margin-bottom: 10px; background: #ffffff; }
+    .adr h2 { margin: 0 0 4px 0; font-size: 10.8pt; color: #0f172a; }
+    .adr p { margin: 3px 0; font-size: 9.2pt; }
+    code { font-family: Consolas, 'Courier New', monospace; font-size: 8.3pt; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 3px; padding: 1px 3px; }
+    .print-bar { max-width: 210mm; margin: 0 auto 12px auto; background: #0f172a; color: #ffffff; padding: 10px 14px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 9.5pt; }
+    .print-bar button { background: #d97706; color: #ffffff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+<div class="print-bar no-print">
+  <span><strong>Decisiones Arquitectónicas (ADR-01 a ADR-09):</strong> Formato A4 listo para PDF/Word.</span>
+  <button onclick="window.print()">Imprimir / Guardar PDF</button>
+</div>
+
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>Registro de Decisiones Arquitectónicas (ADRs)</h1>
+      <div style="font-size:9pt; color:#475569;">Proyecto <strong>IberoMuseos</strong> · Arquitectura Móvil + Microservicios</div>
+    </div>
+    <div class="meta"><strong>Asignatura:</strong> DSY1105<br/><strong>Estado:</strong> Aprobado</div>
+  </div>
+
+  <div class="adr">
+    <h2>ADR-01: Gobernanza Dual (PCA en Android + FIDA-Kit en Backend)</h2>
+    <p><strong>Contexto:</strong> La app Kotlin ya operaba con <code>tools/pca_annotator.py</code> (225 nodos), mientras <code>fida-kit</code> solo valida proyectos JS/TS.</p>
+    <p><strong>Decisión:</strong> Mantener PCA en <code>IberoMuseos/</code> + <code>docs/</code> y aplicar <code>fida-kit</code> exclusivamente en <code>backend/</code>.</p>
+    <p><strong>Consecuencias:</strong> Trazabilidad estructural sin romper el código Kotlin ni frenar la entrega.</p>
+  </div>
+
+  <div class="adr">
+    <h2>ADR-02: Orquestador Interactivo con Instaladores Portables y Fallback H2</h2>
+    <p><strong>Contexto:</strong> Equipos de laboratorio pueden no tener Maven/JDK/MySQL/ADB configurados en el <code>PATH</code>.</p>
+    <p><strong>Decisión:</strong> Crear <code>start-backend.bat</code> / <code>start-backend.ps1</code> y <code>stop-backend.bat</code> (cierre seguro solo de procesos Java) con descarga portable en <code>backend/.tools/</code> y perfil H2 automático.</p>
+    <p><strong>Consecuencias:</strong> Arranque reproducible en cualquier PC sin instalaciones manuales complejas.</p>
+  </div>
+
+  <div class="adr">
+    <h2>ADR-03: Sanitización de Correos y Simulador Navegable en Flow.cl</h2>
+    <p><strong>Contexto:</strong> Flow Sandbox rechaza correos ficticios y <code>LOCAL_SIMULATOR</code> necesitaba vistas navegables en WebView.</p>
+    <p><strong>Decisión:</strong> Normalizar dominios demo en <code>FlowClientService</code> hacia <code>FLOW_SANDBOX_FALLBACK_EMAIL</code> y servir <code>FlowSimulatorPageController</code> bajo <code>/pago/**</code> en el Gateway, con timeouts explícitos (5s/10s).</p>
+    <p><strong>Consecuencias:</strong> Checkout WebView 100% navegable incluso ante indisponibilidad de <code>sandbox.flow.cl</code>.</p>
+  </div>
+
+  <div class="adr">
+    <h2>ADR-04: App Local-First y Diagnóstico Debug de Microservicios</h2>
+    <p><strong>Contexto:</strong> La app debe responder al instante y operar en Modo Avión, además de diagnosticar microservicios en vivo.</p>
+    <p><strong>Decisión:</strong> <code>CatalogViewModel</code> y <code>OrdersViewModel</code> leen primero datos locales/Room y sincronizan en segundo plano; <code>SettingsViewModel</code> expone <code>BackendDiagnosticsDialog</code> en <code>BuildConfig.DEBUG</code>.</p>
+    <p><strong>Consecuencias:</strong> UX fluida sin bloqueos y verificación transparente de puertos 8081–8084.</p>
+  </div>
+
+  <div class="adr">
+    <h2>ADR-05: Orquestación con Docker Compose (H2 por defecto / MySQL opcional)</h2>
+    <p><strong>Contexto:</strong> Ejecutar 5 procesos JVM manuales es propenso a errores de orden y puertos.</p>
+    <p><strong>Decisión:</strong> Orquestar <code>api-gateway</code> y los 4 microservicios en <code>backend/docker-compose.yml</code> sobre la red <code>iberomuseos-net</code>, conservando modo JVM local como respaldo.</p>
+    <p><strong>Consecuencias:</strong> Despliegue homogéneo en un solo comando y conmutación limpia entre H2 y MySQL.</p>
+  </div>
+</div>
+
+<div class="page">
+  <div class="adr">
+    <h2>ADR-06: Room SQLite SSOT, Offline-First y Desacoplamiento Zero-Banking-Data</h2>
+    <p><strong>Contexto:</strong> Se requiere persistencia offline en Modo Avión y cumplimiento estricto de Leyes 21.719, 19.628 y PCI-DSS.</p>
+    <p><strong>Decisión:</strong> Room SQLite actúa como Single Source of Truth (<code>MuseoDatabase</code>) con <code>Idempotency-Key</code> UUID; la firma HMAC-SHA256 de pagos reside exclusivamente en el backend (nunca en el APK).</p>
+    <p><strong>Consecuencias:</strong> Cero datos bancarios almacenados en el móvil y consistencia garantizada ante caídas de red.</p>
+  </div>
+
+  <div class="adr">
+    <h2>ADR-07: Gobernanza Híbrida de Roles, Auditoría Inmutable y Admin Online-Only</h2>
+    <p><strong>Contexto:</strong> Permitir autoasignar roles con descuento o permisos <code>ADMIN</code> en registro público genera escalamiento de privilegios.</p>
+    <p><strong>Decisión:</strong> Todo registro público nace como <code>GENERAL</code>; si solicita rol institucional crea un <code>RoleRequestEntity</code> (<code>PENDING</code>). Solo <code>ADMIN</code>/<code>SUPERVISOR</code> verificados online (JWT Access 15m + Refresh) aprueban/rechazan generando <code>RoleAuditLogEntity</code> (quién, cuándo, IP y motivo). Módulos Admin bloquean uso offline.</p>
+    <p><strong>Consecuencias:</strong> Trazabilidad empresarial completa sin afectar la experiencia de visitantes ni estudiantes.</p>
+  </div>
+
+  <div class="adr">
+    <h2>ADR-08: Detección Automática Emulador/USB en <code>NetworkClient</code></h2>
+    <p><strong>Contexto:</strong> El emulador usa <code>10.0.2.2:8080</code> y un teléfono físico por USB con <code>adb reverse</code> usa <code>127.0.0.1:8080</code>.</p>
+    <p><strong>Decisión:</strong> Agregar <code>gatewayHostInterceptor</code> en <code>NetworkClient.kt</code> que sondea por TCP (400 ms) entre el host configurado, <code>127.0.0.1</code> y <code>10.0.2.2</code>, cacheando el ganador y re-detectando ante <code>IOException</code>.</p>
+    <p><strong>Consecuencias:</strong> El mismo APK funciona automáticamente en Emulador y en dispositivo USB sin recompilar.</p>
+  </div>
+
+  <div class="adr">
+    <h2>ADR-09: Frontera Académica vs Hardening Pre-Producción (<code>T-PROD-01</code>)</h2>
+    <p><strong>Contexto:</strong> La evaluación docente requiere probar cuentas demo, perfil H2 y simulador sin bloqueos de infraestructura.</p>
+    <p><strong>Decisión:</strong> Mantener en <code>T-PCA-02</code> las correcciones de estabilidad sin bloquear laboratorio y documentar en <code>T-PROD-01</code> el endurecimiento obligatorio previo a producción (JWT en todos los CRUD, retirar claves demo y <code>AuthPresentationAutofillCard</code>, <code>EncryptedSharedPreferences</code> y HTTPS estricto).</p>
+    <p><strong>Consecuencias:</strong> Demo académica estable y hoja de ruta clara de paso a producción.</p>
+  </div>
+</div>
+</body>
+</html>

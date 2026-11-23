@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -29,7 +29,7 @@ public class RoleRequestEntity {
     @Column(length = 150)
     private String userNombre;
 
-    @Column(nullable = false, length = 50)
+    @Column(name = "previous_role", nullable = false, length = 50)
     private String currentRole;
 
     @Column(nullable = false, length = 50)
@@ -59,7 +59,7 @@ public class RoleRequestEntity {
     private String decisionReason;
 
     @Column(nullable = false)
-    private Instant createdAtUtc;
+    private LocalDateTime createdAtUtc;
 
-    private Instant decidedAtUtc;
+    private LocalDateTime decidedAtUtc;
 }

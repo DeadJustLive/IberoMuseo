@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>README — IberoMuseos (DSY1105)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 15mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      color: #1f2937;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.45;
+      font-size: 10.5pt;
+    }
+    .page {
+      max-width: 210mm;
+      margin: 0 auto 18px auto;
+      background: #ffffff;
+      padding: 18mm 16mm;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .page { box-shadow: none; margin: 0; padding: 0; page-break-after: always; }
+      .page:last-child { page-break-after: auto; }
+      .no-print { display: none; }
+    }
+    .header {
+      border-bottom: 3px solid #1e293b;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 19pt;
+      color: #0f172a;
+    }
+    .header .meta {
+      text-align: right;
+      font-size: 9pt;
+      color: #475569;
+    }
+    .badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 8.5pt;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .badge-gold {
+      background: #b45309;
+      color: #ffffff;
+    }
+    h2 {
+      font-size: 12.5pt;
+      color: #0f172a;
+      border-left: 4px solid #b45309;
+      padding-left: 8px;
+      margin: 16px 0 8px 0;
+    }
+    h3 {
+      font-size: 10.8pt;
+      color: #1e293b;
+      margin: 10px 0 4px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px 0;
+      font-size: 9.2pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    code, pre {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 8.6pt;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+    }
+    code { padding: 1px 4px; }
+    pre { padding: 8px 10px; overflow-x: auto; margin: 6px 0; white-space: pre-wrap; }
+    ul, ol { margin: 4px 0 10px 18px; padding: 0; }
+    li { margin-bottom: 3px; }
+    .img-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px;
+      background: #f8fafc;
+      text-align: center;
+      margin: 8px 0 12px 0;
+    }
+    .img-box img {
+      max-width: 100%;
+      max-height: 95mm;
+      border-radius: 4px;
+    }
+    .img-caption {
+      font-size: 8.5pt;
+      color: #475569;
+      margin-top: 4px;
+    }
+    .print-bar {
+      max-width: 210mm;
+      margin: 0 auto 12px auto;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5pt;
+    }
+    .print-bar button {
+      background: #d97706;
+      color: #ffffff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="print-bar no-print">
+  <span><strong>Plantilla A4 Lista:</strong> Presiona <em>Imprimir / Guardar como PDF</em> (Ctrl+P) y luego ábrelo en Word para exportar <code>README.docx</code>.</span>
+  <button onclick="window.print()">Imprimir / Guardar PDF</button>
+</div>
+
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>IberoMuseos — Museo de los Museos</h1>
+      <div style="margin-top:4px;">
+        <span class="badge">DSY1105</span>
+        <span class="badge badge-gold">Evaluación Parcial 4 &amp; 5</span>
+        <span class="badge">Kotlin · Compose · Spring Boot</span>
+      </div>
+    </div>
+    <div class="meta">
+      <strong>Asignatura:</strong> Desarrollo de Aplicaciones Móviles<br />
+      <strong>Institución:</strong> Duoc UC<br />
+      <strong>Repositorio:</strong> github.com/DeadJustLive/IberoMuseo
+    </div>
+  </div>
+
+  <h2>1. Caso de Estudio e Integrantes del Equipo</h2>
+  <p>
+    <strong>Caso de estudio:</strong> Plataforma móvil nativa (<em>IberoMuseos</em>) para la organización <em>Museo de los Museos</em>.
+    Centraliza oferta académica y comercial, mapa interactivo de museos virtuales (<code>osmdroid</code>), escáner óptico híbrido (EAN-13 / QR), cotizador de envíos, pasarela Flow.cl, aula virtual de cursos adquiridos y módulo administrativo en línea con auditoría.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:24%;">Nombre y Apellidos</th>
+        <th style="width:16%;">RUT</th>
+        <th style="width:24%;">Correo / Usuario Git</th>
+        <th>Módulos y Responsabilidades</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Anaís Jorquera</strong></td>
+        <td><code>[COMPLETAR RUT]</code></td>
+        <td><code>anai.jorquera@duocuc.cl</code><br/>(<code>Anaís Jorquera</code>)</td>
+        <td>Catálogo 2 niveles y filtros, Detalle e ítems favoritos (Room), Carrito mixto SSOT con descuentos por rol, Checkout, Mis Solicitudes, Notificaciones locales y Ajustes.</td>
+      </tr>
+      <tr>
+        <td><strong>Matías Retamal Barrera</strong></td>
+        <td><code>[COMPLETAR RUT]</code></td>
+        <td><code>ma.retamalb@duocuc.cl</code><br/>(<code>DeadJustLive</code>)</td>
+        <td>Hub Home, Podcast, Mapa <code>osmdroid</code>, Motor <code>ShippingCalculator</code> + JUnit, Escáner Camera2/ZXing, Roles Híbridos + Auditoría, CRUD Catálogo Admin, Gateway y Flow.cl.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Enumeración de Pantallas Desarrolladas (App Móvil)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%;">Pantalla / Ruta</th>
+        <th style="width:24%;">Archivo Principal</th>
+        <th>Función Principal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Splash</strong> (<code>splash</code>)</td><td><code>SplashScreen.kt</code></td><td>Bienvenida animada y verificación inicial de sesión.</td></tr>
+      <tr><td><strong>Autenticación</strong> (<code>auth</code>)</td><td><code>AuthScreen.kt</code></td><td>Login/Registro con roles, validaciones defensivas y relleno rápido DEBUG.</td></tr>
+      <tr><td><strong>Inicio / Hub</strong> (<code>home</code>)</td><td><code>HomeScreen.kt</code></td><td>Paneles editoriales, curso destacado, obras Artic API, biblioteca y resumen Admin.</td></tr>
+      <tr><td><strong>Catálogo</strong> (<code>catalog</code>)</td><td><code>CatalogScreen.kt</code></td><td>Categorías, búsqueda en vivo, filtros full-screen y sincronización Room.</td></tr>
+      <tr><td><strong>Detalle de Ítem</strong> (<code>item_detail/{id}</code>)</td><td><code>ItemDetailScreen.kt</code></td><td>Ficha completa, conversión CLP → USD/EUR (ExchangeRate API) y favoritos.</td></tr>
+      <tr><td><strong>Favoritos</strong> (<code>favorites</code>)</td><td><code>FavoritesScreen.kt</code></td><td>Wishlist persistida en Room SQLite (<code>FavoriteLocalDao</code>).</td></tr>
+      <tr><td><strong>Mapa Virtual</strong> (<code>map</code>)</td><td><code>MapScreen.kt</code></td><td>Mapa <code>osmdroid</code>, filtros por país, PeekCard, BottomSheet y detalle.</td></tr>
+      <tr><td><strong>Cotizador</strong> (<code>shipping</code>)</td><td><code>ShippingScreen.kt</code></td><td>Cálculo de tarifas Starken, Chilexpress y DHL vía <code>ShippingCalculator</code>.</td></tr>
+      <tr><td><strong>Carrito Mixto</strong> (<code>cart</code>)</td><td><code>CartScreen.kt</code></td><td>Carrito Room (cursos máx. 1, físicos máx. 20) y descuentos automáticos por rol.</td></tr>
+      <tr><td><strong>Checkout y Pasarela</strong> (<code>checkout</code>)</td><td><code>CheckoutScreen.kt</code></td><td>Formulario de despacho + <code>CheckoutGatewayWebView</code> (Flow.cl) + tarjetas de prueba.</td></tr>
+      <tr><td><strong>Mis Solicitudes</strong> (<code>orders</code>)</td><td><code>OrdersScreen.kt</code></td><td>Historial de pedidos reales, trazabilidad de estados y detalle financiero.</td></tr>
+      <tr><td><strong>Mi Biblioteca</strong> (<code>library</code>)</td><td><code>MyLibraryScreen.kt</code></td><td>Cursos virtuales (<code>CourseClassroomDialog</code> con progreso) y productos adquiridos.</td></tr>
+      <tr><td><strong>Escáner Óptico</strong> (modal)</td><td><code>BarcodeScannerDialog.kt</code></td><td>Camera2 + ZXing auto-detección EAN-13 y QR patrimonial + Modo Laboratorio.</td></tr>
+      <tr><td><strong>Podcast</strong> (<code>podcast</code>)</td><td><code>PodcastScreen.kt</code></td><td>Reproductor de episodios patrimoniales.</td></tr>
+      <tr><td><strong>Ajustes y Diagnóstico</strong> (<code>settings</code>)</td><td><code>SettingsScreen.kt</code></td><td>Perfil, dirección, Room Sync, diagnóstico de microservicios, Debug y Logout.</td></tr>
+      <tr><td><strong>Solicitudes de Rol</strong> (<code>admin_requests</code>)</td><td><code>AdminRequestsScreen.kt</code></td><td>Bandeja exclusiva <code>ADMIN</code> online-only con aprobación/rechazo y auditoría.</td></tr>
+      <tr><td><strong>CRUD Catálogo Admin</strong> (<code>admin_catalog</code>)</td><td><code>AdminCatalogScreen.kt</code></td><td>Creación, edición, borrado e imagen (URL/galería) exclusiva para <code>ADMIN</code>.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="page">
+  <h2>3. Endpoints Utilizados (Microservicios Spring Boot y APIs Externas)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:23%;">Servicio / Puerto</th>
+        <th style="width:45%;">Endpoints (vía API Gateway <code>:8080</code>)</th>
+        <th>Propósito</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>service-identity</strong><br/><code>:8081</code></td>
+        <td><code>POST /api/v1/identity/auth/login</code><br/><code>POST /api/v1/identity/auth/register</code><br/><code>GET /api/v1/identity/auth/token/verify</code><br/><code>POST /api/v1/identity/auth/token/refresh</code><br/><code>GET /api/v1/identity/admin/role-requests</code><br/><code>POST /api/v1/identity/admin/role-requests/{id}/decision</code><br/><code>GET/PUT/DELETE /api/v1/identity/users/{id}</code></td>
+        <td>Autenticación JWT (Access TTL 15m + Refresh), registro base + solicitud de rol <code>PENDING</code>, bandeja Admin con <code>RoleAuditLogEntity</code> y gestión de perfil.</td>
+      </tr>
+      <tr>
+        <td><strong>service-catalog</strong><br/><code>:8082</code></td>
+        <td><code>GET /api/v1/catalog/version</code><br/><code>GET/POST/PUT/DELETE /api/v1/catalog/products</code><br/><code>POST /api/v1/catalog/products/{id}/image</code><br/><code>GET/POST/PUT/DELETE /api/v1/museums</code><br/><code>GET /api/v1/shipping/rates</code></td>
+        <td>Smart-Sync de catálogo, CRUD completo desde Admin Android, carga/optimización de imagen (URL o archivo), directorio de museos y tarifas courier.</td>
+      </tr>
+      <tr>
+        <td><strong>service-order</strong><br/><code>:8083</code></td>
+        <td><code>GET /api/v1/orders</code> · <code>/email/{email}</code><br/><code>POST /api/v1/orders</code> (<code>Idempotency-Key</code>)<br/><code>PATCH /api/v1/orders/{id}/status</code> · <code>DELETE /{id}</code></td>
+        <td>Creación idempotente de pedidos, consulta por usuario y trazabilidad de estados.</td>
+      </tr>
+      <tr>
+        <td><strong>service-payment-flow</strong><br/><code>:8084</code></td>
+        <td><code>POST /api/v1/payments/flow/create</code><br/><code>GET /api/v1/payments/flow/status/{token}</code><br/><code>POST /api/v1/payments/flow/confirm</code> · <code>/return</code><br/><code>GET /api/v1/payments/flow/diagnostics</code></td>
+        <td>Creación de orden Flow.cl firmada con HMAC-SHA256, timeouts 5s/10s y simulador local de respaldo.</td>
+      </tr>
+      <tr>
+        <td><strong>APIs Externas</strong><br/>(Retrofit directo)</td>
+        <td><code>GET https://open.er-api.com/v6/latest/CLP</code><br/><code>GET https://api.artic.edu/api/v1/artworks</code></td>
+        <td>Conversión referencial CLP → USD/EUR en detalle y obras destacadas en Inicio.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Pasos para Ejecutar Backend y Frontend</h2>
+  <h3>A. Backend (Spring Boot + Docker Compose / JVM)</h3>
+  <ol>
+    <li>Ejecutar <code>backend\start-backend.bat</code> y elegir opción <strong>[1]</strong> (compila los 5 módulos con Maven y levanta Docker Compose con perfil H2) o <strong>[3]</strong> (JVM local sin Docker). Para detener de forma segura usar <code>backend\stop-backend.bat</code>.</li>
+    <li>La base de datos se crea y puebla automáticamente al iniciar mediante los seeders (<code>IdentityDataSeeder</code>, <code>CatalogDataSeeder</code>), incluyendo cuentas demo y 5 solicitudes de rol pendientes.</li>
+  </ol>
+  <h3>B. Frontend Android (<code>IberoMuseos/</code>)</h3>
+  <ol>
+    <li>Abrir la carpeta <code>IberoMuseos/</code> en <strong>Android Studio</strong>, realizar <strong>Sync Project with Gradle Files</strong> y presionar <strong>Run ▶</strong>.</li>
+    <li><code>NetworkClient.kt</code> auto-detecta automáticamente <code>10.0.2.2:8080</code> (Emulador) o <code>127.0.0.1:8080</code> (Teléfono USB con <code>adb reverse tcp:8080 tcp:8080</code>).</li>
+    <li>Para pruebas unitarias y cobertura JaCoCo: <code>.\gradlew.bat testDebugUnitTest jacocoTestReport</code> (78+ tests, 85.03% líneas).</li>
+  </ol>
+
+  <h2>5. Firma del APK Release (.jks) y Planificación en Trello</h2>
+  <p>
+    <strong>Configuración de firma:</strong> <code>IberoMuseos/app/release.jks</code> (alias <code>iberomuseos</code>, V1 + V2) configurado en <code>IberoMuseos/app/build.gradle.kts</code> mediante <code>keystore.properties</code>. Artefacto generado con <code>.\gradlew.bat assembleRelease</code> en <code>IberoMuseos/app/build/outputs/apk/release/app-release.apk</code>.
+  </p>
+  <pre>signingConfigs {
+    create("release") {
+        storeFile = file(keystoreProperties.getProperty("storeFile", "release.jks"))
+        keyAlias = keystoreProperties.getProperty("keyAlias", "iberomuseos")
+        enableV1Signing = true; enableV2Signing = true
+    }
+}</pre>
+  <p><em>[Insertar aquí captura de pantalla de Android Studio / build.gradle.kts + app-release.apk]</em></p>
+
+  <div class="img-box">
+    <img src="evidencias/trello_planificacion.jpg" alt="Tablero Trello IberoMuseos DSY1105" />
+    <div class="img-caption">Tablero Trello: <strong>https://trello.com/b/1r6mB29H/iberomuseos-dsy1105-planificación</strong></div>
+  </div>
+</div>
+
+</body>
+</html>

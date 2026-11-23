@@ -63,3 +63,10 @@ fun AdminRequestsUiState.toDashboardSummary(): AdminDashboardSummary {
         rejectedTodayCount = items.count { it.status == RoleRequestStatus.REJECTED },
     )
 }
+
+fun AdminRequestsUiState.toDiagnosticMessage(): String? = when (this) {
+    is AdminRequestsUiState.Error -> message
+    is AdminRequestsUiState.SessionExpired -> message
+    is AdminRequestsUiState.OfflineLocked -> message
+    else -> null
+}

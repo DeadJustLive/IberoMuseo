@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Diccionario Técnico de Variables y Funciones — IberoMuseos (DSY1105)</title>
+  <style>
+    @page { size: A4; margin: 14mm 15mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #1f2937; background: #f3f4f6; margin: 0; padding: 20px; line-height: 1.42; font-size: 9.8pt; }
+    .page { max-width: 210mm; margin: 0 auto 18px auto; background: #ffffff; padding: 16mm 15mm; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .page { box-shadow: none; margin: 0; padding: 0; page-break-after: always; }
+      .page:last-child { page-break-after: auto; }
+      .no-print { display: none; }
+    }
+    .header { border-bottom: 3px solid #1e293b; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .header h1 { margin: 0; font-size: 17pt; color: #0f172a; }
+    .header .meta { text-align: right; font-size: 8.8pt; color: #475569; }
+    h2 { font-size: 12pt; color: #0f172a; border-left: 4px solid #b45309; padding-left: 8px; margin: 14px 0 6px 0; }
+    h3 { font-size: 10.2pt; color: #1e293b; margin: 8px 0 4px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 4px 0 10px 0; font-size: 8.7pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+    code { font-family: Consolas, 'Courier New', monospace; font-size: 8.2pt; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 3px; padding: 1px 3px; }
+    .print-bar { max-width: 210mm; margin: 0 auto 12px auto; background: #0f172a; color: #ffffff; padding: 10px 14px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 9.5pt; }
+    .print-bar button { background: #d97706; color: #ffffff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+<div class="print-bar no-print">
+  <span><strong>Diccionario Técnico A4:</strong> Imprime como PDF (Ctrl+P) o expórtalo a Word.</span>
+  <button onclick="window.print()">Imprimir / Guardar PDF</button>
+</div>
+
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>Diccionario de Variables, Estados y Funciones</h1>
+      <div style="font-size:9pt; color:#475569;">Proyecto <strong>IberoMuseos</strong> · Kotlin/Compose + Spring Boot 3.3.4</div>
+    </div>
+    <div class="meta"><strong>Asignatura:</strong> DSY1105<br/><strong>Fecha:</strong> 23/11/2026</div>
+  </div>
+
+  <h2>1. Capa Android Core, Sesión y Red</h2>
+  <table>
+    <thead><tr><th style="width:24%;">Módulo / Clase</th><th style="width:36%;">Variables / Estados Clave</th><th>Funciones Principales</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>UserSessionStore</code><br/>(<code>UserSessionData</code>)</td>
+        <td><code>userName</code>, <code>userEmail</code>, <code>role: UserRole</code>, <code>isGuest</code>, <code>isAuthenticated</code>, <code>remoteUserId</code>, <code>authToken</code>, <code>refreshToken</code>, <code>tokenExpiresAtEpochMs</code>, <code>pendingRequestedRole</code>, derivadas <code>isAdmin</code>, <code>discountPercentage</code>, <code>hasDiscount</code>.</td>
+        <td><code>init(context)</code>, <code>isAuthenticated()</code>, <code>updateSession(...)</code>, <code>updateTokens(...)</code>, <code>updateProfileDetails(...)</code>, <code>updatePreferences(...)</code>, <code>clearSession(asGuest)</code>, <code>resetAllToDefaults()</code>.</td>
+      </tr>
+      <tr>
+        <td><code>NetworkClient</code></td>
+        <td><code>GATEWAY_BASE_URL</code>, <code>EXCHANGE_RATE_BASE_URL</code>, <code>ARTIC_MUSEUM_BASE_URL</code>, <code>@Volatile cachedGatewayHost</code>, <code>backendOkHttpClient</code>, <code>backendApi</code>, <code>exchangeRateApi</code>, <code>articMuseumApi</code>.</td>
+        <td><code>activeGatewayBaseUrl()</code>, <code>gatewayHostInterceptor</code>, <code>resolveReachableGatewayHost(defaultHost, port)</code>, <code>isTcpReachable(host, port)</code> (400 ms).</td>
+      </tr>
+      <tr>
+        <td><code>ConnectivityObserver</code></td>
+        <td><code>isOfflineFlow: StateFlow&lt;Boolean&gt;</code>, <code>isReconnectingFlow</code>, <code>reconnectAttemptFlow</code>, <code>connectionRestoredFlow</code>.</td>
+        <td><code>init(context)</code>, <code>setSimulatedOffline(enabled)</code>, <code>triggerManualReconnect()</code>, <code>startHeartbeat(cm)</code> (cada 2500 ms).</td>
+      </tr>
+      <tr>
+        <td><code>IberoMuseosApiService</code> &amp; <code>BackendDtos</code></td>
+        <td>DTOs: <code>LoginRequestDto</code>, <code>RegisterRequestDto</code>, <code>AuthResponseDto</code>, <code>RemoteRoleRequestDto</code>, <code>RoleAuditDto</code>, <code>RoleDecisionRequestDto</code>, <code>TokenRefreshResponseDto</code>, <code>TokenVerifyResponseDto</code>, <code>CatalogProductRequestDto</code>.</td>
+        <td><code>login</code>, <code>register</code>, <code>verifyToken</code>, <code>refreshToken</code>, <code>getAdminRoleRequests</code>, <code>decideRoleRequest</code>, <code>createCatalogProduct</code>, <code>updateCatalogProduct</code>, <code>deleteCatalogProduct</code>, <code>uploadCatalogProductImageFile</code>, <code>uploadCatalogProductImageUrl</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Capa Android Features (Admin, Biblioteca y Dominio)</h2>
+  <table>
+    <thead><tr><th style="width:24%;">Módulo / Archivo</th><th style="width:36%;">Modelos y Estados (<code>UiState</code>)</th><th>Funciones / Acciones</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Admin Roles</strong><br/>(<code>features/admin/</code>)</td>
+        <td><code>RoleRequestStatus</code> (<code>PENDING</code>, <code>APPROVED</code>, <code>REJECTED</code>), <code>RoleRequestItem</code>, <code>RoleAuditEntry</code>, <code>AdminSessionSecurityState</code>, <code>AdminDashboardSummary</code>, <code>AdminRequestsUiState</code> (<code>VerifyingSession</code>, <code>OfflineLocked</code>, <code>SessionExpired</code>, <code>Ready</code>, <code>Error</code>).</td>
+        <td><code>AdminRequestsViewModel</code>: <code>verifyAndLoad()</code>, <code>refreshToken()</code>, <code>refreshTokenInternal()</code> (con <code>Mutex</code>), <code>decideRequest(id, decision, reason)</code>. UI: <code>AdminRequestsScreen</code>, <code>AdminSecurityStatusBanner</code> (ticker TTL 1s), <code>HomeAdminOverviewPanel</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Admin Catálogo</strong><br/>(<code>features/admin/</code>)</td>
+        <td><code>AdminCatalogUiState</code> (<code>VerifyingSession</code>, <code>OfflineLocked</code>, <code>SessionExpired</code>, <code>Ready</code>, <code>Error</code>).</td>
+        <td><code>AdminCatalogViewModel</code>: <code>verifyAndLoad()</code>, <code>saveProduct(editingId, request, uri, context)</code>, <code>deleteProduct(id, name)</code>. UI: <code>AdminCatalogScreen</code>, <code>AdminCatalogFormDialog</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Mi Biblioteca</strong><br/>(<code>features/library/</code>)</td>
+        <td><code>CourseLesson</code> (<code>id</code>, <code>title</code>, <code>durationLabel</code>, <code>summary</code>, <code>isCompleted</code>), <code>AcquiredItem</code> (derivada <code>progressPercent</code>), <code>completedLessons: StateFlow&lt;Set&lt;String&gt;&gt;</code>.</td>
+        <td><code>CourseProgressStore</code>: <code>ensureInit(context)</code>, <code>toggleLesson(lessonKey)</code>, <code>buildAcquiredItems(orders, completedKeys)</code>. UI: <code>MyLibraryScreen</code>, <code>CourseClassroomDialog</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Dominio Portable</strong><br/>(<code>shipping</code>, <code>cart</code>, <code>orders</code>)</td>
+        <td><code>ShippingDestination</code>, <code>CourierQuote</code>, <code>CatalogCategory</code>, <code>CartItem</code>, <code>CartTotals</code>, <code>OrderSummary</code>, <code>OrderStatus</code>, <code>UnitSystem</code>.</td>
+        <td><code>ShippingCalculatorService</code> (<code>calculateVolumetricWeight</code>, <code>calculateChargeableWeight</code>, <code>calculateQuotes</code>), <code>formatClp</code>, <code>formatWeight</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="page">
+  <h2>3. Capa Backend Microservicios Spring Boot 3.3.4</h2>
+  <table>
+    <thead><tr><th style="width:23%;">Servicio / Clase</th><th style="width:37%;">Entidades / Variables / Config</th><th>Métodos y Endpoints Clave</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>service-identity</code><br/><code>RoleRequestEntity</code> &amp; <code>RoleAuditLogEntity</code></td>
+        <td><code>RoleRequestEntity</code> (<code>id</code>, <code>userId</code>, <code>userEmail</code>, <code>currentRole</code> col. <code>previous_role</code>, <code>requestedRole</code>, <code>status</code>, <code>institutionOrUniversity</code>, <code>careerOrId</code>, <code>createdAtUtc</code>, <code>decidedAtUtc</code>).<br/><code>RoleAuditLogEntity</code> (<code>requestId</code>, <code>targetUserId</code>, <code>decision</code>, <code>supervisorId</code>, <code>supervisorEmail</code>, <code>decidedAtUtc</code>, <code>originContext</code>, <code>reason</code>).</td>
+        <td><code>RoleRequestRepository</code>: <code>findAllByOrderByCreatedAtUtcDesc()</code>, <code>findByStatusOrderByCreatedAtUtcDesc()</code>.<br/><code>RoleAuditLogRepository</code>: <code>findByRequestIdOrderByDecidedAtUtcDesc()</code>.</td>
+      </tr>
+      <tr>
+        <td><code>JwtService</code></td>
+        <td><code>HMAC_ALG = "HmacSHA256"</code>, <code>jwtSecret</code>, <code>accessExpirationSeconds</code> (default <code>900</code>), <code>refreshExpirationSeconds</code> (default <code>604800</code>).</td>
+        <td><code>generateToken(user)</code>, <code>generateRefreshToken(user)</code>, <code>verifyAccessToken(raw)</code>, <code>verifyRefreshToken(raw)</code>, <code>verifyToken(raw)</code>, <code>getAccessExpirationSeconds()</code>.</td>
+      </tr>
+      <tr>
+        <td><code>RoleRequestService</code> &amp; <code>AdminRoleRequestController</code></td>
+        <td><code>@Transactional</code> sobre decisiones; inyecta <code>RoleRequestRepository</code>, <code>RoleAuditLogRepository</code>, <code>UserRepository</code>, <code>JwtService</code>.</td>
+        <td><code>createPendingRequest(...)</code>, <code>listRequestsDto(status)</code>, <code>decideRequest(...)</code>, <code>discountForRole(role)</code>.<br/>Endpoints: <code>GET /admin/role-requests</code>, <code>POST /admin/role-requests/{id}/decision</code> (<code>verifySupervisor</code>).</td>
+      </tr>
+      <tr>
+        <td><code>IdentityController</code></td>
+        <td>Valida credenciales BCrypt + cuentas demo y registra solicitudes híbridas en <code>register</code>.</td>
+        <td><code>login</code> (401 en clave vacía), <code>register</code> (asigna <code>GENERAL</code> + crea solicitud), <code>verifyToken</code> (<code>/auth/token/verify</code>), <code>refreshToken</code> (<code>/auth/token/refresh</code>).</td>
+      </tr>
+      <tr>
+        <td><code>service-catalog</code>, <code>service-order</code>, <code>service-payment-flow</code></td>
+        <td><code>ProductEntity</code>, <code>MuseumEntity</code>, <code>ShippingRateEntity</code>, <code>OrderEntity</code>, <code>PaymentRecord</code>.</td>
+        <td><code>CatalogController</code> (<code>/products</code>, <code>/products/{id}/image</code>), <code>OrderController</code> (<code>Idempotency-Key</code>), <code>FlowPaymentService</code> &amp; <code>FlowClientService</code> (timeouts 5s/10s, HMAC-SHA256).</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

@@ -1,7 +1,7 @@
 // @pca:start
 // @id(feature.admin.viewmodel)
 // @kind(viewmodel)
-// @limit(lines: 215)
+// @limit(lines: 235)
 // @contract(viewmodel: uiState: StateFlow<AdminRequestsUiState>, verifyAndLoad, refreshToken, decideRequest)
 // @relates(feature.admin.state, feature.admin.model, core.presentation.baseviewmodel)
 // @desc(ViewModel para supervisión de roles con guardia online-only, single-flight refresh y auditoría en vivo)
@@ -68,39 +68,60 @@ class AdminRequestsViewModel(
             _uiState.value = AdminRequestsUiState.VerifyingSession
             val bearer = "Bearer ${session.authToken}"
             val verifyRes = safeApiCall(ioDispatcher) { backendApi.verifyToken(bearer) }
-            val verifyDto = verifyRes.getOrNull()
+            var verifyDto = verifyRes.getOrNull()
+            if (verifyRes.isFailure) {
+                val err = verifyRes.exceptionOrNull()
+                if (err is NetworkError.NoInternet) {
+                    _uiState.value = AdminRequestsUiState.OfflineLocked(security = baseSecurity.copy(isOnline = false))
+                    return@launch
+                }
+                if (err is NetworkError.ServerError && err.code != 401 && err.code != 403) {
+                    _uiState.value = AdminRequestsUiState.Error(
+                        security = baseSecurity,
+                        message = "Error al verificar token (HTTP ${err.code}). Verifica que el backend esté compilado y activo.",
+                    )
+                    return@launch
+                }
+            }
             if (verifyRes.isFailure || verifyDto == null || !verifyDto.valid) {
                 val refreshed = refreshTokenInternal()
                 if (!refreshed) {
                     _uiState.value = AdminRequestsUiState.SessionExpired(security = baseSecurity.copy(isTokenValid = false))
                     return@launch
                 }
+                val newBearer = "Bearer ${sessionStore.sessionFlow.value.authToken}"
+                verifyDto = safeApiCall(ioDispatcher) { backendApi.verifyToken(newBearer) }.getOrNull()
             }
+
+            val verifiedSecurity = AdminSessionSecurityState(
+                isOnline = true,
+                isTokenValid = true,
+                tokenRemainingSeconds = verifyDto?.remainingSeconds?.takeIf { it > 0 } ?: 900,
+                lastVerifiedAtUtc = verifyDto?.verifiedAtUtc.orEmpty().ifBlank { "Verificado" },
+                verifiedSupervisorEmail = sessionStore.sessionFlow.value.userEmail,
+            )
 
             val activeBearer = "Bearer ${sessionStore.sessionFlow.value.authToken}"
             val requestsRes = safeApiCall(ioDispatcher) { backendApi.getAdminRoleRequests(activeBearer) }
             if (requestsRes.isFailure) {
                 val err = requestsRes.exceptionOrNull()
                 if (err is NetworkError.NoInternet) {
-                    _uiState.value = AdminRequestsUiState.OfflineLocked(security = baseSecurity.copy(isOnline = false))
+                    _uiState.value = AdminRequestsUiState.OfflineLocked(security = verifiedSecurity.copy(isOnline = false))
                 } else {
+                    val detail = (err as? cl.duoc.iberomuseos.core.error.AppError)?.userMessage
+                        ?: err?.message
+                        ?: err?.javaClass?.simpleName
+                        ?: "Error desconocido"
                     _uiState.value = AdminRequestsUiState.Error(
-                        security = baseSecurity,
-                        message = err?.message ?: "No se pudieron cargar las solicitudes en línea.",
+                        security = verifiedSecurity,
+                        message = "No se pudieron cargar las solicitudes ($detail).",
                     )
                 }
                 return@launch
             }
 
-            val security = AdminSessionSecurityState(
-                isOnline = true,
-                isTokenValid = true,
-                tokenRemainingSeconds = verifyDto?.remainingSeconds?.takeIf { it > 0 } ?: 900,
-                lastVerifiedAtUtc = verifyDto?.verifiedAtUtc.orEmpty(),
-                verifiedSupervisorEmail = sessionStore.sessionFlow.value.userEmail,
-            )
             _uiState.value = AdminRequestsUiState.Ready(
-                security = security,
+                security = verifiedSecurity,
                 requests = requestsRes.getOrNull().orEmpty().map { it.toDomain() },
             )
         }

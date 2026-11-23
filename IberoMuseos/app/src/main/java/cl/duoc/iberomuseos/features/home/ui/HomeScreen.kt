@@ -52,6 +52,7 @@ import cl.duoc.iberomuseos.features.auth.model.UserRole
 import cl.duoc.iberomuseos.features.admin.ui.AdminRequestsUiState
 import cl.duoc.iberomuseos.features.admin.ui.components.HomeAdminOverviewPanel
 import cl.duoc.iberomuseos.features.admin.ui.toDashboardSummary
+import cl.duoc.iberomuseos.features.admin.ui.toDiagnosticMessage
 import cl.duoc.iberomuseos.features.admin.ui.toSecurityState
 import cl.duoc.iberomuseos.features.auth.ui.components.RoleBenefitsWelcomeDialog
 import cl.duoc.iberomuseos.features.catalog.model.CatalogCategory
@@ -175,6 +176,7 @@ private fun HomeContent(
                     onOpenRequests = { onNavigateTo(Destination.ADMIN_REQUESTS) },
                     onRefreshToken = onRefreshAdminToken,
                     onOpenCatalogCrud = { onNavigateTo(Destination.ADMIN_CATALOG) },
+                    diagnosticMessage = adminUiState.toDiagnosticMessage(),
                 )
             }
         }

@@ -16,7 +16,7 @@
 1. [Integrantes del Equipo](#1-integrantes-del-equipo)
 2. [Descripción del Proyecto](#2-descripción-del-proyecto)
 3. [Funcionalidades Implementadas](#3-funcionalidades-implementadas)
-4. [Cumplimiento de Indicadores (Evaluación Parcial 2)](#4-cumplimiento-de-indicadores-evaluación-parcial-2)
+4. [Cumplimiento de Indicadores (Evaluación Parcial 4 y 5)](#4-cumplimiento-de-indicadores-evaluación-parcial-4-y-5)
 5. [Recursos Nativos Integrados](#5-recursos-nativos-integrados)
 6. [Arquitectura y Persistencia Local](#6-arquitectura-y-persistencia-local)
 7. [Endpoints Utilizados (Microservicios Spring Boot y APIs Externas)](#7-endpoints-utilizados-microservicios-spring-boot-y-apis-externas)
@@ -31,6 +31,9 @@
 
 - **Asignatura:** `DSY1105` — Desarrollo de Aplicaciones Móviles (Duoc UC)
 - **Contexto / Aplicación:** **IberoMuseos — Museo de los Museos** (`cl.duoc.iberomuseos`)
+- **Tablero Trello (Planificación distribuida):** [IberoMuseos · DSY1105 - Planificación](https://trello.com/b/1r6mB29H/iberomuseos-dsy1105-planificación)
+
+![Evidencia de Trello — Planificación distribuida](docs/evidencias/trello_planificacion.jpg)
 
 | Integrante | Correo Institucional / Git | Rol y Módulos Desarrollados |
 | :--- | :--- | :--- |
@@ -50,22 +53,23 @@
 
 | Módulo | Funcionalidades Completadas |
 | :--- | :--- |
-| **1. Autenticación y Roles Institucionales (`features/auth/`)** | Inicio de sesión y registro con validaciones reactivas por campo, mensajes de error en rojo e íconos de estado. Soporta 4 perfiles con beneficios automáticos: **Estudiante (-20%)**, **Investigador/Conservador (-15%)**, **Institución Museal (-25%)** y **Público General**, incluyendo modal de bienvenida con desglose de beneficios. |
-| **2. Hub de Inicio y Podcast (`features/home/`, `features/podcast/`)** | Portal visual con paneles de acceso directo al catálogo filtrado, tarjeta de trazabilidad de solicitud activa, curso destacado y reproductor de episodios del Podcast Patrimonial. |
-| **3. Catálogo Unificado y Favoritos (`features/catalog/`)** | Exploración de cursos, publicaciones, merchandising y materiales de conservación con búsqueda en tiempo real, pestañas por categoría, modal de filtros *full-screen*, vista de detalle y lista de deseos persistida en **Room SQLite**. |
+| **1. Autenticación y Roles Institucionales (`features/auth/`)** | Inicio de sesión y registro híbrido (rol base `GENERAL` + solicitud `PENDING` para roles con beneficio), validaciones reactivas por campo, `AuthPresentationAutofillCard` en `DEBUG` (relleno rápido sin bypass) y tokens JWT Access/Refresh. |
+| **2. Hub de Inicio y Podcast (`features/home/`, `features/podcast/`)** | Portal visual con paneles de acceso directo al catálogo filtrado, tarjeta de solicitud activa, curso destacado, obras externas (Artic API + `ArtworkDetailDialog`), acceso a adquiridos y reproductor de Podcast Patrimonial. |
+| **3. Catálogo Unificado y Favoritos (`features/catalog/`)** | Exploración de cursos, publicaciones, merchandising y materiales de conservación con búsqueda en tiempo real, pestañas por categoría, modal de filtros *full-screen*, vista de detalle (`ExchangeRate API` CLP → USD/EUR) y lista de deseos en **Room SQLite**. |
 | **4. Mapa de Museos Virtuales (`features/map/`)** | Cartografía interactiva con **osmdroid** (OpenStreetMap), marcadores personalizados georreferenciados en Iberoamérica, filtro por país, `ModalBottomSheet` con directorio de museos, ficha de detalle y acción nativa de compartir. |
-| **5. Cotizador Algorítmico de Envíos (`features/shipping/`)** | Motor puro en Kotlin (`ShippingCalculator`) que calcula costos y plazos entre **Starken**, **Chilexpress** y **DHL** según peso (kg) y destino nacional/internacional, omitiendo cobro de flete en carritos 100% digitales. Cubierto con **52 pruebas unitarias JUnit**. |
-| **6. Carrito Mixto y Checkout (`features/cart/`)** | Carrito persistente en **Room SQLite** que combina cursos (límite 1) y productos físicos (límite 20), calcula peso físico total, aplica descuentos automáticos según el rol activo y valida el formulario de despacho y pago en el Checkout. |
-| **7. Mis Solicitudes y Trazabilidad (`features/orders/`)** | Historial de pedidos reales generados tras el pago y solicitudes de laboratorio con trazabilidad de estados (`Pendiente`, `En proceso`, `Completada`), modal de detalle financiero y disparo de notificaciones push locales. |
-| **8. Escáner Óptico Híbrido estilo Google Lens (`features/scanner/`)** | Visor de cámara ampliado (`Camera2` + ZXing) con **auto-detección continua de fotogramas cada 350 ms** (sin necesidad de presionar botones), retroalimentación háptica y decodificación dual de **códigos EAN-13** (abre ficha de catálogo) y **QR Patrimoniales JSON** (abre ficha técnica de conservación). Incluye modo de laboratorio para emuladores sin cámara. |
-| **9. Ajustes, Resiliencia Offline y Debug (`features/settings/`)** | Sincronización de perfil en vivo, modales de dirección de despacho, preferencias de medidas, monitor automático de caída/reconexión de red (`ConnectivityManager` con banner offline), panel flotante de simulaciones (`DEBUG`) y cierre de sesión seguro. |
+| **5. Cotizador Algorítmico de Envíos (`features/shipping/`)** | Motor puro en Kotlin (`ShippingCalculator`) que calcula costos y plazos entre **Starken**, **Chilexpress** y **DHL** según peso (kg) y destino nacional/internacional, omitiendo cobro de flete en carritos 100% digitales. Cubierto con **pruebas unitarias JUnit**. |
+| **6. Carrito Mixto y Checkout (`features/cart/`, `features/checkout/`)** | Carrito persistente en **Room SQLite** (cursos máx. 1, físicos máx. 20), descuentos automáticos por rol, despacho, pasarela embebida `CheckoutGatewayWebView` (Flow.cl) con loader animado y `FlowTestCardsBottomSheet`. |
+| **7. Mis Solicitudes y Mi Biblioteca (`features/orders/`, `features/library/`)** | Historial de pedidos reales generados tras el pago (`OrderLocalDao`), trazabilidad de estados, `MyLibraryScreen` para productos y cursos adquiridos, y `CourseClassroomDialog` con progreso por lecciones. |
+| **8. Escáner Óptico Híbrido estilo Google Lens (`features/scanner/`)** | Visor de cámara ampliado (`Camera2` + ZXing) con **auto-detección continua cada 350 ms**, retroalimentación háptica y decodificación dual de **EAN-13** y **QR Patrimoniales JSON**, más modo de laboratorio para emuladores. |
+| **9. Ajustes, Resiliencia y Diagnóstico (`features/settings/`)** | Perfil, dirección, Room Sync, monitor de conectividad (`ConnectivityObserver` cada 2.5s), `BackendDiagnosticsDialog` (`DEBUG`), panel de simulaciones y cierre de sesión seguro. |
+| **10. Supervisión Admin Online-Only (`features/admin/`)** | Bandeja `AdminRequestsScreen` para aprobar/rechazar solicitudes de rol con auditoría (`RoleAuditLogEntity`), y `AdminCatalogScreen` para CRUD de catálogo + carga de imagen (URL/galería), protegidos por verificación de token y bloqueo offline. |
 
 ---
 
-## 4. Cumplimiento de Indicadores (Evaluación Parcial 2)
+## 4. Cumplimiento de Indicadores (Evaluación Parcial 4 y 5)
 
-- **Interfaz visual organizada y navegación clara (`IE 2.1.1`):** Sistema de diseño Material 3 Dark-Only (`Color.kt`, `Type.kt`, `Spacing.kt`) con barra de navegación inferior de 5 destinos (`MuseoShell.kt`) y rutas secundarias coherentes.
-- **Formularios validados con íconos y mensajes visuales (`IE 2.1.2`):** Disponibles en Autenticación/Registro por Rol (`AuthScreen.kt`), Checkout de Despacho (`CheckoutScreen.kt`), Cotizador de Envíos (`ShippingQuoteScreen.kt`) y Ajustes de Perfil/Dirección (`SettingsModals.kt`), mostrando bordes de error, íconos de advertencia y textos de ayuda por campo.
+- **Interfaz visual organizada y navegación clara (`IE 2.1.1`):** Sistema de diseño Material 3 Dark-Only (`Color.kt`, `Type.kt`, `Spacing.kt`) con barra de navegación inferior de 5 destinos (`MuseoShell.kt`) y rutas secundarias coherentes (incluyendo `admin_requests`, `admin_catalog` y `library`).
+- **Formularios validados con íconos y mensajes visuales (`IE 2.1.2`):** Disponibles en Autenticación (`AuthScreen.kt`), Checkout (`CheckoutScreen.kt`), Cotizador (`ShippingScreen.kt`), Ajustes (`EditProfileDialog.kt`, `PersonalDataDialog.kt`) y CRUD Admin (`AdminCatalogFormDialog.kt`).
 - **Validaciones manejadas desde la lógica (`IE 2.2.1`):** Desacoplamiento estricto mediante **MVVM + UDF**. Toda la validación de campos, reglas de negocio y cálculo de tarifas reside en los `ViewModel` y clases de dominio (`AuthViewModel`, `CheckoutViewModel`, `ShippingCalculator`), exponiendo estados inmutables `StateFlow<UiState>` hacia Composables *stateless*.
 - **Animaciones funcionales (`IE 2.2.2`):** Transiciones de navegación combinadas (`fadeIn`, `fadeOut`, `slideInHorizontally` en `MuseoShellNavHost.kt` e `IberoMuseosApp.kt`), despliegue animado de formularios dinámicos por rol y controles de mapa (`AnimatedVisibility`, `slideInVertically`), y animación láser continua (`infiniteRepeatable` + `tween`) en el escáner óptico.
 
@@ -85,7 +89,7 @@ El proyecto integra de forma segura y funcional **5 recursos nativos del disposi
 
 ## 6. Arquitectura y Persistencia Local
 
-- **Patrón Arquitectónico:** **MVVM (Model-View-ViewModel)** organizado por módulos funcionales (*Package-by-Feature*: `auth`, `catalog`, `cart`, `orders`, `map`, `shipping`, `scanner`, `podcast`, `settings`, `shell` y `core`).
+- **Patrón Arquitectónico:** **MVVM (Model-View-ViewModel)** organizado por módulos funcionales (*Package-by-Feature*: `admin`, `auth`, `catalog`, `cart`, `checkout`, `debug`, `home`, `library`, `map`, `orders`, `podcast`, `scanner`, `settings`, `shell`, `shipping`, `splash` y `core`).
 - **Persistencia Local (`Room SQLite` + `UserSessionStore`):** Base de datos canónica `MuseoDatabase` (`core/database/MuseoDatabase.kt`) que actúa como *Single Source of Truth (SSOT)* para operación 100% en **Modo Avión**:
   - `CatalogLocalDao`: Caché local de cursos y productos museológicos.
   - `CartLocalDao`: Persistencia de carrito mixto con incremento atómico y control de stock/límites.
@@ -99,20 +103,23 @@ El proyecto integra de forma segura y funcional **5 recursos nativos del disposi
 
 ### Microservicios Propios (`backend/` vía API Gateway `:8080`)
 - **`service-identity` (`:8081`):**
-  - `POST /api/v1/identity/auth/login` — Autenticación JWT y retorno de rol/descuento.
-  - `POST /api/v1/identity/auth/register` — Registro con rol institucional (`STUDENT`, `RESEARCHER`, `INSTITUTION`, `GENERAL`).
-  - `GET/PUT/DELETE /api/v1/identity/users/{id}` — Gestión CRUD de usuarios.
+  - `POST /api/v1/identity/auth/login` — Autenticación JWT (Access TTL 15m + Refresh) y retorno de rol/descuento.
+  - `POST /api/v1/identity/auth/register` — Registro seguro con rol base `GENERAL` + solicitud `PENDING` para roles con beneficio.
+  - `GET /api/v1/identity/auth/token/verify` · `POST /api/v1/identity/auth/token/refresh` — Verificación y renovación de tokens.
+  - `GET /api/v1/identity/admin/role-requests` · `POST /api/v1/identity/admin/role-requests/{id}/decision` — Bandeja Admin con auditoría inmutable (`RoleAuditLogEntity`).
+  - `GET /api/v1/identity/roles` · `GET/PUT/DELETE /api/v1/identity/users/{id}` — Consulta de roles y gestión de usuarios.
 - **`service-catalog` (`:8082`):**
   - `GET /api/v1/catalog/version` — Smart-Sync de versión de catálogo.
   - `GET/POST/PUT/DELETE /api/v1/catalog/products` — CRUD de cursos, materiales y publicaciones.
-  - `GET/POST/DELETE /api/v1/museums` — Directorio georreferenciado de museos virtuales.
+  - `POST /api/v1/catalog/products/{id}/image` — Subida de archivo o descarga/optimización desde URL.
+  - `GET/POST/PUT/DELETE /api/v1/museums` — Directorio georreferenciado de museos virtuales.
   - `GET /api/v1/shipping/rates` — Tarifas maestras de couriers (Starken, Chilexpress, DHL).
 - **`service-order` (`:8083`):**
   - `GET /api/v1/orders`, `GET /api/v1/orders/email/{email}` — Consulta de solicitudes.
   - `POST /api/v1/orders` — Creación idempotente (`Idempotency-Key`) con código `SOL-`.
   - `PATCH/PUT /api/v1/orders/{id}/status`, `DELETE /api/v1/orders/{id}` — Actualización y eliminación.
 - **`service-payment-flow` (`:8084`):**
-  - `POST /api/v1/payments/flow/create`, `GET /api/v1/payments/flow/status/{token}`, `POST /api/v1/payments/flow/refund`, `GET /api/v1/payments/flow/diagnostics`.
+  - `POST /api/v1/payments/flow/create`, `GET /api/v1/payments/flow/status/{token}`, `POST /api/v1/payments/flow/confirm`, `GET/POST /api/v1/payments/flow/return`, `POST /api/v1/payments/flow/refund`, `GET /api/v1/payments/flow/diagnostics`.
 
 ### APIs Externas Consumidas vía Retrofit (`core/network/external/ExternalApisService.kt`)
 1. **ExchangeRate-API (`https://open.er-api.com/v6/latest/CLP`):** Conversión referencial en tiempo real de precios CLP a USD y EUR en el detalle del producto (`ItemDetailViewModel`).
@@ -129,17 +136,11 @@ El proyecto integra de forma segura y funcional **5 recursos nativos del disposi
 - Dispositivo físico o emulador Android con **API 24+** (target SDK 36).
 
 ### 1. Levantar el Backend (`backend/`)
+- **Opción recomendada (panel interactivo):** ejecutar `backend\start-backend.bat` y elegir `[1]` (Docker Compose con perfil H2), `[2]` (Docker con MySQL) o `[3]` (JVM local sin Docker). Para detener todo de forma segura, ejecutar `backend\stop-backend.bat`.
+- **Manual con Maven:**
 ```bash
 cd backend
-# Compilar y ejecutar tests del backend
 mvn test
-
-# Levantar cada servicio (con MySQL en localhost:3306/iberomuseos_db, o agregando -Dspring-boot.run.profiles=h2):
-mvn -pl api-gateway spring-boot:run
-mvn -pl service-identity spring-boot:run
-mvn -pl service-catalog spring-boot:run
-mvn -pl service-order spring-boot:run
-mvn -pl service-payment-flow spring-boot:run
 ```
 
 ### 2. Ejecutar la App Android (`IberoMuseos/`)
@@ -149,13 +150,13 @@ mvn -pl service-payment-flow spring-boot:run
    cd IberoMuseo
    ```
 2. Abrir **Android Studio** → **Open** → seleccionar **`IberoMuseos/`**.
-3. Ejecutar en emulador (`http://10.0.2.2:8080/` apunta automáticamente al API Gateway local).
+3. Ejecutar en Emulador o teléfono USB (`NetworkClient.kt` auto-detecta automáticamente `10.0.2.2:8080` en Emulador o `127.0.0.1:8080` por USB con `adb reverse tcp:8080 tcp:8080`).
 
 ### 3. Tests Unitarios, Cobertura JaCoCo y APK Firmado
 ```bash
 cd IberoMuseos
 
-# Ejecutar los 76 tests unitarios (JUnit 4 + MockK + kotlinx-coroutines-test) y reporte JaCoCo
+# Ejecutar los 78+ tests unitarios (JUnit 4 + MockK + kotlinx-coroutines-test) y reporte JaCoCo (85.03% líneas)
 ./gradlew testDebugUnitTest jacocoTestReport
 
 # Generar APK Release firmado (requiere IberoMuseos/keystore.properties)
@@ -182,7 +183,7 @@ IberoMuseo/
 │   ├── app/src/main/java/cl/duoc/iberomuseos/
 │   │   ├── app/              # Punto de entrada (MuseoApp, MainActivity, IberoMuseosApp)
 │   │   ├── core/             # Room, Retrofit (NetworkClient), Monitor Offline, Notificaciones y Tema M3
-│   │   └── features/         # Módulos MVVM (auth, catalog, cart, home, map, orders, podcast, scanner, settings, shell, shipping, splash)
+│   │   └── features/         # Módulos MVVM (admin, auth, catalog, cart, checkout, debug, home, library, map, orders, podcast, scanner, settings, shell, shipping, splash)
 │   └── app/src/test/         # Pruebas unitarias JUnit + MockK + JaCoCo
 ├── docs/                     # Documentación de arquitectura, backlog, sprints, rúbricas y convenciones
 ├── mockups/                  # Prototipos HTML/CSS interactivos y SPA de referencia visual

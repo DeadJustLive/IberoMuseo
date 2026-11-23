@@ -13,7 +13,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,7 +47,7 @@ class RoleRequestServiceTest {
                 .status("PENDING")
                 .institutionOrUniversity("Duoc UC")
                 .careerOrId("MAT-2026")
-                .createdAtUtc(Instant.now())
+                .createdAtUtc(LocalDateTime.now())
                 .build();
         UserEntity user = UserEntity.builder()
                 .id(2L)

@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 import java.util.Optional;
 
+@Slf4j
 @RestController
 @RequestMapping({"/api/identity/admin", "/api/v1/identity/admin"})
 @RequiredArgsConstructor
@@ -31,7 +33,15 @@ public class AdminRoleRequestController {
     ) {
         AuthCheckResult auth = verifySupervisor(authHeader);
         if (auth.errorResponse() != null) return auth.errorResponse();
-        return ResponseEntity.ok(roleRequestService.listRequestsDto(status));
+        try {
+            return ResponseEntity.ok(roleRequestService.listRequestsDto(status));
+        } catch (Exception ex) {
+            log.error("Error al listar role-requests: {}", ex.getMessage(), ex);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    "error", ex.getClass().getSimpleName(),
+                    "mensaje", ex.getMessage() != null ? ex.getMessage() : "Error al consultar solicitudes de rol"
+            ));
+        }
     }
 
     @Operation(summary = "Aprobar o rechazar solicitud de rol dejando registro de auditoría")

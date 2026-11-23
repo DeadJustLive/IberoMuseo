@@ -12,7 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +48,7 @@ public class RoleRequestService {
                 .careerOrId(careerOrId)
                 .justification(justification)
                 .originContext(originContext != null && !originContext.isBlank() ? originContext : "MOBILE_REGISTER")
-                .createdAtUtc(Instant.now())
+                .createdAtUtc(LocalDateTime.now(ZoneOffset.UTC))
                 .build();
         return roleRequestRepository.save(entity);
     }
@@ -79,7 +80,7 @@ public class RoleRequestService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La solicitud ya fue resuelta previamente.");
         }
 
-        Instant now = Instant.now();
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         String safeReason = (reason != null && !reason.isBlank()) ? reason.trim() : "Decisión administrativa registrada";
         String safeOrigin = (originContext != null && !originContext.isBlank()) ? originContext.trim() : "ADMIN_CONSOLE";
 

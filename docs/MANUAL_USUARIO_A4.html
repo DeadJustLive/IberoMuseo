@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manual de Usuario y Operación — IberoMuseos (DSY1105)</title>
+  <style>
+    @page { size: A4; margin: 14mm 15mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #1f2937; background: #f3f4f6; margin: 0; padding: 20px; line-height: 1.42; font-size: 9.8pt; }
+    .page { max-width: 210mm; margin: 0 auto 18px auto; background: #ffffff; padding: 16mm 15mm; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .page { box-shadow: none; margin: 0; padding: 0; page-break-after: always; }
+      .page:last-child { page-break-after: auto; }
+      .no-print { display: none; }
+    }
+    .header { border-bottom: 3px solid #1e293b; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .header h1 { margin: 0; font-size: 17pt; color: #0f172a; }
+    .header .meta { text-align: right; font-size: 8.8pt; color: #475569; }
+    h2 { font-size: 11.8pt; color: #0f172a; border-left: 4px solid #b45309; padding-left: 8px; margin: 12px 0 6px 0; }
+    h3 { font-size: 10pt; color: #1e293b; margin: 8px 0 3px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 4px 0 10px 0; font-size: 8.8pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+    ul, ol { margin: 3px 0 8px 18px; padding: 0; }
+    li { margin-bottom: 2px; }
+    code { font-family: Consolas, 'Courier New', monospace; font-size: 8.2pt; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 3px; padding: 1px 3px; }
+    .print-bar { max-width: 210mm; margin: 0 auto 12px auto; background: #0f172a; color: #ffffff; padding: 10px 14px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 9.5pt; }
+    .print-bar button { background: #d97706; color: #ffffff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+<div class="print-bar no-print">
+  <span><strong>Manual de Usuario y Operación A4:</strong> Formato listo para exportar a PDF/Word.</span>
+  <button onclick="window.print()">Imprimir / Guardar PDF</button>
+</div>
+
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>Manual de Usuario y Operación</h1>
+      <div style="font-size:9pt; color:#475569;"><strong>IberoMuseos</strong> · Guía para Visitantes, Estudiantes, Administradores y Demo</div>
+    </div>
+    <div class="meta"><strong>Asignatura:</strong> DSY1105<br/><strong>Versión:</strong> 0.1.0</div>
+  </div>
+
+  <h2>1. Arranque del Backend y Conexión Móvil</h2>
+  <ul>
+    <li><strong>Iniciar servicios:</strong> Ejecutar <code>backend\start-backend.bat</code> y elegir <strong>[1] Iniciar todo en Docker</strong> (compila los 5 módulos y levanta H2) o <strong>[3] Modo Local JVM</strong>.</li>
+    <li><strong>Detener servicios:</strong> Ejecutar <code>backend\stop-backend.bat</code> (detiene contenedores Docker y procesos Java en puertos <code>8080–8084</code> sin afectar otros programas).</li>
+    <li><strong>Emulador vs USB:</strong> La app auto-detecta <code>10.0.2.2:8080</code> (Emulador) o <code>127.0.0.1:8080</code> (teléfono USB tras ejecutar <code>adb reverse tcp:8080 tcp:8080</code>).</li>
+  </ul>
+
+  <h2>2. Acceso y Cuentas Demo (Login)</h2>
+  <p>En builds <code>DEBUG</code>, la tarjeta <em>Relleno rápido de presentación</em> completa correo y contraseña válidos sin omitir validación ni autenticación:</p>
+  <table>
+    <thead><tr><th>Botón en Login</th><th>Correo</th><th>Contraseña</th><th>Rol y Beneficio</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Visitante</strong></td><td><code>visitante@museos.cl</code></td><td><code>Ibero2026!</code></td><td><code>GENERAL</code> (0% descuento)</td></tr>
+      <tr><td><strong>Estudiante</strong></td><td><code>estudiante@duocuc.cl</code></td><td><code>Ibero2026!</code></td><td><code>STUDENT</code> (20% descuento)</td></tr>
+      <tr><td><strong>Investigador</strong></td><td><code>f.campos@museos.cl</code></td><td><code>Ibero2026!</code></td><td><code>RESEARCHER</code> (15% + inspector QR)</td></tr>
+      <tr><td><strong>Admin / Supervisor</strong></td><td><code>admin@iberomuseos.cl</code></td><td><code>Admin2026!</code></td><td><code>ADMIN</code> (Bandeja Roles + CRUD Catálogo)</td></tr>
+      <tr><td><strong>Usuario Real (Matías)</strong></td><td><code>matiasretamalbarrera.45@gmail.com</code></td><td><code>Ibero2026!</code></td><td><code>STUDENT</code> (20% descuento)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Flujos de Usuario Final</h2>
+  <ol>
+    <li><strong>Inicio (<code>HomeScreen</code>):</strong> Acceso directo a paneles editoriales, curso destacado, obras externas (Art Institute of Chicago con ficha museológica), acceso a cursos/productos adquiridos y estado de solicitud de rol pendiente.</li>
+    <li><strong>Catálogo, Detalle y Favoritos:</strong> Búsqueda por texto, pestañas de categoría, filtros <em>full-screen</em>, conversión referencial CLP → USD/EUR (ExchangeRate API) y guardado en Favoritos (Room).</li>
+    <li><strong>Cotizador, Carrito y Flow Checkout:</strong> Carrito mixto (cursos máx. 1, físicos máx. 20) con descuento automático según rol y cálculo de flete solo sobre peso físico. Al confirmar, <code>CheckoutGatewayWebView</code> abre Flow.cl con el botón flotante <em>Ver credenciales de prueba Flow Chile</em> (tarjeta <code>4051 8856 0044 6623</code>, caducidad <code>11/27</code>, CVV <code>123</code>, clave banco <code>123</code>).</li>
+    <li><strong>Mi Biblioteca y Aula Virtual:</strong> Pestañas <em>Cursos</em> y <em>Productos</em>. Al tocar un curso se abre <code>CourseClassroomDialog</code> para marcar lecciones y habilitar certificado digital al 100%.</li>
+    <li><strong>Mapa Virtual (<code>osmdroid</code>):</strong> Búsqueda y filtro por país, tarjetas <em>peek</em>, ficha de museo y compartir nativo.</li>
+    <li><strong>Escáner Óptico Híbrido:</strong> Modo <em>Cámara en vivo</em> (auto-detección EAN-13 y QR cada 350 ms con vibración) o <em>Modo Laboratorio</em> para emulador.</li>
+    <li><strong>Ajustes y Modo Offline:</strong> Edición de perfil/dirección, sincronización Room, diagnóstico en vivo de microservicios (<code>DEBUG</code>), simulador de caída de red y cierre de sesión.</li>
+  </ol>
+</div>
+
+<div class="page">
+  <h2>4. Flujos Exclusivos de Administrador / Supervisor</h2>
+  <p>Al iniciar sesión como <code>admin@iberomuseos.cl</code>, en la parte superior de <strong>Inicio</strong> aparece el panel <em>Supervisión y Roles · Ecosistema Interno</em>:</p>
+  <h3>4.1. Política Online-Only y Token TTL (<code>AdminSecurityStatusBanner</code>)</h3>
+  <ul>
+    <li><strong>Sesión verificada en línea:</strong> Muestra candado activo, cuenta regresiva del token (<code>15:00</code>) y botón manual de revalidación (<code>⟳</code>).</li>
+    <li><strong>Sin conexión (<code>OfflineLocked</code>):</strong> Bloquea automáticamente los módulos administrativos e impide aprobar solicitudes o editar el catálogo sin red.</li>
+    <li><strong>Token expirado (<code>SessionExpired</code>):</strong> Solicita revalidación antes de permitir mutaciones.</li>
+  </ul>
+  <h3>4.2. Bandeja de Solicitudes de Rol y Auditoría (<code>AdminRequestsScreen</code>)</h3>
+  <ul>
+    <li>Muestra solicitudes pendientes (5 cuentas demo sembradas al iniciar) con nombre, correo, rol solicitado, institución y código de afiliación.</li>
+    <li>Al presionar <strong>Aprobar</strong> o <strong>Rechazar</strong>, el backend actualiza atómicamente el rol/descuento del usuario y registra en <code>role_audit_logs</code> el supervisor, fecha UTC, IP de origen y motivo.</li>
+  </ul>
+  <h3>4.3. Gestión CRUD de Catálogo (<code>AdminCatalogScreen</code>)</h3>
+  <ul>
+    <li>Permite <strong>Crear (+ Nuevo)</strong>, <strong>Editar</strong> y <strong>Eliminar</strong> cursos o productos directamente desde Android.</li>
+    <li>En el formulario (<code>AdminCatalogFormDialog</code>) se puede adjuntar imagen por <strong>URL externa</strong> o <strong>seleccionar desde la galería del dispositivo</strong>, optimizada automáticamente en JPEG ligero por <code>service-catalog</code>.</li>
+  </ul>
+</div>
+</body>
+</html>

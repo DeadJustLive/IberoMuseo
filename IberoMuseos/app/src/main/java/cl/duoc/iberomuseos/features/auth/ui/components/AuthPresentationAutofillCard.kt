@@ -35,6 +35,7 @@ private val PRESENTATION_PRESETS = listOf(
     PresentationAccountPreset("Estudiante", "estudiante@duocuc.cl", "Ibero2026!"),
     PresentationAccountPreset("Investigador", "f.campos@museos.cl", "Ibero2026!"),
     PresentationAccountPreset("Admin / Supervisor", "admin@iberomuseos.cl", "Admin2026!"),
+    PresentationAccountPreset("Usuario Real (Matías)", "matiasretamalbarrera.45@gmail.com", "Ibero2026!"),
 )
 
 /**

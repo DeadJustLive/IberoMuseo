@@ -38,8 +38,10 @@ fun HomeAdminOverviewPanel(
     onRefreshToken: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenCatalogCrud: () -> Unit = {},
+    diagnosticMessage: String? = null,
 ) {
     val canOperate = security.isOnline && security.isTokenValid && security.tokenRemainingSeconds > 0
+    val canNavigateOnline = security.isOnline
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -60,6 +62,13 @@ fun HomeAdminOverviewPanel(
                 security = security,
                 onRefreshToken = onRefreshToken,
             )
+            if (!diagnosticMessage.isNullOrBlank()) {
+                Text(
+                    text = diagnosticMessage,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -70,14 +79,14 @@ fun HomeAdminOverviewPanel(
             }
             Button(
                 onClick = onOpenRequests,
-                enabled = canOperate,
+                enabled = canNavigateOnline,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(if (canOperate) "Revisar solicitudes de rol" else "Requiere sesión verificada en línea")
+                Text(if (canOperate) "Revisar solicitudes de rol" else if (canNavigateOnline) "Abrir solicitudes (revalidar)" else "Sin conexión")
             }
             OutlinedButton(
                 onClick = onOpenCatalogCrud,
-                enabled = canOperate,
+                enabled = canNavigateOnline,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Gestionar Catálogo (CRUD)")

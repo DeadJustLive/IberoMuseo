@@ -205,7 +205,7 @@ class CheckoutViewModel(
                 val rawCheckoutUrl = flowResp?.checkoutUrl?.takeIf { it.isNotBlank() }
                 if (rawCheckoutUrl != null && context != null) {
                     pendingOrderSummary = newOrder
-                    val gatewayBase = BuildConfig.GATEWAY_BASE_URL.trimEnd('/')
+                    val gatewayBase = NetworkClient.activeGatewayBaseUrl()
                     val resolvedUrl = if (rawCheckoutUrl.startsWith("http://localhost:8080")) {
                         rawCheckoutUrl.replaceFirst("http://localhost:8080", gatewayBase)
                     } else {
