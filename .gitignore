@@ -13,6 +13,7 @@ captures/
 # ─── Entorno y secretos (ver docs/git.md) ───
 .env
 backend/.env
+Backend-IberoMuseo/.env
 keystore.properties
 IberoMuseos/keystore.properties
 .env.local
@@ -36,6 +37,10 @@ dist/
 backend/.tools/
 backend/logs/
 backend/*/target/
+Backend-IberoMuseo/.tools/
+Backend-IberoMuseo/logs/
+Backend-IberoMuseo/*/target/
+gradle-*-bin.zip
 
 # ─── Python (herramientas de repo) ───
 __pycache__/

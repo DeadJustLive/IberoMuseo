@@ -153,10 +153,14 @@ mvn test
 3. Ejecutar en Emulador o teléfono USB (`NetworkClient.kt` auto-detecta automáticamente `10.0.2.2:8080` en Emulador o `127.0.0.1:8080` por USB con `adb reverse tcp:8080 tcp:8080`).
 
 ### 3. Tests Unitarios, Cobertura JaCoCo y APK Firmado
+- **Ubicación de las pruebas unitarias:** `IberoMuseos/app/src/test/java/cl/duoc/iberomuseos/` (patrón **JUnit 4 + Kotest + MockK + `kotlinx-coroutines-test`**, ejecutables en JVM sin emulador).
+- **Guía completa (ubicación por módulo y ejecución paso a paso en Android Studio):** [`docs/pruebas_unitarias.md`](docs/pruebas_unitarias.md).
+- **Ejecución en Android Studio:** clic derecho sobre `app/src/test/java/cl/duoc/iberomuseos` → **Run 'Tests in ...'** (o clic en el ícono **▶** junto a cada clase `@Test`).
+
 ```bash
 cd IberoMuseos
 
-# Ejecutar los 78+ tests unitarios (JUnit 4 + MockK + kotlinx-coroutines-test) y reporte JaCoCo (85.03% líneas)
+# Ejecutar suite completa de tests unitarios (JUnit 4 + Kotest + MockK + kotlinx-coroutines-test) y reporte JaCoCo
 ./gradlew testDebugUnitTest jacocoTestReport
 
 # Generar APK Release firmado (requiere IberoMuseos/keystore.properties)

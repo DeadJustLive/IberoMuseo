@@ -42,4 +42,5 @@
 | | [`requerimientos_backend_servidor.md`](requerimientos_backend_servidor.md) | Contratos REST de servidor, DTOs sintéticos y cumplimiento Leyes 21.719 y 19.628. |
 | | [`instrucciones_desarrollo_offline.md`](instrucciones_desarrollo_offline.md) | Guía técnica para pruebas y operación 100% autónoma en Modo Avión. |
 | | [`auditoria_rendimiento.md`](auditoria_rendimiento.md) | Métricas de rendimiento, tiempos de inicio y consumo de memoria. |
+| **Calidad y Pruebas** | [`pruebas_unitarias.md`](pruebas_unitarias.md) | **Ubicación de pruebas unitarias (`src/test`), patrón JUnit4 + Kotest + MockK + Coroutines Test y guía de ejecución en Android Studio.** |
 | **Aprendizaje** | [`cicatrices_guerra.md`](cicatrices_guerra.md) | Registro de incidencias resueltas y soluciones consolidadas (Learning Loop). |

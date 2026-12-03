@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- =========================================================================================== -->
+<!-- Archivo   : app/src/main/res/values/colors.xml                                              -->
+<!-- Propósito : Color de fondo del ícono de la app (en la guía lo genera la plantilla).         -->
+<!-- =========================================================================================== -->
+<resources>                                               <!-- Contenedor de recursos -->
+    <color name="ic_launcher_background">#1F4E78</color>  <!-- Azul primario del tema -->
+</resources>

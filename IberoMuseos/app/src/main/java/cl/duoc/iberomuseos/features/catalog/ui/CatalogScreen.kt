@@ -122,6 +122,8 @@ fun CatalogScreen(
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = spacing.md, vertical = spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
             CatalogSearchBar(query, onQueryChanged, onFilterClick, onOpenFavorites, hasActiveFilters)
+            // [DEMO MODIFICACIÓN EN VIVO] Descomentar en el video para mostrar contador de resultados:
+            // Text(text = "Catálogo actualizado · ${cards.size} resultados", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             CatalogStateContent(
                 modifier = Modifier.fillMaxSize().weight(1f),
                 uiState = uiState, cards = cards, isCategoryHomeMode = isCategoryHomeMode,

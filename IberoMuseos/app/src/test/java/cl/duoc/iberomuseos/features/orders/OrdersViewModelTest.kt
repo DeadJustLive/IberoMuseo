@@ -3,6 +3,7 @@ package cl.duoc.iberomuseos.features.orders
 import cl.duoc.iberomuseos.core.network.api.FlowPaymentCreateResponseDto
 import cl.duoc.iberomuseos.core.network.api.IberoMuseosApiService
 import cl.duoc.iberomuseos.core.network.api.RemoteOrderDto
+import cl.duoc.iberomuseos.data.local.UserSessionStore
 import cl.duoc.iberomuseos.features.checkout.model.PaymentMethod
 import cl.duoc.iberomuseos.features.checkout.ui.CheckoutUiState
 import cl.duoc.iberomuseos.features.checkout.viewmodel.CheckoutViewModel
@@ -16,6 +17,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -31,7 +33,13 @@ class OrdersViewModelTest {
 
     @Before
     fun resetOrders() {
+        UserSessionStore.clearSession(asGuest = true)
         OrdersSampleData.resetOrders()
+    }
+
+    @After
+    fun tearDown() {
+        UserSessionStore.resetAllToDefaults()
     }
 
     @Test

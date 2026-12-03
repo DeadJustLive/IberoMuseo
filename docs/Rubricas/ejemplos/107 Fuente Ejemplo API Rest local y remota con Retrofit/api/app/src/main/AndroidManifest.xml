@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- =========================================================================================== -->
+<!-- Archivo   : app/src/main/AndroidManifest.xml                                                -->
+<!-- Propósito : Declara permisos, tema, ícono y la actividad de inicio de la aplicación.        -->
+<!-- Nota      : XML no admite comentarios dentro de una etiqueta; por eso van sobre ella.       -->
+<!-- =========================================================================================== -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />  <!-- Acceso a Internet -->
+
+    <!-- Datos generales de la app: respaldo, ícono, nombre, soporte RTL y tema base -->
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ApiRest"
+        android:usesCleartextTraffic="true">
+
+        <!-- Actividad principal: exported="true" permite abrirla desde el launcher -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ApiRest">
+            <!-- MAIN + LAUNCHER: es la pantalla que se abre al tocar el ícono -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+</manifest>

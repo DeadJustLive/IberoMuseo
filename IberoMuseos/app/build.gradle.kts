@@ -138,10 +138,18 @@ dependencies {
     // Animaciones vectoriales Lottie
     implementation("com.airbnb.android:lottie-compose:6.6.0")
 
-    // Pruebas unitarias en JVM
+    // Pruebas unitarias en JVM (src/test: JUnit4 + Kotest + MockK + Coroutines Test)
     testImplementation(libs.junit)
+    testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
+
+    // Pruebas instrumentadas de UI en Compose (src/androidTest: requieren emulador o dispositivo)
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
 tasks.register<JacocoReport>("jacocoTestReport") {
